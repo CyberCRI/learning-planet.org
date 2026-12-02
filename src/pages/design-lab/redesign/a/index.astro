@@ -1,0 +1,258 @@
+---
+import { Image } from 'astro:assets';
+import LabLayout from '~/components/lab/redesign/LabLayout.astro';
+import AHeader from '~/components/lab/redesign/a/AHeader.astro';
+import AWeek from '~/components/lab/redesign/a/AWeek.astro';
+import PoweredBy from '~/components/PoweredBy.astro';
+import Footer from '~/components/Footer.astro';
+import hero from '~/assets/LPF27_Hero1.png';
+import { SITE } from '~/site';
+import { useTranslations } from '~/i18n/utils';
+import { partnerLogos } from '~/lib/programme';
+import { withBase } from '~/lib/paths';
+
+const t = useTranslations('en');
+const programmeUrl = withBase('design-lab/redesign/a/programme/');
+const logos = partnerLogos();
+---
+
+<LabLayout title="Learning Planet Festival 2027" scenario="a" page="home">
+  <AHeader slot="header" />
+
+  <section class="ra-hero" aria-labelledby="ra-h1">
+    <div class="ra-hero-top">
+      <ul class="ra-facts">
+        <li>{t('hero.edition')}</li>
+        <li>25–26 Jan — Paris, in person, by invitation</li>
+        <li>27–29 Jan — online, open to all</li>
+      </ul>
+      <h1 id="ra-h1">Learning Planet Festival</h1>
+      <div class="ra-hero-row">
+        <p class="ra-mission">{SITE.mission}</p>
+        <div class="ra-hero-actions">
+          <a class="ra-btn" href={programmeUrl}>{t('hero.discoverProgramme')} <span aria-hidden="true">→</span></a>
+          <PoweredBy label={t('common.poweredBy')} variant="light" size="sm" />
+        </div>
+      </div>
+    </div>
+    <AWeek />
+  </section>
+
+  <section class="ra-movement" aria-labelledby="ra-mov">
+    <div class="ra-wrap ra-grid">
+      <div class="ra-mov-text">
+        <p class="ra-eyebrow">{t('movement.heading')}</p>
+        <h2 id="ra-mov">
+          {t('movement.statementPre')}<span class="ra-mark">{t('movement.statementCountries')}</span>{t('movement.statementPost')}
+        </h2>
+        <a class="ra-link" href={withBase('who-we-are/')}>{t('movement.readMore')} <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="ra-mov-art">
+        <Image
+          src={hero}
+          alt="Illustration of people reading and learning together"
+          widths={[480, 720, 960]}
+          sizes="(min-width: 900px) 40vw, 100vw"
+          loading="lazy"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <section class="ra-partners" aria-labelledby="ra-par">
+    <div class="ra-wrap">
+      <div class="ra-par-head">
+        <p class="ra-eyebrow">{t('partners.title')}</p>
+        <h2 id="ra-par">{t('partnersGlimpse.heading')}</h2>
+      </div>
+      <ul class="ra-logos">
+        {logos.map((l) => (
+          <li>
+            <img
+              src={withBase(l.src)}
+              alt={l.name}
+              height={44}
+              width={Math.round((l.width / l.height) * 44)}
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        ))}
+      </ul>
+      <p class="ra-par-foot">
+        {t('partnersGlimpse.body')}
+        <a href={withBase('partners/')}>{t('partnersGlimpse.link')}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="ra-register" aria-labelledby="ra-reg">
+    <div class="ra-wrap ra-reg-in">
+      <p class="ra-eyebrow">{t('register.eyebrow')}</p>
+      <h2 id="ra-reg">{t('register.titlePre')}{t('register.titleAccent')}</h2>
+      <p class="ra-reg-body">{t('register.body')}</p>
+      <a class="ra-btn" href={programmeUrl}>{t('register.ctaProgramme')} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <Footer slot="footer" locale="en" />
+</LabLayout>
+
+<style>
+  .ra-wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3rem); }
+  .ra-eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink);
+  }
+  .ra-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 52px;
+    padding: 0.75rem 1.6rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .ra-btn:hover { background: var(--paper); color: var(--ink); }
+  .ra-link {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-underline-offset: 0.3em;
+  }
+
+  /* Hero */
+  .ra-hero { min-height: calc(100svh - 62px); display: flex; flex-direction: column; background: var(--paper); }
+  .ra-hero-top {
+    flex: 1;
+    max-width: 1440px;
+    width: 100%;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4svh, 3rem) clamp(1.1rem, 4vw, 3rem) clamp(1.75rem, 4svh, 3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .ra-facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 2.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  h1 {
+    font-size: clamp(3.5rem, 20vw, 5.5rem);
+    line-height: 0.88;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--ink);
+    text-wrap: nowrap;
+  }
+  .ra-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; }
+  .ra-mission { margin: 0; max-width: 34ch; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); line-height: 1.35; }
+  .ra-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  @media (max-width: 768px) {
+    h1 { text-wrap: balance; }
+    h1 { white-space: normal; }
+  }
+  @media (min-width: 769px) {
+    h1 { font-size: clamp(4.5rem, 7.6vw, 7.25rem); }
+  }
+
+  /* Movement */
+  .ra-movement { padding-block: clamp(4rem, 9vw, 8rem); background: var(--paper); }
+  .ra-grid { display: grid; gap: 2.5rem; }
+  .ra-mov-text h2 {
+    font-size: clamp(1.9rem, 1rem + 3.2vw, 3.6rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    text-wrap: pretty;
+    margin-bottom: 2rem;
+  }
+  .ra-mark { box-shadow: inset 0 -0.14em var(--c-yellow); }
+  .ra-mov-art { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper-2); }
+  .ra-mov-art :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 78% 100%; }
+  @media (min-width: 900px) {
+    .ra-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 2rem); align-items: end; }
+    .ra-mov-text { grid-column: 1 / 8; }
+    .ra-mov-art { grid-column: 9 / 13; }
+  }
+
+  /* Partners */
+  .ra-partners { padding-block: clamp(3rem, 7vw, 6rem); background: var(--paper); border-top: 1px solid var(--line-strong); }
+  .ra-par-head { margin-bottom: 2.5rem; }
+  .ra-par-head h2 { font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem); text-transform: uppercase; max-width: 18ch; }
+  .ra-logos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line-strong);
+    border-left: 1px solid var(--line-strong);
+  }
+  .ra-logos li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 104px;
+    padding: 1.25rem 1.5rem;
+    border-right: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .ra-logos img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 44px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: grayscale(1);
+    opacity: 0.85;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+  .ra-logos li:hover img { filter: none; opacity: 1; }
+  .ra-par-foot { margin: 2rem 0 0; max-width: 62ch; font-size: var(--fs-500); }
+  .ra-par-foot a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  @media (min-width: 640px) { .ra-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .ra-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .ra-logos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+  /* Register */
+  .ra-register { background: var(--paper-2); padding-block: clamp(4rem, 9vw, 8rem); border-top: 1px solid var(--line-strong); }
+  .ra-reg-in { display: flex; flex-direction: column; align-items: flex-start; }
+  .ra-reg-in h2 {
+    font-size: clamp(2.6rem, 1rem + 6.5vw, 6.5rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+  }
+  .ra-reg-body { max-width: 52ch; font-size: var(--fs-500); margin-bottom: 2rem; }
+</style>

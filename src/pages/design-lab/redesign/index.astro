@@ -1,0 +1,105 @@
+---
+/**
+ * DESIGN LAB (temporary) — hub for the December 2026 redesign review:
+ * three options, each with a homepage and a programme page.
+ * Retire with src/pages/design-lab/redesign/ and src/components/lab/redesign/.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { withBase } from '~/lib/paths';
+
+const options = [
+  { key: 'a', color: 'var(--c-green)' },
+  { key: 'b', color: 'var(--c-coral)' },
+  { key: 'c', color: 'var(--c-lilac)' },
+];
+---
+
+<BaseLayout
+  title="Design lab — Homepage and programme redesign"
+  description="Temporary team-review page: three design options for the homepage and the programme page."
+  path="design-lab/redesign"
+  locale="en"
+  noindex
+>
+  <section class="section container">
+    <p class="eyebrow">Design lab · team review</p>
+    <h1 class="h-bold hub-title">Homepage and programme page: three design options</h1>
+    <div class="hub-note">
+      <p>
+        I was not happy with the current design, so I explored different directions. The more I
+        look at it, the more I feel that the poster takes too much space now that the programme is
+        ready and people want to go straight to it. Looking at the programme page again, I also
+        felt that something leaner would look better and more modern.
+      </p>
+      <p>
+        Please review the three new design options, A, B and C, for both the homepage and the
+        programme page, and tell me which one you prefer. Happy to discuss this further tomorrow.
+      </p>
+    </div>
+
+    <ul class="hub-list" role="list">
+      {
+        options.map((o) => (
+          <li class="hub-card" style={`--accent: ${o.color}`}>
+            <h2 class="hub-key h-bold">Option {o.key.toUpperCase()}</h2>
+            <p class="hub-links">
+              <a class="btn btn-primary" href={withBase(`design-lab/redesign/${o.key}/`)}>
+                Homepage <span class="visually-hidden">, option {o.key.toUpperCase()}</span>
+              </a>
+              <a class="btn btn-outline" href={withBase(`design-lab/redesign/${o.key}/programme/`)}>
+                Programme <span class="visually-hidden">, option {o.key.toUpperCase()}</span>
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="hub-small">
+      On each page, the bar at the bottom of the screen switches between options and between the
+      homepage and the programme page.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hub-title {
+    font-size: var(--fs-800);
+    margin-block: var(--sp-2) var(--sp-3);
+    max-width: 20ch;
+  }
+  .hub-note {
+    font-size: var(--fs-500);
+    max-width: 60ch;
+    margin-bottom: var(--sp-5);
+  }
+  .hub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-3);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .hub-card {
+    padding: var(--sp-4);
+    background: var(--paper-2);
+    border-top: 6px solid var(--accent);
+    border-radius: var(--radius-sm);
+  }
+  .hub-key {
+    font-size: var(--fs-700);
+    margin-bottom: var(--sp-3);
+  }
+  .hub-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+  }
+  .hub-small {
+    color: var(--ink-soft);
+    font-size: var(--fs-300);
+    margin-top: var(--sp-4);
+  }
+</style>

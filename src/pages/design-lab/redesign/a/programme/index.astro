@@ -1,0 +1,454 @@
+---
+import LabLayout from '~/components/lab/redesign/LabLayout.astro';
+import AHeader from '~/components/lab/redesign/a/AHeader.astro';
+import Footer from '~/components/Footer.astro';
+import RegisterAction from '~/components/programme/RegisterAction.astro';
+import OnlineHostsWall from '~/components/programme/OnlineHostsWall.astro';
+import { days, PROGRAMME_LAST_UPDATED } from '~/data/programme';
+import {
+  clustersFor,
+  contentGapsOf,
+  endIso,
+  fullDate,
+  hostLine,
+  paragraphs,
+  shortDate,
+  startIso,
+  timeRange,
+} from '~/lib/programme';
+import { useTranslations } from '~/i18n/utils';
+import type { ProgrammeSession } from '~/data/programme';
+
+const t = useTranslations('en');
+const fills = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+const fillOf = (id: string) => fills[days.findIndex((d) => d.id === id)];
+const railGroups = [
+  { label: 'In person', days: days.filter((d) => d.format === 'in-person') },
+  { label: 'Online', days: days.filter((d) => d.format === 'online') },
+];
+const hasBody = (s: ProgrammeSession) =>
+  paragraphs(s).length > 0 || !!s.notes?.length || !!s.links?.length || !!s.also?.length;
+---
+
+<LabLayout title="Programme" scenario="a" page="programme">
+  <AHeader slot="header" current="programme" />
+
+  <div class="rp-head ra-wrap">
+    <p class="rp-eyebrow">{t('programme.eyebrow')}</p>
+    <h1>{t('programme.title')}</h1>
+    <div class="rp-head-grid">
+      <p class="rp-intro">{t('programme.intro')}</p>
+      <div class="rp-meta">
+        <p>
+          {t('programme.lastUpdated')}
+          <time datetime={PROGRAMME_LAST_UPDATED}>{fullDate(PROGRAMME_LAST_UPDATED, 'en')}</time>
+        </p>
+        <p>All times are Paris time (CET). On online days, your own time is shown next to it when it differs.</p>
+        <button type="button" class="rp-toggle" id="rp-toggle" hidden>Expand all</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="rp-rail" aria-label={t('programme.jumpToDay')}>
+    <div class="rp-rail-in">
+      {railGroups.map((g) => (
+        <div class="rp-rail-group">
+          <span class="rp-rail-label">{g.label}</span>
+          {g.days.map((d) => (
+            <a href={`#${d.id}`} data-day={d.id} style={`--fill: var(${fillOf(d.id)})`}>
+              <span class="rp-sq" aria-hidden="true"></span>{shortDate(d.date, 'en')}
+            </a>
+          ))}
+        </div>
+      ))}
+    </div>
+  </nav>
+
+  <div class="ra-wrap rp-days" id="rp-days">
+    {days.map((day) => {
+      const online = day.format === 'online';
+      return (
+        <section class="rp-day" id={day.id} style={`--fill: var(${fillOf(day.id)})`} aria-labelledby={`${day.id}-h`}>
+          <header class="rp-day-head">
+            <span class="rp-num" aria-hidden="true">{Number(day.date.slice(8, 10))}</span>
+            <div class="rp-day-title">
+              <p class="rp-wd">{weekday.format(new Date(`${day.date}T12:00:00Z`))} · January</p>
+              <h2 id={`${day.id}-h`}>{day.title}</h2>
+            </div>
+            <p class="rp-format">{online ? 'Online · open to all' : 'In person · by invitation'}</p>
+          </header>
+
+          {day.notice && <p class="rp-notice">{day.notice}</p>}
+
+          <ol class="rp-list">
+            {clustersFor(day.id).map((c) => {
+              const rows = c.sessions.map((s) => {
+                if (s.kind === 'break') {
+                  return (
+                    <li class="rp-break" id={s.id}>
+                      <span class="rp-time">{timeRange(s.start, s.end)}</span>
+                      <span class="rp-break-title" set:html={s.title} />
+                    </li>
+                  );
+                }
+                const host = hostLine(s, t('programme.hostTbc'));
+                const gaps = contentGapsOf(s);
+                const body = hasBody(s);
+                const showSlot = s.slot && !c.slot;
+                const head = (
+                  <>
+                    <span class="rp-time">
+                      <span>{timeRange(s.start, s.end)}</span>
+                      {online && (
+                        <span
+                          class="rp-local"
+                          data-local-time
+                          data-start={startIso(s)}
+                          data-end={endIso(s)}
+                          hidden
+                        />
+                      )}
+                    </span>
+                    <span class="rp-main">
+                      {(s.label || showSlot) && (
+                        <span class="rp-prefix">{[showSlot ? s.slot : '', s.label].filter(Boolean).join(' · ')}</span>
+                      )}
+                      <span class="rp-title" set:html={s.title} />
+                      {host && (
+                        <span class="rp-host">
+                          {t('programme.hostedBy')} <Fragment set:html={host} />
+                        </span>
+                      )}
+                      {gaps.length > 0 && (
+                        <span class="rp-gaps">
+                          {gaps.map((k) => (
+                            <span class="rp-gap">{t(`programme.status.${k}`)}</span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  </>
+                );
+                return (
+                  <li class="rp-row" id={s.id}>
+                    {body ? (
+                      <details class="rp-details">
+                        <summary>
+                          {head}
+                          <span class="rp-mark" aria-hidden="true"></span>
+                        </summary>
+                        <div class="rp-body">
+                          {paragraphs(s).map((p) => (
+                            <p set:html={p} />
+                          ))}
+                          {s.notes && s.notes.length > 0 && (
+                            <ul class="rp-notes">
+                              {s.notes.map((n) => (
+                                <li>{n}</li>
+                              ))}
+                            </ul>
+                          )}
+                          {s.also?.map((a) => (
+                            <div class="rp-also">
+                              <h3>{a.title}</h3>
+                              {a.description === 'tba' ? (
+                                <p class="rp-gap">{t('programme.status.detailsTba')}</p>
+                              ) : (
+                                a.description.map((p) => <p set:html={p} />)
+                              )}
+                            </div>
+                          ))}
+                          {s.links && s.links.length > 0 && (
+                            <ul class="rp-links">
+                              {s.links.map((l) => (
+                                <li>
+                                  <a href={l.url} target="_blank" rel="noopener">
+                                    {l.label}
+                                    <span class="visually-hidden"> {t('common.opensNewTab')}</span>
+                                    <span aria-hidden="true"> ↗</span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </details>
+                    ) : (
+                      <div class="rp-summary-static">{head}</div>
+                    )}
+                    <div class="rp-act">
+                      <RegisterAction session={s} locale="en" />
+                    </div>
+                  </li>
+                );
+              });
+              return c.parallel ? (
+                <li class="rp-cluster">
+                  <p class="rp-par">In parallel{c.slot ? ` · ${c.slot}` : ''}</p>
+                  <ol>{rows}</ol>
+                </li>
+              ) : (
+                rows
+              );
+            })}
+          </ol>
+        </section>
+      );
+    })}
+    <OnlineHostsWall locale="en" />
+  </div>
+
+  <Footer slot="footer" locale="en" />
+
+  <script is:inline>
+    (function () {
+      var all = function () { return Array.prototype.slice.call(document.querySelectorAll('.rp-details')); };
+      var btn = document.getElementById('rp-toggle');
+      function label() {
+        var open = all().every(function (d) { return d.open; });
+        btn.textContent = open ? 'Collapse all' : 'Expand all';
+        btn.setAttribute('aria-expanded', String(open));
+      }
+      if (btn) {
+        btn.hidden = false;
+        btn.addEventListener('click', function () {
+          var open = !all().every(function (d) { return d.open; });
+          all().forEach(function (d) { d.open = open; });
+          label();
+        });
+        all().forEach(function (d) { d.addEventListener('toggle', label); });
+        label();
+      }
+      function openHash() {
+        var id = decodeURIComponent(location.hash.slice(1));
+        var el = id && document.getElementById(id);
+        var d = el && el.querySelector && el.querySelector('.rp-details');
+        if (d) d.open = true;
+      }
+      openHash();
+      window.addEventListener('hashchange', openHash);
+
+      var links = document.querySelectorAll('.rp-rail a');
+      var secs = document.querySelectorAll('.rp-day');
+      function mark(id) {
+        links.forEach(function (a) {
+          if (a.dataset.day === id) { a.setAttribute('aria-current', 'true'); var r = a.closest('.rp-rail'); if (r.scrollWidth > r.clientWidth) r.scrollLeft = Math.max(0, a.offsetLeft - 24); }
+          else a.removeAttribute('aria-current');
+        });
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
+        }, { rootMargin: '-25% 0px -65% 0px' });
+        secs.forEach(function (s) { io.observe(s); });
+      }
+    })();
+  </script>
+</LabLayout>
+
+<style>
+  .ra-wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3rem); }
+  .rp-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .rp-head { padding-top: clamp(2.5rem, 6vw, 5rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  h1 {
+    font-size: clamp(3rem, 15vw, 11rem);
+    line-height: 0.85;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .rp-head-grid { display: grid; gap: 1.5rem; }
+  .rp-intro { margin: 0; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); line-height: 1.4; max-width: 40ch; }
+  .rp-meta p { margin: 0 0 0.4rem; font-size: var(--fs-300); color: var(--ink-soft); max-width: 46ch; }
+  .rp-toggle {
+    margin-top: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 1.2rem;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-400);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .rp-toggle:hover { background: var(--ink); color: var(--paper); }
+  .rp-toggle[hidden] { display: none; }
+  @media (min-width: 900px) {
+    .rp-head-grid { grid-template-columns: 1fr 1fr; align-items: end; column-gap: 3rem; }
+    .rp-meta { justify-self: end; }
+  }
+
+  /* Day rail */
+  .rp-rail {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-block: 1px solid var(--ink);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rp-rail::-webkit-scrollbar { display: none; }
+  .rp-rail-in {
+    display: flex;
+    gap: 2rem;
+    width: max-content;
+    min-width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(1.1rem, 4vw, 3rem);
+  }
+  .rp-rail-group { display: flex; align-items: center; gap: 0.25rem; }
+  .rp-rail-label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+    margin-right: 0.5rem;
+    white-space: nowrap;
+  }
+  .rp-rail a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-400);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+  .rp-rail a:hover { border-bottom-color: var(--ink); }
+  .rp-rail a[aria-current] { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--fill) 35%, transparent); }
+  .rp-sq { width: 12px; height: 12px; background: var(--fill); outline: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+
+  /* Day sections */
+  .rp-days { padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .rp-day { scroll-margin-top: 48px; padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .rp-day-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.25rem;
+    row-gap: 0.75rem;
+    align-items: end;
+    border-top: 6px solid var(--fill);
+    padding-top: 1rem;
+  }
+  .rp-num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(4.5rem, 2rem + 9vw, 9rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
+  .rp-wd {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .rp-day-title h2 { font-size: clamp(1.6rem, 1rem + 2vw, 2.8rem); text-transform: uppercase; line-height: 0.95; }
+  .rp-format {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+  @media (min-width: 900px) {
+    .rp-day-head { grid-template-columns: auto 1fr auto; }
+    .rp-format { grid-column: auto; text-align: right; padding-bottom: 0.3rem; }
+  }
+  .rp-notice { margin: 1.5rem 0 0; font-size: var(--fs-500); padding: 1rem 0; border-bottom: 1px solid var(--line-strong); }
+
+  /* Index rows */
+  .rp-list, .rp-cluster ol { list-style: none; margin: 1rem 0 0; padding: 0; --time: 8.5rem; --act: 11rem; }
+  .rp-row, .rp-break {
+    display: grid;
+    grid-template-columns: var(--time) minmax(0, 1fr) var(--act);
+    column-gap: 1.5rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .rp-details, .rp-summary-static { grid-column: 1 / 3; min-width: 0; }
+  .rp-act { grid-column: 3; padding-block: 1.1rem; align-self: start; }
+  .rp-act:empty { display: none; }
+  summary, .rp-summary-static {
+    display: grid;
+    grid-template-columns: var(--time) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    padding-block: 1.1rem;
+  }
+  summary { cursor: pointer; list-style: none; position: relative; padding-right: 2.5rem; min-height: 44px; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover .rp-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  summary:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .rp-mark { position: absolute; right: 0.4rem; top: 1.1rem; width: 1.5rem; height: 1.5rem; }
+  .rp-mark::before, .rp-mark::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; background: var(--ink); }
+  .rp-mark::after { transform: rotate(90deg); transition: transform 0.2s ease; }
+  details[open] .rp-mark::after { transform: rotate(0); }
+  .rp-time { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-500); line-height: 1.3; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+  .rp-local { font-family: var(--font-body); font-weight: 400; font-size: 0.8rem; color: var(--ink-soft); }
+  .rp-main { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .rp-title { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; }
+  .rp-prefix { font-family: var(--font-display); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-soft); }
+  .rp-host { font-size: var(--fs-300); color: var(--ink-soft); }
+  .rp-host :global(.host-tbc) { font-style: italic; }
+  .rp-gaps { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  .rp-gap { font-family: var(--font-display); font-weight: 600; font-size: 0.85rem; color: var(--ink); border-bottom: 1.5px dashed var(--ink-faint); width: fit-content; }
+  .rp-body { padding: 0 2.5rem 1.5rem calc(var(--time) + 1.5rem); max-width: calc(var(--time) + 1.5rem + 70ch); }
+  .rp-body p { margin: 0 0 0.9rem; }
+  .rp-notes, .rp-links { margin: 0 0 0.9rem; padding-left: 1.1rem; font-size: var(--fs-300); }
+  .rp-body a { color: var(--ink); text-underline-offset: 3px; }
+  .rp-also { border-top: 1px solid var(--line); padding-top: 0.9rem; margin-top: 0.5rem; }
+  .rp-also h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+
+  .rp-break { padding-block: 0.5rem; color: var(--ink-soft); background: color-mix(in srgb, var(--paper-2) 70%, transparent); }
+  .rp-break .rp-time { font-size: var(--fs-300); grid-column: 1; }
+  .rp-break-title { font-size: var(--fs-300); grid-column: 2 / 4; }
+
+  .rp-cluster { margin-top: 0.5rem; border-left: 3px solid var(--ink); padding-left: 1rem; position: relative; }
+  .rp-cluster > ol { margin-top: 0; }
+  .rp-par { margin: 0.6rem 0 0; font-family: var(--font-display); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; }
+  .rp-cluster > ol > :last-child { border-bottom: 0; }
+
+  @media (max-width: 899px) {
+    .rp-list, .rp-cluster ol { --time: 7rem; }
+    .rp-row, .rp-break { grid-template-columns: minmax(0, 1fr); }
+    .rp-details, .rp-summary-static, .rp-act, .rp-break-title { grid-column: 1; }
+    .rp-act { padding-top: 0; padding-bottom: 1.1rem; padding-left: calc(var(--time) + 1.5rem); }
+    .rp-break .rp-time { grid-column: 1; }
+    .rp-break-title { grid-column: 1; padding-left: calc(var(--time) + 1.5rem); margin-top: -1.3rem; }
+  }
+  @media (max-width: 560px) {
+    .rp-list, .rp-cluster ol { --time: 0rem; }
+    summary, .rp-summary-static { grid-template-columns: minmax(0, 1fr); row-gap: 0.4rem; }
+    .rp-body { padding-left: 0; padding-right: 2.5rem; }
+    .rp-act { padding-left: 0; }
+    .rp-break { padding-block: 0.6rem; }
+    .rp-break-title { padding-left: 0; margin-top: 0; }
+    .rp-cluster { padding-left: 0.75rem; }
+    .rp-rail-label { display: none; }
+  }
+</style>

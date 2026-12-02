@@ -1,0 +1,577 @@
+---
+/**
+ * DESIGN LAB — scenario B "The canopy", Programme page: chapters and cards.
+ * Segmented control (Online / In person), a chapter per online day, session
+ * cards, side sheets (<dialog>) for details. No JavaScript: both panels print,
+ * Details links open the sheet in the page.
+ */
+import { Image } from 'astro:assets';
+import LabLayout from '~/components/lab/redesign/LabLayout.astro';
+import RbHeader from '~/components/lab/redesign/b/RbHeader.astro';
+import RbCard from '~/components/lab/redesign/b/RbCard.astro';
+import RbSheet from '~/components/lab/redesign/b/RbSheet.astro';
+import RbPlain from '~/components/lab/redesign/b/RbPlain.astro';
+import OnlineHostsWall from '~/components/programme/OnlineHostsWall.astro';
+import Footer from '~/components/Footer.astro';
+import hero from '~/assets/LPF27_Hero1.png';
+import { PROGRAMME_LAST_UPDATED, VENUE } from '~/data/programme';
+import { clustersFor, daysFor, fullDate, longDate, timeRange, sessionsFor } from '~/lib/programme';
+import { useTranslations } from '~/i18n/utils';
+import type { ProgrammeSession } from '~/data/programme';
+import type { SessionCluster } from '~/lib/programme';
+
+const t = useTranslations('en');
+const dayVar: Record<string, string> = {
+  'mon-25': '--c-green',
+  'tue-26': '--c-blue',
+  'wed-27': '--c-lilac',
+  'thu-28': '--c-coral',
+  'fri-29': '--c-yellow',
+};
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+
+const online = daysFor('online').map((d) => ({
+  d,
+  num: fmt(d.date, { day: 'numeric' }),
+  weekday: fmt(d.date, { weekday: 'long' }),
+  dm: fmt(d.date, { day: 'numeric', month: 'long' }),
+  // group consecutive single sessions so they share one two-column grid
+  blocks: clustersFor(d.id).reduce<({ single: ProgrammeSession[] } | { par: SessionCluster })[]>((acc, c) => {
+    if (c.parallel) acc.push({ par: c });
+    else {
+      const last = acc[acc.length - 1];
+      if (last && 'single' in last) last.single.push(...c.sessions);
+      else acc.push({ single: [...c.sessions] });
+    }
+    return acc;
+  }, []),
+}));
+const inPerson = daysFor('in-person').map((d) => ({
+  d,
+  clusters: d.notice ? [] : clustersFor(d.id),
+}));
+const onlineSessions = online.flatMap(({ d }) => sessionsFor(d.id)).filter((s) => s.kind === 'session');
+---
+
+<LabLayout title="Programme — the canopy" scenario="b" page="programme">
+  <RbHeader slot="header" current="programme" />
+
+  <div class="rb-band" aria-hidden="true">
+    <Image src={hero} alt="" widths={[720, 1100, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+  </div>
+
+  <div class="rb-top rb-wrap">
+    <h1>{t('programme.title')}</h1>
+    <div class="rb-top-text">
+      <p class="rb-intro">{t('programme.intro')}</p>
+      <p class="rb-meta">
+        {t('programme.lastUpdated')} {fullDate(PROGRAMME_LAST_UPDATED)} · {t('programme.timezoneNote')}
+      </p>
+    </div>
+  </div>
+
+  <div data-rb-tabs>
+    <div class="rb-seg-wrap rb-wrap">
+      <div class="rb-seg" role="tablist" aria-label={t('programme.tabsLabel')} hidden>
+        <button type="button" role="tab" id="rb-tab-online" data-tab="online" aria-controls="online" aria-selected="true">
+          Online · 27–29 Jan · open to all
+        </button>
+        <button type="button" role="tab" id="rb-tab-in-person" data-tab="in-person" aria-controls="in-person" aria-selected="false" tabindex="-1">
+          In person · 25–26 Jan · by invitation
+        </button>
+      </div>
+    </div>
+
+    <section class="rb-panel" id="online" data-panel="online" aria-labelledby="rb-h-online">
+      <div class="rb-wrap rb-panel-head">
+        <h2 id="rb-h-online">Online · 27–29 January</h2>
+        <p>{t('programme.onlineIntro')}</p>
+      </div>
+
+      {
+        online.map(({ d, num, weekday, dm, blocks }) => (
+          <section class="rb-day" id={d.id} aria-labelledby={`${d.id}-h`} style={`--day: var(${dayVar[d.id]});`}>
+            <header class="rb-open">
+              <div class="rb-wrap rb-open-in">
+                <span class="rb-big" aria-hidden="true">{num}</span>
+                <div>
+                  <p class="rb-wk">{weekday} <span>{dm}</span></p>
+                  <h2 id={`${d.id}-h`}>{d.title}</h2>
+                </div>
+              </div>
+            </header>
+            <div class="rb-wrap rb-day-body">
+              {blocks.map((b) =>
+                'single' in b ? (
+                  <div class="rb-grid">
+                    {b.single.map((s) => <RbCard session={s} />)}
+                  </div>
+                ) : (
+                  <div class="rb-par" role="group" aria-label="In parallel">
+                    <p class="rb-par-label">In parallel</p>
+                    <div class="rb-grid rb-grid--par">
+                      {b.par.sessions.map((s) => <RbCard session={s} />)}
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          </section>
+        ))
+      }
+
+      <div class="rb-wrap rb-hosts">
+        <OnlineHostsWall locale="en" />
+      </div>
+      {onlineSessions.map((s) => <RbSheet session={s} />)}
+    </section>
+
+    <section class="rb-panel rb-panel--ip" id="in-person" data-panel="in-person" aria-labelledby="rb-h-in-person">
+      <div class="rb-wrap rb-panel-head">
+        <h2 id="rb-h-in-person">In person · 25–26 January</h2>
+        <p>{t('programme.inPersonIntro')}</p>
+        <p class="rb-venue">
+          <strong>{t('programme.venueLabel')}</strong>
+          {VENUE.name}, {VENUE.address}
+        </p>
+      </div>
+      <div class="rb-wrap">
+        {
+          inPerson.map(({ d, clusters }) => (
+            <section class="rb-ipday" id={d.id} aria-labelledby={`${d.id}-h`} style={`--day: var(${dayVar[d.id]});`}>
+              <header>
+                <p class="rb-wk"><i class="rb-dot" aria-hidden="true" />{longDate(d.date)}</p>
+                <h3 id={`${d.id}-h`}>{d.title}</h3>
+              </header>
+              {d.notice ? (
+                <p class="rb-notice">{d.notice}</p>
+              ) : (
+                <ol class="rb-tl">
+                  {clusters.map((c) => (
+                    <li>
+                      <p class="rb-tl-time">{timeRange(c.start, c.end)}</p>
+                      <div class="rb-tl-body">
+                        {c.parallel ? (
+                          <div class="rb-pgroup" role="group" aria-label={c.slot ?? 'In parallel'}>
+                            <p class="rb-par-label">{c.slot ?? 'In parallel'}</p>
+                            <div class="rb-pgrid">
+                              {c.sessions.map((s) => (
+                                <div class="rb-pcell">
+                                  <p class="rb-tl-time rb-tl-time--in">{timeRange(s.start, s.end)}</p>
+                                  <RbPlain session={s} />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : c.sessions[0].kind === 'break' ? (
+                          <p class="rb-break" id={c.sessions[0].id} set:html={c.sessions[0].title} />
+                        ) : (
+                          <RbPlain session={c.sessions[0]} />
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <Footer slot="footer" locale="en" />
+</LabLayout>
+
+<style>
+  .rb-wrap {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: clamp(1.1rem, 4vw, 2.5rem);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .rb-band {
+    height: 160px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--c-yellow) 22%, var(--paper));
+  }
+  .rb-band :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 100% 6%;
+  }
+  @media (min-width: 700px) {
+    .rb-band {
+      height: 240px;
+    }
+  }
+
+  .rb-top {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .rb-top h1 {
+    font-size: clamp(3.4rem, 1.6rem + 7vw, 7rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+  .rb-intro {
+    margin: 0 0 0.75rem;
+    font-size: 1.2rem;
+    line-height: 1.55;
+    max-width: 52ch;
+  }
+  .rb-meta {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 900px) {
+    .rb-top {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: 4rem;
+    }
+  }
+
+  /* segmented control */
+  .rb-seg-wrap {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .rb-seg {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--paper-2);
+  }
+  .rb-seg[hidden] {
+    display: none;
+  }
+  .rb-seg button {
+    min-height: 56px;
+    padding: 0.6rem 1.25rem;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    text-align: center;
+  }
+  .rb-seg button:hover {
+    color: var(--ink);
+  }
+  .rb-seg button[aria-selected='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .rb-seg button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  @media (min-width: 700px) {
+    .rb-seg {
+      grid-template-columns: 1fr 1fr;
+      max-width: 760px;
+    }
+    .rb-seg button {
+      font-size: 1.2rem;
+    }
+  }
+
+  .rb-panel[hidden] {
+    display: none;
+  }
+  .rb-panel-head {
+    padding-bottom: 2rem;
+  }
+  .rb-panel-head h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem);
+    margin-bottom: 0.4rem;
+  }
+  .rb-panel-head p {
+    margin: 0;
+    color: var(--ink-soft);
+    max-width: 60ch;
+  }
+  .rb-panel-head .rb-venue {
+    margin-top: 1rem;
+    color: var(--ink);
+  }
+  .rb-venue strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  /* with JavaScript the control already names the panel */
+  :global([data-rb-tabs].rb-js) .rb-panel-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global([data-rb-tabs].rb-js) .rb-panel-head > p:first-of-type {
+    margin-top: 0;
+  }
+
+  /* online chapters */
+  .rb-day {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    scroll-margin-top: 1rem;
+  }
+  .rb-open {
+    background: color-mix(in srgb, var(--day) 28%, var(--paper));
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+  .rb-open-in {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+  .rb-big {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(5.5rem, 3rem + 11vw, 11rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .rb-wk {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .rb-wk span {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .rb-open h2 {
+    font-size: clamp(1.7rem, 1.1rem + 2.4vw, 3rem);
+    line-height: 1.02;
+    max-width: 18ch;
+  }
+  .rb-day-body {
+    padding-top: clamp(1.5rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .rb-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 800px) {
+    .rb-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .rb-par {
+    padding: 1rem 1rem 1.25rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
+    background: var(--paper-2);
+  }
+  .rb-par-label {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .rb-hosts {
+    padding-bottom: 3rem;
+  }
+  @media (max-width: 479px) {
+    .rb-open-in {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+  }
+
+  /* in-person */
+  .rb-ipday {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    scroll-margin-top: 1rem;
+  }
+  .rb-ipday header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ink);
+  }
+  .rb-ipday h3 {
+    font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.8rem);
+    line-height: 1.05;
+  }
+  .rb-dot {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.6rem;
+    border-radius: 50%;
+    background: var(--day);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+  .rb-notice {
+    margin: 1.25rem 0 0;
+    font-size: 1.2rem;
+    color: var(--ink-soft);
+  }
+  .rb-tl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rb-tl > li {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .rb-tl-time {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .rb-tl-time--in {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+  .rb-break {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: var(--ink-faint);
+  }
+  .rb-pgroup {
+    padding: 1rem 1rem 1.25rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
+    background: var(--paper-2);
+  }
+  .rb-pgrid {
+    display: grid;
+    gap: 1.75rem;
+  }
+  @media (min-width: 800px) {
+    .rb-tl > li {
+      grid-template-columns: 11rem 1fr;
+      gap: 2rem;
+    }
+    .rb-pgrid {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+  }
+</style>
+
+<style is:global>
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-rb-tabs]');
+    if (!root) return;
+    var tabs = [].slice.call(root.querySelectorAll('[role=tab]'));
+    var panels = [].slice.call(root.querySelectorAll('[data-panel]'));
+    root.classList.add('rb-js');
+    root.querySelector('[role=tablist]').hidden = false;
+    panels.forEach(function (p) {
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', 'rb-tab-' + p.dataset.panel);
+    });
+    function select(id, focus) {
+      tabs.forEach(function (t) {
+        var on = t.dataset.tab === id;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach(function (p) { p.hidden = p.dataset.panel !== id; });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t.dataset.tab); });
+      t.addEventListener('keydown', function (e) {
+        var n = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n === null) return;
+        e.preventDefault();
+        select(tabs[n].dataset.tab, true);
+      });
+    });
+    function openSheet(d, trigger) {
+      if (d && d.showModal && !d.open) {
+        d._trigger = trigger || null;
+        d.showModal();
+      }
+    }
+    function fromHash(scroll) {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var el = id && document.getElementById(id);
+      if (!el) return;
+      var p = el.closest('[data-panel]');
+      if (p) select(p.dataset.panel);
+      if (id.indexOf('sheet-') === 0) {
+        var card = document.getElementById(id.slice(6));
+        history.replaceState(null, '', location.pathname + location.search);
+        openSheet(el, card && card.querySelector('[data-sheet]'));
+      } else if (scroll) {
+        el.scrollIntoView();
+      }
+    }
+    select('online');
+    fromHash(true);
+    window.addEventListener('hashchange', function () { fromHash(true); });
+
+    document.querySelectorAll('[data-sheet]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var d = document.getElementById(a.dataset.sheet);
+        if (!d || !d.showModal) return;
+        e.preventDefault();
+        openSheet(d, a);
+      });
+    });
+    document.querySelectorAll('dialog.rb-sheet').forEach(function (d) {
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      d.addEventListener('close', function () { if (d._trigger) d._trigger.focus(); });
+      var c = d.querySelector('[data-close]');
+      if (c) c.addEventListener('click', function (e) { e.preventDefault(); d.close(); });
+    });
+  })();
+</script>

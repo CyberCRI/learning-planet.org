@@ -1,0 +1,574 @@
+---
+/**
+ * DESIGN LAB — scenario B "The canopy", homepage.
+ * The artwork owns the first screen (pinned); a paper sheet slides over it.
+ */
+import { Image } from 'astro:assets';
+import LabLayout from '~/components/lab/redesign/LabLayout.astro';
+import RbHeader from '~/components/lab/redesign/b/RbHeader.astro';
+import PoweredBy from '~/components/PoweredBy.astro';
+import LogoWall from '~/components/LogoWall.astro';
+import Footer from '~/components/Footer.astro';
+import hero from '~/assets/LPF27_Hero1.png';
+import { days, sessionsFor, partnerLogos } from '~/lib/programme';
+import { EDITION, SITE } from '~/site';
+import { useTranslations } from '~/i18n/utils';
+import { withBase } from '~/lib/paths';
+
+const t = useTranslations('en');
+const progHref = withBase('design-lab/redesign/b/programme/');
+const dayVar: Record<string, string> = {
+  'mon-25': '--c-green',
+  'tue-26': '--c-blue',
+  'wed-27': '--c-lilac',
+  'thu-28': '--c-coral',
+  'fri-29': '--c-yellow',
+};
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+const rows = days.map((d) => {
+  const n = sessionsFor(d.id).filter((s) => s.kind === 'session').length;
+  return {
+    id: d.id,
+    num: fmt(d.date, { day: 'numeric' }),
+    weekday: fmt(d.date, { weekday: 'long' }),
+    title: d.title,
+    inPerson: d.format === 'in-person',
+    detail: d.notice ?? `${n} ${n === 1 ? t('homeProgramme.session') : t('homeProgramme.sessions')}`,
+    color: dayVar[d.id],
+  };
+});
+const logos = partnerLogos();
+---
+
+<LabLayout title="The canopy" scenario="b" page="home">
+  <RbHeader slot="header" overlay />
+
+  <section class="rb-hero" aria-labelledby="rb-hero-title">
+    <div class="rb-hero-art" aria-hidden="true">
+      <Image
+        src={hero}
+        alt=""
+        widths={[720, 1100, 1600, 2200]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="rb-hero-veil" aria-hidden="true"></div>
+    <div class="rb-hero-copy">
+      <h1 id="rb-hero-title">
+        <span>Learning Planet</span>
+        <span>Festival</span>
+      </h1>
+      <p class="rb-hero-when">{EDITION.when} — Paris and online</p>
+      <p class="rb-hero-mission">{SITE.mission}.</p>
+      <a class="rb-btn" href={progHref}>{t('hero.discoverProgramme')}</a>
+    </div>
+    <div class="rb-hero-pb">
+      <PoweredBy label={t('common.poweredBy')} variant="light" size="sm" />
+    </div>
+  </section>
+
+  <div class="rb-sheet">
+    <section class="rb-week rb-wrap" aria-labelledby="rb-week-title">
+      <div class="rb-week-head">
+        <div>
+          <p class="rb-kicker">{t('homeProgramme.eyebrow')}</p>
+          <h2 id="rb-week-title">{t('homeProgramme.heading')}</h2>
+        </div>
+        <p class="rb-week-body">{t('homeProgramme.body')}</p>
+      </div>
+      <ol class="rb-rows">
+        {
+          rows.map((r) => (
+            <li>
+              <a class="rb-row" href={`${progHref}#${r.id}`} style={`--day: var(${r.color});`}>
+                <span class="rb-num">
+                  <i class="rb-dot" aria-hidden="true" />
+                  {r.num}
+                </span>
+                <span class="rb-date">
+                  {r.weekday}
+                  <br />
+                  {t('homeProgramme.monthShort')}
+                </span>
+                <span class="rb-theme">
+                  <strong>{r.title}</strong>
+                  <span class="rb-fmt">{r.inPerson ? 'In person · by invitation' : 'Online · open to all'}</span>
+                </span>
+                <span class="rb-count">{r.detail}</span>
+                <span class="rb-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="rb-week-cta"><a class="rb-link" href={progHref}>{t('homeProgramme.cta')} <span aria-hidden="true">→</span></a></p>
+    </section>
+
+    <section class="rb-move rb-wrap" aria-labelledby="rb-move-title">
+      <div class="rb-move-text">
+        <p class="rb-kicker">{t('movement.heading')}</p>
+        <h2 id="rb-move-title">
+          {t('movement.statementPre')}<mark>{t('movement.statementCountries')}</mark>{t('movement.statementPost')}
+        </h2>
+        <a class="rb-link" href={withBase('who-we-are/')}>{t('movement.readMore')} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="rb-arch" aria-hidden="true">
+        <Image src={hero} alt="" widths={[720, 1100, 1600]} sizes="(min-width: 900px) 40vw, 90vw" loading="lazy" />
+      </div>
+    </section>
+
+    <section class="rb-partners" aria-labelledby="rb-partners-title">
+      <div class="rb-wrap">
+        <h2 id="rb-partners-title">{t('partnersGlimpse.heading')}</h2>
+        <LogoWall logos={logos} />
+        <p class="rb-partners-body">
+          {t('partnersGlimpse.body')}
+          <a href={withBase('partners/')}>{t('partnersGlimpse.link')}</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="rb-reg-wrap rb-wrap" aria-labelledby="rb-reg-title">
+      <div class="rb-reg">
+        <p class="rb-reg-kicker">{t('register.eyebrow')}</p>
+        <h2 id="rb-reg-title">{t('register.titlePre')}{t('register.titleAccent')}</h2>
+        <p class="rb-reg-text">{t('register.body')}</p>
+        <a class="rb-btn rb-btn--yellow" href={progHref}>{t('register.ctaProgramme')}</a>
+      </div>
+    </section>
+  </div>
+
+  <Footer slot="footer" locale="en" />
+</LabLayout>
+
+<style>
+  .rb-wrap {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: clamp(1.1rem, 4vw, 2.5rem);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.02;
+  }
+  .rb-kicker {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .rb-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0.7rem 1.7rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .rb-btn:hover {
+    background: var(--c-deep-teal);
+    transform: translateY(-2px);
+  }
+  .rb-btn:focus-visible,
+  .rb-link:focus-visible,
+  .rb-row:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .rb-link {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .rb-link:hover {
+    gap: 0.75rem;
+  }
+
+  /* ---------- hero ---------- */
+  .rb-hero {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--c-yellow) 22%, var(--paper));
+  }
+  .rb-hero-art {
+    position: absolute;
+    inset: 0;
+    transform-origin: 70% 60%;
+  }
+  .rb-hero-art :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 76% 100%;
+  }
+  .rb-hero-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--paper) 0%, var(--paper) 52%, transparent 80%);
+  }
+  .rb-hero-copy {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding: 8.5rem clamp(1.1rem, 4vw, 2.5rem) 0;
+    max-width: 1240px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    left: 0;
+    right: 0;
+  }
+  .rb-hero-copy h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.8rem, 1rem + 5.2vw, 5.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .rb-hero-copy h1 span {
+    display: block;
+  }
+  .rb-hero-when {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+    color: var(--ink);
+  }
+  .rb-hero-mission {
+    margin: 0 0 0.5rem;
+    max-width: 30ch;
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+  .rb-hero-pb {
+    position: absolute;
+    left: clamp(1.1rem, 4vw, 2.5rem);
+    bottom: 4.75rem;
+    padding: 0.6rem 1rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+  }
+  @media (min-width: 900px) {
+    .rb-hero-art :global(img) {
+      object-position: 12% 60%;
+    }
+    .rb-hero-veil {
+      display: none;
+    }
+    .rb-hero-copy {
+      top: 0;
+      bottom: 0;
+      padding-top: 6rem;
+      padding-bottom: 7rem;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+    .rb-hero-copy > * {
+      max-width: min(40vw, 640px);
+    }
+    .rb-hero-pb {
+      left: max(clamp(1.1rem, 4vw, 2.5rem), calc((100vw - 1240px) / 2 + 2.5rem));
+      padding: 0;
+      background: none;
+    }
+  }
+  @media (min-width: 900px) and (max-height: 640px) {
+    .rb-hero-pb {
+      display: none;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rb-hero-art {
+        animation: rb-recede linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 100svh;
+      }
+      @keyframes rb-recede {
+        to {
+          transform: scale(1.06);
+          filter: brightness(0.86);
+        }
+      }
+    }
+  }
+
+  /* ---------- sheet ---------- */
+  .rb-sheet {
+    position: relative;
+    z-index: 1;
+    background: var(--paper);
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -1px 0 var(--line);
+    padding-top: clamp(3rem, 7vw, 6rem);
+  }
+
+  /* week */
+  .rb-week-head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .rb-week-head h2 {
+    font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4rem);
+    max-width: 14ch;
+  }
+  .rb-week-body {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+  }
+  .rb-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .rb-rows li {
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .rb-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'num date arrow'
+      'num theme theme'
+      'num count count';
+    column-gap: 1rem;
+    row-gap: 0.2rem;
+    align-items: center;
+    padding: 1.25rem 0.5rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background 0.18s;
+  }
+  .rb-row:hover,
+  .rb-row:focus-visible {
+    background: color-mix(in srgb, var(--day) 12%, transparent);
+  }
+  .rb-num {
+    grid-area: num;
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(3.4rem, 2.4rem + 4vw, 5.5rem);
+    line-height: 1;
+    min-width: 2ch;
+    padding-left: 1.1rem;
+  }
+  .rb-dot {
+    position: absolute;
+    left: 0;
+    top: 0.22em;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--day);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+  .rb-date {
+    grid-area: date;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: var(--ink-soft);
+  }
+  .rb-theme {
+    grid-area: theme;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .rb-theme strong {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    line-height: 1.1;
+  }
+  .rb-fmt {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .rb-count {
+    grid-area: count;
+    font-size: 0.95rem;
+    color: var(--ink-faint);
+  }
+  .rb-arrow {
+    grid-area: arrow;
+    justify-self: end;
+    font-size: 1.75rem;
+    transition: transform 0.18s;
+  }
+  .rb-row:hover .rb-arrow,
+  .rb-row:focus-visible .rb-arrow {
+    transform: translateX(8px);
+  }
+  .rb-week-cta {
+    margin: 1.5rem 0 0;
+  }
+  @media (min-width: 900px) {
+    .rb-week-head {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+    .rb-row {
+      grid-template-columns: 8.5rem 8rem 1fr 11rem auto;
+      grid-template-areas: 'num date theme count arrow';
+      column-gap: 1.5rem;
+      padding-block: 1.5rem;
+    }
+    .rb-count {
+      text-align: right;
+      justify-self: end;
+      max-width: 13rem;
+      line-height: 1.3;
+    }
+  }
+
+  /* movement */
+  .rb-move {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(4rem, 9vw, 8rem);
+    align-items: end;
+  }
+  .rb-move h2 {
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.1rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .rb-move mark {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--c-coral);
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.12em;
+  }
+  .rb-arch {
+    width: min(100%, 440px);
+    aspect-ratio: 3 / 4.3;
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+    justify-self: center;
+    background: var(--paper-2);
+  }
+  .rb-arch :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 80% 50%;
+  }
+  @media (min-width: 900px) {
+    .rb-move {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 5rem;
+    }
+    .rb-arch {
+      justify-self: end;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 3 / 4.6;
+    }
+  }
+
+  /* partners */
+  .rb-partners {
+    background: var(--paper-2);
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+  .rb-partners h2 {
+    font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.8rem);
+    margin-bottom: 2rem;
+  }
+  .rb-partners-body {
+    margin: 2rem 0 0;
+    max-width: 62ch;
+    font-size: 1.125rem;
+  }
+  .rb-partners-body a {
+    color: var(--ink);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  /* register */
+  .rb-reg-wrap {
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+  .rb-reg {
+    background: var(--c-deep-green);
+    color: var(--paper);
+    border-radius: 28px;
+    padding: clamp(2rem, 6vw, 5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .rb-reg-kicker {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--paper) 80%, transparent);
+  }
+  .rb-reg h2 {
+    font-size: clamp(2.4rem, 1.2rem + 4.6vw, 4.6rem);
+    max-width: 16ch;
+    color: var(--paper);
+  }
+  .rb-reg-text {
+    margin: 0 0 0.75rem;
+    max-width: 52ch;
+    font-size: 1.125rem;
+    color: color-mix(in srgb, var(--paper) 88%, transparent);
+  }
+  .rb-btn--yellow {
+    background: var(--c-yellow);
+    color: var(--ink);
+  }
+  .rb-btn--yellow:hover {
+    background: var(--paper);
+  }
+  .rb-reg .rb-btn:focus-visible {
+    outline-color: var(--c-yellow);
+  }
+</style>

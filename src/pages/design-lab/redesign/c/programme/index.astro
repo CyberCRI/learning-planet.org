@@ -1,0 +1,1052 @@
+---
+/** DESIGN LAB (temporary) — scenario C "Night edition", programme page "The calendar". */
+import LabLayout from '~/components/lab/redesign/LabLayout.astro';
+import CHeader from '~/components/lab/redesign/c/CHeader.astro';
+import Footer from '~/components/Footer.astro';
+import RegisterAction from '~/components/programme/RegisterAction.astro';
+import SessionGaps from '~/components/programme/SessionGaps.astro';
+import StatusLabel from '~/components/programme/StatusLabel.astro';
+import OnlineHostsWall from '~/components/programme/OnlineHostsWall.astro';
+import { days, VENUE, PROGRAMME_LAST_UPDATED, type ProgrammeSession } from '~/data/programme';
+import {
+  clustersFor,
+  daysFor,
+  endIso,
+  fullDate,
+  hostLine,
+  longDate,
+  paragraphs,
+  sessionsFor,
+  startIso,
+  toMinutes,
+} from '~/lib/programme';
+import { useTranslations } from '~/i18n/utils';
+
+const t = useTranslations('en');
+const colours = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
+const colourOf = (id: string) => colours[days.findIndex((d) => d.id === id)];
+const wd = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+const wdShort = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' });
+const dayParts = (date: string) => {
+  const d = new Date(`${date}T12:00:00Z`);
+  return { num: date.slice(8, 10), long: wd.format(d), short: wdShort.format(d) };
+};
+
+/* ---------- online calendar maths ---------- */
+const PX = 96; // pixels per hour
+const online = daysFor('online').map((d) => ({
+  day: d,
+  colour: colourOf(d.id),
+  ...dayParts(d.date),
+  sessions: sessionsFor(d.id).filter((s) => s.kind === 'session'),
+}));
+const allOnline = online.flatMap((o) => o.sessions);
+const axisStart = Math.floor(Math.min(...allOnline.map((s) => toMinutes(s.start))) / 60);
+const axisEnd = Math.ceil(Math.max(...allOnline.map((s) => toMinutes(s.end))) / 60);
+const hours = Array.from({ length: axisEnd - axisStart + 1 }, (_, i) => axisStart + i);
+const bodyH = (axisEnd - axisStart) * PX;
+
+function place(dayId: string) {
+  const out: { s: ProgrammeSession; lane: number; span: number; n: number }[] = [];
+  for (const c of clustersFor(dayId)) {
+    const ss = c.sessions.filter((s) => s.kind === 'session');
+    const ends: number[] = [];
+    const placed = ss.map((s) => {
+      let lane = ends.findIndex((e) => e <= toMinutes(s.start));
+      if (lane < 0) {
+        lane = ends.length;
+        ends.push(0);
+      }
+      ends[lane] = toMinutes(s.end);
+      return { s, lane, span: 1, n: 0 };
+    });
+    const n = ends.length;
+    for (const p of placed) {
+      p.n = n;
+      while (
+        p.lane + p.span < n &&
+        !placed.some(
+          (q) =>
+            q !== p &&
+            q.lane === p.lane + p.span &&
+            toMinutes(q.s.start) < toMinutes(p.s.end) &&
+            toMinutes(p.s.start) < toMinutes(q.s.end),
+        )
+      )
+        p.span++;
+    }
+    out.push(...placed);
+  }
+  return out;
+}
+const blocks = online.map((o) => ({
+  ...o,
+  blocks: place(o.day.id).map((p) => {
+    const top = ((toMinutes(p.s.start) - axisStart * 60) / 60) * PX;
+    const h = ((toMinutes(p.s.end) - toMinutes(p.s.start)) / 60) * PX;
+    const lines = Math.max(1, Math.floor((h - 8 - 30) / 19));
+    return { ...p, top, h, lines };
+  }),
+}));
+
+/* ---------- in person ---------- */
+const inPerson = daysFor('in-person').map((d) => ({
+  day: d,
+  colour: colourOf(d.id),
+  ...dayParts(d.date),
+  clusters: d.notice ? [] : clustersFor(d.id),
+}));
+
+const host = (s: ProgrammeSession) => hostLine(s, t('programme.hostTbc'));
+const hasMore = (s: ProgrammeSession) =>
+  paragraphs(s).length > 0 || (s.notes?.length ?? 0) > 0 || (s.links?.length ?? 0) > 0 || (s.also?.length ?? 0) > 0;
+---
+
+<LabLayout title="Programme — Night edition" scenario="c" page="programme" theme="dark">
+  <CHeader slot="header" current="programme" />
+
+  <div class="rc-page">
+    <section class="rc-top">
+      <div class="rc-wrap rc-top-in">
+        <div>
+          <h1>Programme</h1>
+          <p class="rc-intro">{t('programme.intro')}</p>
+          <p class="rc-updated">{t('programme.lastUpdated')} <time datetime={PROGRAMME_LAST_UPDATED}>{fullDate(PROGRAMME_LAST_UPDATED)}</time></p>
+        </div>
+        <div class="rc-tz" id="rc-tz-box" hidden>
+          <button type="button" id="rc-tz" aria-pressed="false">
+            <span class="rc-tz-sw" aria-hidden="true"></span>Show times in my time zone
+          </button>
+          <p id="rc-tz-status" role="status">Times are shown in Paris time (CET).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ONLINE ================= -->
+    <section class="rc-online" aria-labelledby="rc-on-h">
+      <div class="rc-wrap">
+        <h2 id="rc-on-h" class="rc-sec-h">Online · open to all</h2>
+
+        <nav class="rc-chips" aria-label="Jump to a day">
+          {
+            online.map((o) => (
+              <a href={`#${o.day.id}`} style={`--day: var(${o.colour});`}>
+                <span class="rc-sq" aria-hidden="true" />{o.short} {Number(o.num)}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="rc-cal" aria-label="Online calendar, Paris time axis">
+          <div class="rc-cal-heads">
+            <div class="rc-axis-h">Paris time (CET)</div>
+            {
+              online.map((o) => (
+                <div class="rc-colhead" style={`--day: var(${o.colour});`}>
+                  <span class="rc-colnum">{o.num}</span>
+                  <span class="rc-colwd">{o.long}</span>
+                  <span class="rc-colth">{o.day.title}</span>
+                </div>
+              ))
+            }
+          </div>
+          <div class="rc-cal-body">
+            <div class="rc-axis" style={`height:${bodyH}px`} aria-hidden="true">
+              {hours.map((h) => <span style={`top:${(h - axisStart) * PX}px`}>{String(h).padStart(2, '0')}:00</span>)}
+            </div>
+            {
+              blocks.map((o) => (
+                <div class="rc-col" style={`height:${bodyH}px; --day: var(${o.colour}); --px:${PX}px;`}>
+                  {o.blocks.map((b) => (
+                    <a
+                      class="rc-block"
+                      href={`#${b.s.id}`}
+                      style={`top:${b.top + 2}px; height:${b.h - 4}px; left:calc(${(b.lane / b.n) * 100}% + 3px); width:calc(${(b.span / b.n) * 100}% - 6px); --lines:${b.lines};`}
+                    >
+                      <span class="rc-bt" data-tz data-start={startIso(b.s)} data-end={endIso(b.s)}>{b.s.start}–{b.s.end}</span>
+                      <span class="rc-bn" set:html={b.s.title} />
+                    </a>
+                  ))}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="rc-details">
+          {
+            online.map((o) => (
+              <section class="rc-dsec" id={o.day.id} style={`--day: var(${o.colour});`} aria-labelledby={`${o.day.id}-h`}>
+                <h3 id={`${o.day.id}-h`}>
+                  <span class="rc-dnum">{o.num}</span>
+                  <span class="rc-dtext">
+                    <span class="rc-dlong">{longDate(o.day.date)}</span>
+                    <span class="rc-dtheme">{o.day.title}</span>
+                  </span>
+                </h3>
+                {o.sessions.map((s) => (
+                  <article class="rc-s" id={s.id}>
+                    <p class="rc-st">
+                      <span data-tz data-start={startIso(s)} data-end={endIso(s)}>{s.start}–{s.end}</span>
+                      <abbr class="rc-tzn" data-tzname title="Central European Time, UTC+1">CET</abbr>
+                    </p>
+                    <div class="rc-sb">
+                      <h4 set:html={s.title} />
+                      {host(s) && (
+                        <p class="rc-host">
+                          <span class="rc-hl">{t('programme.hostedBy')}</span> <Fragment set:html={host(s)} />
+                        </p>
+                      )}
+                      <div class="rc-act">
+                        <RegisterAction session={s} />
+                        <SessionGaps session={s} />
+                      </div>
+                      {hasMore(s) && (
+                        <details>
+                          <summary>Details</summary>
+                          <div class="rc-more">
+                            {paragraphs(s).map((p) => <p set:html={p} />)}
+                            {s.notes && s.notes.length > 0 && (
+                              <ul class="rc-notes">{s.notes.map((n) => <li>{n}</li>)}</ul>
+                            )}
+                            {s.links && s.links.length > 0 && (
+                              <ul class="rc-links">
+                                {s.links.map((l) => (
+                                  <li>
+                                    <a href={l.url} target="_blank" rel="noopener">
+                                      {l.label}<span class="visually-hidden"> {t('common.opensNewTab')}</span> ↗
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </details>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </section>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= IN PERSON ================= -->
+    <section class="rc-inperson" aria-labelledby="rc-ip-h">
+      <div class="rc-wrap">
+        <h2 id="rc-ip-h" class="rc-sec-h">In person · Paris · by invitation</h2>
+        <p class="rc-ip-intro">{t('programme.inPersonIntro')}</p>
+
+        {
+          inPerson.map((d) => (
+            <section class="rc-ipday" id={d.day.id} style={`--day: var(${d.colour});`} aria-labelledby={`${d.day.id}-h`}>
+              <h3 id={`${d.day.id}-h`}>
+                <span class="rc-dnum">{d.num}</span>
+                <span class="rc-dtext">
+                  <span class="rc-dlong">{longDate(d.day.date)}</span>
+                  <span class="rc-dtheme">{d.day.title}</span>
+                </span>
+              </h3>
+              {d.day.notice ? (
+                <p class="rc-notice">{d.day.notice}</p>
+              ) : (
+                <ol class="rc-tl">
+                  {d.clusters.map((c) => (
+                    <li class:list={['rc-slot', { 'is-par': c.parallel }]}>
+                      <span class="rc-mk" aria-hidden="true" />
+                      <span class="rc-slot-t">
+                        <span data-tz data-start={startIso(c.sessions[0])} data-end={endIso({ ...c.sessions[0], end: c.end })}>{c.start}–{c.end}</span>
+                        <abbr class="rc-tzn" data-tzname title="Central European Time, UTC+1">CET</abbr>
+                      </span>
+                      <div class="rc-slot-b">
+                        {c.slot && <p class="rc-slotname">{c.slot}</p>}
+                        <div class:list={['rc-items', c.parallel && 'rc-par']}>
+                          {c.sessions.map((s) =>
+                            s.kind === 'break' ? (
+                              <p class="rc-brk" id={s.id}>{s.title}</p>
+                            ) : (
+                              <article class="rc-ips" id={s.id}>
+                                {s.label && <p class="rc-lab">{s.label}</p>}
+                                <h4 set:html={s.title} />
+                                {host(s) && (
+                                  <p class="rc-host">
+                                    <span class="rc-hl">{t('programme.hostedBy')}</span> <Fragment set:html={host(s)} />
+                                  </p>
+                                )}
+                                <SessionGaps session={s} />
+                                {hasMore(s) && (
+                                  <details>
+                                    <summary>Details</summary>
+                                    <div class="rc-more">
+                                      {paragraphs(s).map((p) => <p set:html={p} />)}
+                                      {s.also?.map((a) => (
+                                        <div class="rc-also">
+                                          <h5>{a.title}</h5>
+                                          {a.description === 'tba' ? (
+                                            <StatusLabel kind="detailsTba" />
+                                          ) : (
+                                            a.description.map((p) => <p set:html={p} />)
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </details>
+                                )}
+                              </article>
+                            ),
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
+          ))
+        }
+
+        <p class="rc-venue">
+          <span class="rc-hl">{t('programme.venueLabel')}</span>
+          {VENUE.name}, {VENUE.address}
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= HOSTS ================= -->
+    <div class="rc-hosts">
+      <div class="rc-wrap"><OnlineHostsWall /></div>
+    </div>
+  </div>
+
+  <Footer slot="footer" locale="en" />
+</LabLayout>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById('rc-tz-box');
+    var btn = document.getElementById('rc-tz');
+    var status = document.getElementById('rc-tz-status');
+    if (!box || !btn || !window.Intl) return;
+    var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'your zone';
+    var hm = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    var local = new Intl.DateTimeFormat('en-GB', hm);
+    var dayLocal = new Intl.DateTimeFormat('en-CA');
+    var dayParis = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
+    var short = zone;
+    try {
+      short = new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' })
+        .formatToParts(new Date('2027-01-27T12:00:00+01:00'))
+        .find(function (p) { return p.type === 'timeZoneName'; }).value;
+    } catch (e) {}
+    var els = document.querySelectorAll('[data-tz]');
+    var names = document.querySelectorAll('[data-tzname]');
+    els.forEach(function (el) { el.setAttribute('data-paris', el.textContent); });
+    function shift(d) {
+      var a = dayLocal.format(d), b = dayParis.format(d);
+      return a === b ? '' : a > b ? ' +1 day' : ' −1 day';
+    }
+    function render(on) {
+      els.forEach(function (el) {
+        if (!on) { el.textContent = el.getAttribute('data-paris'); return; }
+        var s = new Date(el.dataset.start), e = new Date(el.dataset.end);
+        el.textContent = local.format(s) + '–' + local.format(e) + shift(s);
+      });
+      names.forEach(function (n) { n.textContent = on ? short : 'CET'; n.removeAttribute('title'); if (!on) n.title = 'Central European Time, UTC+1'; });
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      status.textContent = on
+        ? 'Times are shown in ' + zone.replace(/_/g, ' ') + ' (' + short + '). The calendar axis stays in Paris time.'
+        : 'Times are shown in Paris time (CET).';
+    }
+    box.hidden = false;
+    btn.addEventListener('click', function () { render(btn.getAttribute('aria-pressed') !== 'true'); });
+  })();
+</script>
+
+<style is:global>
+  body.lab-c {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  body.lab-c :focus-visible {
+    outline: 3px solid var(--c-yellow);
+    outline-offset: 3px;
+  }
+  body.lab-c .skip-link {
+    background: var(--c-yellow);
+    color: var(--ink);
+  }
+</style>
+
+<style>
+  .rc-page {
+    --muted: color-mix(in srgb, var(--paper) 78%, var(--ink));
+    --hair: color-mix(in srgb, var(--paper) 16%, transparent);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .rc-wrap {
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: clamp(1.1rem, 4vw, 2.5rem);
+  }
+  .rc-sq {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--day);
+    flex: none;
+  }
+  .rc-hl {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  abbr {
+    text-decoration: none;
+  }
+
+  /* ---------- head ---------- */
+  .rc-top {
+    padding-block: var(--sp-6) var(--sp-5);
+  }
+  .rc-top-in {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4) 4rem;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  h1 {
+    font-size: clamp(3.2rem, 1.4rem + 8vw, 7rem);
+    color: var(--paper);
+    margin-bottom: var(--sp-3);
+  }
+  .rc-intro {
+    max-width: 58ch;
+    font-size: var(--fs-500);
+    margin: 0 0 0.75rem;
+  }
+  .rc-updated {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .rc-tz {
+    max-width: 24rem;
+  }
+  .rc-tz[hidden] {
+    display: none;
+  }
+  .rc-tz button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.5rem 1.2rem 0.5rem 0.9rem;
+    border: 1.5px solid color-mix(in srgb, var(--paper) 55%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    cursor: pointer;
+  }
+  .rc-tz button:hover {
+    border-color: var(--paper);
+  }
+  .rc-tz-sw {
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--paper);
+    flex: none;
+  }
+  .rc-tz-sw::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: transform 0.18s ease;
+  }
+  .rc-tz button[aria-pressed='true'] {
+    background: var(--c-yellow);
+    border-color: var(--c-yellow);
+    color: var(--ink);
+  }
+  .rc-tz button[aria-pressed='true'] .rc-tz-sw {
+    border-color: var(--ink);
+  }
+  .rc-tz button[aria-pressed='true'] .rc-tz-sw::after {
+    background: var(--ink);
+    transform: translateX(1rem);
+  }
+  .rc-tz button[aria-pressed='true']:focus-visible {
+    outline-color: var(--paper);
+  }
+  .rc-tz p {
+    margin: 0.6rem 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .rc-sec-h {
+    font-size: var(--fs-800);
+    color: var(--paper);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--hair);
+    margin-bottom: var(--sp-4);
+  }
+
+  /* ---------- chips (small screens) ---------- */
+  .rc-chips {
+    display: none;
+  }
+
+  /* ---------- calendar ---------- */
+  .rc-cal {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .rc-cal {
+      display: block;
+      margin-bottom: var(--sp-7);
+    }
+    .rc-cal-heads,
+    .rc-cal-body {
+      display: grid;
+      grid-template-columns: 4.5rem repeat(3, minmax(0, 1fr));
+      gap: 0 1rem;
+    }
+    .rc-axis-h {
+      align-self: end;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+    .rc-colhead {
+      border-top: 4px solid var(--day);
+      padding: 0.75rem 0 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas: 'n wd' 'n th';
+      column-gap: 0.9rem;
+      align-items: center;
+    }
+    .rc-colnum {
+      grid-area: n;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 4rem;
+      line-height: 0.9;
+      color: var(--day);
+    }
+    .rc-colwd {
+      grid-area: wd;
+      align-self: end;
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.875rem;
+    }
+    .rc-colth {
+      grid-area: th;
+      align-self: start;
+      font-size: 0.875rem;
+      line-height: 1.3;
+      color: var(--muted);
+    }
+    .rc-cal-body {
+      padding-block: 12px;
+    }
+    .rc-axis {
+      position: relative;
+    }
+    .rc-axis span {
+      position: absolute;
+      right: 0;
+      transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .rc-col {
+      position: relative;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--hair) 0 1px,
+        transparent 1px var(--px)
+      );
+      border-bottom: 1px solid var(--hair);
+    }
+    .rc-block {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.45rem 0.6rem;
+      overflow: hidden;
+      border-radius: 6px;
+      background: var(--day);
+      color: var(--ink);
+      text-decoration: none;
+      transition:
+        box-shadow 0.2s ease,
+        transform 0.15s ease;
+    }
+    .rc-block:hover {
+      box-shadow: 0 0 26px color-mix(in srgb, var(--day) 60%, transparent);
+      transform: translateY(-1px);
+      z-index: 2;
+    }
+    .rc-block:focus-visible {
+      outline: 3px solid var(--paper);
+      outline-offset: 2px;
+      z-index: 3;
+    }
+    .rc-bt {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .rc-bn {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.18;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--lines);
+      line-clamp: var(--lines);
+      overflow: hidden;
+    }
+    .rc-bn :global(em) {
+      font-style: italic;
+    }
+  }
+  @media (max-width: 899px) {
+    .rc-chips {
+      display: flex;
+      gap: 0.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--ink);
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--hair);
+      margin-bottom: var(--sp-3);
+    }
+    .rc-chips a {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      border: 1.5px solid var(--day);
+      border-radius: 999px;
+      color: var(--paper);
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+    .rc-chips a:hover {
+      background: color-mix(in srgb, var(--day) 22%, var(--ink));
+    }
+  }
+
+  /* ---------- session details ---------- */
+  .rc-online {
+    padding-bottom: var(--sp-7);
+  }
+  .rc-dsec {
+    scroll-margin-top: 92px;
+    margin-bottom: var(--sp-6);
+  }
+  .rc-dsec h3,
+  .rc-ipday h3 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0 1rem;
+    border-top: 4px solid var(--day);
+    margin-bottom: var(--sp-3);
+  }
+  .rc-dnum {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.25rem;
+    line-height: 0.9;
+    color: var(--day);
+  }
+  .rc-dtext {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .rc-dlong {
+    font-size: var(--fs-600);
+    color: var(--paper);
+  }
+  .rc-dtheme {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .rc-s {
+    scroll-margin-top: 92px;
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.5rem 2rem;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid var(--day);
+    background: color-mix(in srgb, var(--paper) 5%, var(--ink));
+  }
+  .rc-s:target,
+  .rc-ips:target {
+    background: color-mix(in srgb, var(--day) 18%, var(--ink));
+    outline: 1px solid var(--day);
+  }
+  .rc-st {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  .rc-tzn {
+    font-size: 0.75em;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .rc-sb h4 {
+    font-weight: 600;
+    font-size: var(--fs-700);
+    line-height: 1.12;
+    margin-bottom: 0.75rem;
+    text-wrap: pretty;
+  }
+  .rc-sb h4 :global(em),
+  .rc-ips h4 :global(em) {
+    font-style: italic;
+  }
+  .rc-host {
+    margin: 0 0 1rem;
+    color: var(--muted);
+  }
+  .rc-host :global(a) {
+    color: var(--paper);
+  }
+  .rc-host :global(.host-tbc) {
+    font-style: italic;
+  }
+  .rc-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  .rc-act:empty {
+    display: none;
+  }
+  /* components made for light grounds, restyled for the dark one */
+  .rc-s :global(.register-btn) {
+    background: var(--c-yellow);
+    color: var(--ink);
+    min-height: 44px;
+  }
+  .rc-s :global(.register-btn:hover) {
+    background: var(--paper);
+  }
+  .rc-s :global(.register-note) {
+    color: var(--muted);
+  }
+  .rc-page :global(.status-label) {
+    background: transparent;
+    color: var(--paper);
+    border-color: color-mix(in srgb, var(--paper) 60%, transparent);
+  }
+  details {
+    margin-top: 1rem;
+    border-top: 1px solid var(--hair);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.875rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: transform 0.15s ease;
+  }
+  details[open] > summary::after {
+    transform: rotate(45deg);
+  }
+  summary:hover {
+    text-decoration: underline;
+  }
+  .rc-more {
+    max-width: 68ch;
+    padding-bottom: 0.5rem;
+  }
+  .rc-more :global(p) {
+    margin: 0 0 0.9rem;
+    line-height: 1.6;
+  }
+  .rc-more :global(a),
+  .rc-links a {
+    color: var(--paper);
+    text-underline-offset: 0.2em;
+  }
+  .rc-more :global(a:hover) {
+    color: var(--c-yellow);
+  }
+  .rc-notes,
+  .rc-links {
+    margin: 0 0 0.9rem;
+    padding-left: 1.1rem;
+  }
+  .rc-notes li {
+    color: var(--muted);
+  }
+
+  /* ---------- in person ---------- */
+  .rc-inperson {
+    padding-block: var(--sp-5) var(--sp-7);
+  }
+  .rc-ip-intro {
+    margin: calc(var(--sp-3) * -1) 0 var(--sp-5);
+    color: var(--muted);
+    max-width: 58ch;
+  }
+  .rc-ipday {
+    scroll-margin-top: 92px;
+    margin-bottom: var(--sp-6);
+  }
+  .rc-notice {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1.5px dashed color-mix(in srgb, var(--paper) 55%, transparent);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-600);
+  }
+  .rc-tl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rc-slot {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9rem 2rem minmax(0, 1fr);
+    padding-bottom: var(--sp-4);
+  }
+  .rc-slot::before {
+    content: '';
+    position: absolute;
+    left: calc(9rem + 0.45rem + 1px);
+    top: 1.1rem;
+    bottom: -0.2rem;
+    width: 1px;
+    background: var(--hair);
+  }
+  .rc-slot:last-child::before {
+    display: none;
+  }
+  .rc-slot-t {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 0.15rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .rc-mk {
+    grid-column: 2;
+    grid-row: 1;
+    width: 0.9rem;
+    height: 0.9rem;
+    margin-top: 0.4rem;
+    border-radius: 50%;
+    border: 2px solid var(--day);
+    background: var(--ink);
+    position: relative;
+    z-index: 1;
+  }
+  .rc-slot-b {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .rc-slotname {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.875rem;
+    color: var(--day);
+  }
+  .rc-lab {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .rc-ips h4 {
+    font-weight: 600;
+    font-size: var(--fs-600);
+    line-height: 1.15;
+    margin-bottom: 0.6rem;
+    text-wrap: pretty;
+  }
+  .rc-ips {
+    scroll-margin-top: 92px;
+    min-width: 0;
+  }
+  .rc-par {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+  .rc-par .rc-ips {
+    padding: 1rem 1.25rem 0.5rem;
+    border-top: 2px solid var(--day);
+    background: color-mix(in srgb, var(--paper) 5%, var(--ink));
+  }
+  .rc-par .rc-ips + .rc-ips {
+    border-left: 1px solid var(--ink);
+  }
+  .rc-brk {
+    margin: 0;
+    padding-top: 0.2rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .rc-also {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--hair);
+  }
+  .rc-also h5 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    margin: 0 0 0.5rem;
+  }
+  .rc-venue {
+    margin: 0;
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--hair);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    align-items: baseline;
+    font-size: var(--fs-500);
+  }
+
+  /* ---------- hosts (light band) ---------- */
+  .rc-hosts {
+    background: var(--paper);
+    color: var(--ink);
+    padding-block: var(--sp-6);
+  }
+  .rc-hosts :global(.hosts-wall) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .rc-hosts :global(.hosts-wall-title) {
+    color: var(--ink);
+  }
+  .rc-hosts :focus-visible {
+    outline-color: var(--c-deep-teal);
+  }
+
+  /* ---------- narrow ---------- */
+  @media (max-width: 899px) {
+    .rc-s {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.1rem 1rem;
+    }
+    .rc-par {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rc-par .rc-ips + .rc-ips {
+      border-left: 0;
+      border-top: 2px solid var(--day);
+      margin-top: 2px;
+    }
+  }
+  @media (max-width: 640px) {
+    .rc-slot {
+      grid-template-columns: 1.6rem minmax(0, 1fr);
+    }
+    .rc-slot::before {
+      left: 0.45rem;
+    }
+    .rc-mk {
+      grid-column: 1;
+    }
+    .rc-slot-t {
+      grid-column: 2;
+      padding-bottom: 0.4rem;
+    }
+    .rc-slot-b {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rc-block,
+    summary::after,
+    .rc-tz-sw::after {
+      transition: none;
+    }
+    .rc-block:hover {
+      transform: none;
+    }
+  }
+</style>
