@@ -1,0 +1,87 @@
+---
+/**
+ * The logo row for a session's confirmed hosts.
+ *
+ * Decorative: the host names are always in the "Hosted by" text, so every
+ * logo has an empty alt and screen readers do not hear each host twice.
+ * Every logo sits at the same height on a white chip, so files with a white
+ * background and files with a transparent one look alike.
+ *
+ * `max` caps the row for collapsed views: the first `max` logos, then "+N".
+ * Renders nothing when no host has a logo — never an empty box.
+ */
+import { withBase } from '~/lib/paths';
+import { hostLogosOf } from '~/lib/programme';
+import type { ProgrammeSession } from '~/data/programme';
+
+interface Props {
+  session: ProgrammeSession;
+  /** Show at most this many logos, then "+N". Omit for the full row. */
+  max?: number;
+  class?: string;
+}
+const { session, max, class: className } = Astro.props;
+const all = hostLogosOf(session);
+const shown = max && all.length > max ? all.slice(0, max) : all;
+const rest = all.length - shown.length;
+---
+
+{
+  all.length > 0 && (
+    <ul class:list={['host-logos', className]} aria-hidden="true">
+      {shown.map((logo) => (
+        <li class="host-logo">
+          <img
+            src={withBase(logo.src)}
+            alt=""
+            width={Math.round((logo.width / logo.height) * 30)}
+            height="30"
+            loading="lazy"
+            decoding="async"
+          />
+        </li>
+      ))}
+      {rest > 0 && <li class="host-logo-more">+{rest}</li>}
+    </ul>
+  )
+}
+
+<style>
+  .host-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0.5rem 0;
+    padding: 0;
+  }
+  .host-logo {
+    display: flex;
+    align-items: center;
+    box-sizing: content-box;
+    height: 30px;
+    max-width: 100%;
+    padding: 5px 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .host-logo img {
+    display: block;
+    height: 30px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .host-logo-more {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 5px 4px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-300);
+    color: var(--ink-soft);
+  }
+</style>

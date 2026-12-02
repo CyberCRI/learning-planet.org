@@ -1,0 +1,470 @@
+/**
+ * LPF 2027 programme — the single source for the Programme page.
+ *
+ * HOW TO COMPLETE A SESSION
+ * Edit the session below, then bump PROGRAMME_LAST_UPDATED. The page labels
+ * every gap from these values, so no template change is needed:
+ *   - registration: 'soon'      → "Registration opening soon"
+ *     registration: { url }     → a Register button
+ *   - description: 'tba'        → "Details to be announced"
+ *   - speakers: 'tba'           → "Speakers to be announced"
+ *   - speakersMore: 'tba'       → "More speakers to be announced" after the names
+ *   - lineup: 'tba'             → "Full line-up to be announced"
+ *   - hostedByTbc: [...]        → each name followed by "(to be confirmed)";
+ *                                 once confirmed, move the names into hostedBy
+ *                                 and add the organisation id to hosts
+ *
+ * Speakers are objects: { name, role?, organisation? }. Fill in role and
+ * organisation when known; the page then prints "Name, Role, Organisation".
+ *
+ * `hosts` lists the ids of the confirmed host organisations (see
+ * organisations.ts). It only drives the logo row: the visible host name is
+ * always the `hostedBy` text. Organisations that are only mentioned in a
+ * bracket or a description do not go in `hosts`.
+ *
+ * This repository is public. Never paste internal notes, working drafts or
+ * email addresses here, not even in a comment.
+ *
+ * Copy is verbatim from the programme document. Strings may contain inline
+ * HTML (<em>, <a>) and are rendered with set:html.
+ */
+
+/** Shown on the page as "Last updated". Bump it whenever a session changes. */
+export const PROGRAMME_LAST_UPDATED = '2026-11-30';
+
+/**
+ * What the pages print for each session (team decision of 2 December 2026).
+ * The data below is untouched: these switches only hide it.
+ *   speakers      false → no speaker names and no "Speakers to be announced"
+ *                 labels. Set to true in January when the line-ups are known.
+ *   sessionLogos  false → no host logos on a session. The hosts of the online
+ *                 sessions are shown once, in the wall under the online
+ *                 programme (see onlineHostLogos in src/lib/programme.ts).
+ */
+export const PROGRAMME_DISPLAY = { speakers: false, sessionLogos: false };
+
+export type ProgrammeFormat = 'in-person' | 'online';
+
+export type ProgrammeDay = {
+  id: string;
+  format: ProgrammeFormat;
+  /** ISO date, Paris. */
+  date: string;
+  /** The day's theme, as written in the programme document. */
+  title: string;
+  /** A day with no public schedule shows this notice instead of sessions. */
+  notice?: string;
+};
+
+export type Registration =
+  /** A live registration link. `note` qualifies it, e.g. "By application". */
+  | { url: string; note?: string }
+  /** Link not received yet. */
+  | 'soon'
+  /** Nothing to register for (in-person, by invitation). */
+  | 'none';
+
+export type Speaker = { name: string; role?: string; organisation?: string };
+
+export type ProgrammeSession = {
+  /** URL fragment for the session: /programme/#<id>. Do not change once shared. */
+  id: string;
+  day: string;
+  /** 'HH:MM', Paris time (CET, UTC+1). */
+  start: string;
+  end: string;
+  kind: 'session' | 'break';
+  /** Shared heading for sessions that form one slot, e.g. "Parallel workshops". */
+  slot?: string;
+  /** Short prefix inside a slot, e.g. "Workshop 1". */
+  label?: string;
+  title: string;
+  /** Text that follows "Hosted by". Inline HTML allowed. */
+  hostedBy?: string;
+  /** Co-hosts still to be confirmed. Text only: no logo until confirmed. */
+  hostedByTbc?: string[];
+  /** Ids of the confirmed host organisations (organisations.ts), in host-line order. */
+  hosts?: string[];
+  /** Paragraphs (inline HTML allowed), or 'tba' when no public copy exists yet. */
+  description?: string[] | 'tba';
+  /** Omit when the session lists no speakers; 'tba' when they are pending. */
+  speakers?: Speaker[] | 'tba';
+  /** 'tba' when the listed speakers are confirmed and more names are expected. */
+  speakersMore?: 'tba';
+  /** 'tba' when the description is only a summary of a line-up still to come. */
+  lineup?: 'tba';
+  registration: Registration;
+  /** Short practical notes, e.g. "Up to 100 participants". */
+  notes?: string[];
+  /** Extra links given by the host. */
+  links?: { label: string; url: string }[];
+  /** A second item inside the same time slot. */
+  also?: { title: string; description: string[] }[];
+};
+
+export const VENUE = {
+  name: 'Learning Planet Institute',
+  address: '8 bis rue Charles V, 75004 Paris',
+} as const;
+
+export const days: ProgrammeDay[] = [
+  { id: 'mon-25', format: 'in-person', date: '2027-01-25', title: 'High-level opening day' },
+  {
+    id: 'tue-26',
+    format: 'in-person',
+    date: '2027-01-26',
+    title: 'Working sessions with key partners',
+    notice: 'Participants will be contacted directly.',
+  },
+  { id: 'wed-27', format: 'online', date: '2027-01-27', title: 'Hope, peace and kindness' },
+  {
+    id: 'thu-28',
+    format: 'online',
+    date: '2027-01-28',
+    title: 'Purpose of learning and human flourishing',
+  },
+  { id: 'fri-29', format: 'online', date: '2027-01-29', title: 'Climate, AI and scaling impact' },
+];
+
+export const sessions: ProgrammeSession[] = [
+  /* ---------------- Monday 25 January — in person ---------------- */
+  {
+    id: 'learning-morning',
+    day: 'mon-25',
+    start: '08:30',
+    end: '10:00',
+    kind: 'session',
+    title: 'Learning Morning',
+    description: 'tba',
+    registration: 'none',
+  },
+  {
+    id: 'workshop-mood-climate-action',
+    day: 'mon-25',
+    start: '10:30',
+    end: '12:30',
+    kind: 'session',
+    slot: 'Parallel workshops',
+    label: 'Workshop 1',
+    title: 'In the MOOD for Climate Action: from concern to effective local projects, at scale',
+    hostedBy: 'The Learning Planet Institute',
+    hosts: ['learning-planet-institute'],
+    speakers: [{ name: 'Iryna Nikolayeva' }],
+    description: [
+      'Climate education raises awareness, yet youth feel worried and helpless. International reports point to local action as a way to build agency. How do you help thousands of students act locally at once? In the MOOD for Climate Action takes on that challenge.',
+      'Learners start from what matters to them, build a grounding in climate science, learn to manage climate emotions and team up on a local project whose impact they estimate. AI tools help mentors scale personal reflection and project feedback. The programme has already reached thousands of young people worldwide.',
+      'In this workshop, experience the method and explore how its tools could strengthen your educational programmes on climate change.',
+    ],
+    registration: 'none',
+  },
+  {
+    id: 'workshop-mood-intergenerational-leadership',
+    day: 'mon-25',
+    start: '10:30',
+    end: '12:30',
+    kind: 'session',
+    slot: 'Parallel workshops',
+    label: 'Workshop 2',
+    title: 'In the MOOD for Intergenerational leadership',
+    hostedBy: 'The Learning Planet Institute',
+    hosts: ['learning-planet-institute'],
+    description: 'tba',
+    registration: 'none',
+  },
+  {
+    id: 'workshop-student-led-session',
+    day: 'mon-25',
+    start: '10:30',
+    end: '12:30',
+    kind: 'session',
+    slot: 'Parallel workshops',
+    label: 'Workshop 3',
+    title: 'Student-led session',
+    speakers: 'tba',
+    description: [
+      'A session designed and led by LPI master’s students, bringing together students from UNU Macau and Pusan National University, Youth Design Challenge ambassadors, the Global Student Forum and youth representatives from networks such as World YMCA, World Scouts, JA Worldwide, etc.',
+    ],
+    registration: 'none',
+  },
+  {
+    id: 'lunch',
+    day: 'mon-25',
+    start: '12:30',
+    end: '14:00',
+    kind: 'break',
+    title: 'Lunch',
+    registration: 'none',
+  },
+  {
+    id: 'plenaries',
+    day: 'mon-25',
+    start: '14:00',
+    end: '17:00',
+    kind: 'session',
+    title: 'Plenaries',
+    description: [
+      'Plenaries on the future of education, universities in the age of AI, updates on the learning planet academy (MOOD, YDC, etc.)',
+    ],
+    lineup: 'tba',
+    registration: 'none',
+  },
+  {
+    id: 'launch-of-the-peace-coalition',
+    day: 'mon-25',
+    start: '17:00',
+    end: '19:00',
+    kind: 'session',
+    title: 'Launch of the Peace Coalition',
+    speakers: 'tba',
+    description: [
+      'What if peace could be taught, learned and spread, not only negotiated after conflict?',
+      // FLAG: the programme document writes "Love Force Foundation" here and
+      // "LoveForce Foundation" in the Nonflict session. Both kept as written.
+      'World YMCA, the International Federation of Red Cross and Red Crescent Societies (IFRC), JA Worldwide, Million Peacemakers, the Family Enterprise Foundation, the Love Force Foundation and the Learning Planet Institute are forming a global coalition that pools their reach, knowledge and networks. Their shared goal is to train 250 million young people by 2035 in practical skills for conflict transformation, coexistence and peacebuilding.',
+      'The session will explore how organisations with large individual reach can work together towards one shared goal: teaching peace at a global scale.',
+    ],
+    also: [
+      {
+        title: 'Launch of the LPI certification platform',
+        description: [
+          'This session will include the launch of the certification platform of the Learning Planet Institute, as a UNESCO Category 2 Institute and a United Nations University hub.',
+        ],
+      },
+    ],
+    registration: 'none',
+  },
+  {
+    id: 'cocktail-and-networking',
+    day: 'mon-25',
+    start: '19:00',
+    end: '21:00',
+    kind: 'break',
+    title: 'Cocktail and networking',
+    registration: 'none',
+  },
+
+  /* ---------------- Wednesday 27 January — online ---------------- */
+  {
+    id: 'no-limits-to-hope',
+    day: 'wed-27',
+    start: '12:00',
+    end: '13:00',
+    kind: 'session',
+    title: 'No Limits to Hope',
+    hostedBy: 'the Club of Rome and the Fifth Element',
+    hosts: ['club-of-rome', 'fifth-element'],
+    description: 'tba',
+    registration: 'soon',
+  },
+  {
+    id: 'nonflict',
+    day: 'wed-27',
+    start: '14:30',
+    end: '17:00',
+    kind: 'session',
+    title: 'Nonflict: The Art of Everyday Peacemaking',
+    // FLAG: "LoveForce Foundation" here, "Love Force Foundation" on Monday. Both kept as written.
+    hostedBy:
+      'Million Peacemakers, as part of the Peace Coalition (bringing together Million Peacemakers, YMCA, the IFRC, JA Worldwide, the Learning Planet Institute and the LoveForce Foundation)',
+    // Hosts only: the coalition members named in the bracket get no logo.
+    hosts: ['million-peacemakers'],
+    speakers: 'tba',
+    description: [
+      'Conflict is not the problem. How we handle it is. Nonflict is a practical method, developed by Dr Amir Kfir and Stephen Hecht, for turning disagreement into shared understanding at home, at work and in communities.',
+      'In this live, interactive session, participants learn its core steps, practise them on situations from their own lives and leave with tools they can use right away. Participants receive a certificate of completion. No prior experience needed.',
+    ],
+    registration: { url: 'https://us02web.zoom.us/meeting/register/_1AflSxaQFibf3pMe8f1eA' },
+  },
+  {
+    id: 'no-one-is-coming-to-save-us',
+    day: 'wed-27',
+    start: '16:00',
+    end: '17:30',
+    kind: 'session',
+    title:
+      'No-one is coming to save us: Youth leadership in transforming education for a better future',
+    hostedBy:
+      'the Global Institute for Shaping a Better Future at Teach For All, Franco Mosso, the Global Student Forum, and the Learning Planet Institute.',
+    description: [
+      'Around the world, young people are challenging their governments and demanding a better future, while educators ask how to grow young people’s agency. This virtual roundtable brings together youth leaders, advocates and experts in youth leadership around two questions: what systems do young people need around them to develop as leaders of a better future, and what role should they play in transforming those systems? Expect provocations from student leaders and an open discussion with the audience.',
+    ],
+    // Franco Mosso is a person: name in text only.
+    hosts: ['teach-for-all', 'global-student-forum', 'learning-planet-institute'],
+    speakers: [{ name: 'Alex Beard' }, { name: 'Franco Mosso' }, { name: 'Jacob Blasius' }],
+    registration: 'soon',
+  },
+  {
+    id: 'global-kindness-season-wrap-up',
+    day: 'wed-27',
+    start: '17:00',
+    end: '18:00',
+    kind: 'session',
+    title: 'Global Kindness Season Wrap-Up',
+    hostedBy: 'Pass Kindness Forward',
+    hosts: ['pass-kindness-forward'],
+    description: [
+      'Join us to celebrate the final week of Global Kindness Season, a 92-day campaign led by Pass Kindness Forward, to inspire one billion acts of kindness between 1 November 2026 and 31 January 2027. This season, the Learning Planet Festival joined forces with the campaign and invited partners and networks across the Learning Planet community to take part, bringing kindness into their schools, organisations and communities.',
+      'In this session, ambassadors from around the world will share stories of kindness from their communities, and you will meet the young people, artists and leaders working towards a more loving, compassionate and kind world.',
+    ],
+    speakers: [{ name: 'Chin Yao' }],
+    registration: 'soon',
+  },
+
+  /* ---------------- Thursday 28 January — online ---------------- */
+  {
+    id: 'equip-learners-to-shape-a-better-future',
+    day: 'thu-28',
+    start: '11:00',
+    end: '12:00',
+    kind: 'session',
+    title: 'What will it take to equip learners to shape a better future?',
+    hostedBy: 'the Reshaping Education Steering Group, coordinated by Salzburg Global',
+    hosts: ['salzburg-global'],
+    speakers: [{ name: 'Dominic Regester' }],
+    speakersMore: 'tba',
+    description: [
+      'Education is the core driver of progress on climate, health, economic resilience and social cohesion. The education our children receive is predictive of the world we will live in. So what will it take to equip students to shape a better future? What role do all of us, including students, play, right now, to ensure that the next generation has the skills not only to navigate the world but to change it fundamentally for the better?',
+    ],
+    registration: { url: 'https://us02web.zoom.us/meeting/register/OLtFBs3RT3ixqWm_IIlrXw' },
+  },
+  {
+    id: 'education-for-human-flourishing',
+    day: 'thu-28',
+    start: '14:00',
+    end: '15:00',
+    kind: 'session',
+    title: 'Education for Human Flourishing',
+    hostedBy:
+      'members of the OECD <a href="https://canva.link/h8rnpsbsm3gj6nn" target="_blank" rel="noopener">Education for Human Flourishing coalition</a>, including Cambridge, HundrED, the International Baccalaureate, the Learning Planet Institute, the OECD, Salzburg Global Seminar and Teach For All',
+    hosts: [
+      'cambridge',
+      'hundred',
+      'international-baccalaureate',
+      'learning-planet-institute',
+      'oecd',
+      'salzburg-global',
+      'teach-for-all',
+    ],
+    speakers: [{ name: 'Yuri Belfali' }],
+    description: [
+      'Yuri Belfali, the OECD’s Head of Early Childhood and Schools, shares PISA lessons that reach further than we expect. PISA now looks beyond academic scores, to curiosity, empathy and digital problem solving.',
+      'In PISA 2025, reading and maths hit their lowest OECD average, and students grew less curious. Some call for a return to basics, but PISA suggests social and emotional skills <em>strengthen</em> reading and maths rather than <em>compete</em> with them. In the age of AI, literacy and numeracy alone are not enough, as the global movement for education for human flourishing recognises.',
+      'UN representatives expand these lessons to the planet: flourishing also means living well within its limits. In PISA 2025, 62% of students also prioritised protecting the environment through their future work.',
+      'Join us to rethink not just what students know, but who they can become.',
+    ],
+    registration: 'soon',
+  },
+  {
+    id: 'flourishing-in-adversity',
+    day: 'thu-28',
+    start: '15:15',
+    end: '16:30',
+    kind: 'session',
+    title: 'Flourishing in Adversity: Reimagining Learning Ecosystems in the Age of AI',
+    hostedBy: 'Dream a Dream and the Learning Planet Institute',
+    hostedByTbc: ['Deeply Human', 'JanAI'],
+    hosts: ['dream-a-dream', 'learning-planet-institute'],
+    speakers: [
+      { name: 'Sreehari Ravindranath' },
+      { name: 'Madan Padaki' },
+      { name: 'Iliana Grosse-Buening' },
+    ],
+    description: [
+      'What does education for human flourishing look like in adversity, and how could AI strengthen the conditions for flourishing?',
+      'This session unites AI and education innovators with rural, marginalised communities. We explore how AI and digital public infrastructure might strengthen community agency, expand opportunities and support the relationships through which learning and flourishing emerge.',
+      'The session also launches <em>From System-Centric Reform to Learning Ecosystems</em>, a new working paper from Dream a Dream and the Learning Planet Institute, led by Sreehari Ravindranath. Drawing on learning ecosystems across Africa, Asia and Latin America, the paper offers a lens for the possibilities and limitations of AI in advancing human flourishing. Bring your questions and examples.',
+    ],
+    registration: { url: 'https://us06web.zoom.us/meeting/register/oSYQcQsOSSusdoeHse1EQQ' },
+  },
+  {
+    id: 'whats-your-competency-profile',
+    day: 'thu-28',
+    start: '15:15',
+    end: '16:30',
+    kind: 'session',
+    title:
+      'What’s Your Competency Profile? Discover, Decode and Develop Your 21st-Century Competencies',
+    hostedBy: 'Beyond Education',
+    hosts: ['beyond-education'],
+    speakers: [{ name: 'Nathan Roberson' }],
+    description: [
+      'What does your competency profile say about you? Grades and test scores show what learners know, but not whether they can generate new ideas, bounce back from setbacks or reflect on how they learn. Before the session, take a short demo of the CCI-21, a validated assessment across Skills, Character and Meta-Learning, then join Beyond Education live to decode your results. Explore the 12 competencies of CCR’s 4D Education Model, discover how your strengths can drive your growth, and see how schools and organisations around the world are measuring what truly matters. Interactive, practical and personal. Bring your report and your questions. The demo link will be sent to registered participants.',
+    ],
+    registration: { url: 'https://forms.gle/XBQWDLR7PNKGmV5G7' },
+  },
+
+  /* ---------------- Friday 29 January — online ---------------- */
+  {
+    id: 'from-learning-to-green-careers',
+    day: 'fri-29',
+    start: '10:00',
+    end: '11:30',
+    kind: 'session',
+    title: 'From Learning to Green Careers: Turning Climate Concern into Action',
+    hostedBy: 'Climate KIC',
+    hosts: ['climate-kic'],
+    description: [
+      'Young people want to act on climate and are asking what it means for their working lives. This 90-minute workshop for young people and early-career professionals will help participants turn a climate concern into a first concrete step: an idea, a project, a role or a venture. Climate KIC Journey alumni will share their paths. Participants will work in small groups, using tools from the Journey to map a challenge they care about and a first move, then pitch for feedback from peers and alumni. Everyone will leave with a personal next-step plan and a pathway into Climate KIC Academy learning. Up to 100 participants.',
+    ],
+    notes: ['Up to 100 participants'],
+    registration: {
+      url: 'https://climate-kic-org.zoom.us/meeting/register/b8ZiHUagS2StQAZjWIUrSA#/registration',
+    },
+  },
+  {
+    id: 'designing-the-digital-future',
+    day: 'fri-29',
+    start: '12:00',
+    end: '16:00',
+    kind: 'session',
+    title:
+      'Designing the Digital Future: A Multi-Stakeholder Simulation on AI, Flourishing & Collective Action',
+    hostedBy: 'Deeply Human',
+    hosts: ['deeply-human'],
+    speakers: [{ name: 'Iliana Grosse-Buening' }, { name: 'Alina Kukarina' }],
+    description: [
+      'What happens when we bring everyone who has a stake in the future of AI around the same table? In this four-hour online simulation, participants will become delegates at the fictional 2035 AI for Flourishing Assembly, representing technology companies, governments, investors, educators or civil society. They will develop their delegation’s position, negotiate with other groups and build alliances to agree on three commitments for a future in which AI serves people and the planet.',
+      'No AI or policy background is required. Participation is by application; those who complete the simulation will receive a certificate from Deeply Human and the Learning Planet Institute (as UNESCO Category 2 Institute and UN University hub).',
+    ],
+    registration: { url: 'https://luma.com/deeply-cbii', note: 'By application' },
+  },
+  {
+    id: 'experience-in-the-mood-for-climate-action',
+    day: 'fri-29',
+    start: '15:00',
+    end: '16:30',
+    kind: 'session',
+    title:
+      'Experience In the MOOD for Climate Action, a programme certified by a UNESCO Category 2 Institute',
+    hostedBy: 'Learning Planet Institute',
+    hosts: ['learning-planet-institute'],
+    speakers: [{ name: 'Iryna Nikolayeva' }],
+    description: [
+      'Many young people feel worried, helpless or hopeless about the climate. In the MOOD for Climate Action helps them take effective local action. Developed by the Learning Planet Institute, a UNESCO Category 2 Institute and United Nations University hub, this free, hybrid programme lets learners aged 15 to 35 start from what matters to them, build climate knowledge, handle climate emotions and team up on a local project. AI tools help mentors scale personal reflection and feedback. It has reached more than 4,300 young people in over 100 countries.',
+      'In this session, experience the method, find out how young people can apply and see how its tools could strengthen your programmes.',
+    ],
+    registration: 'soon',
+  },
+  {
+    id: 'learning-how-to-scale-impact',
+    day: 'fri-29',
+    start: '15:00',
+    end: '16:30',
+    kind: 'session',
+    title:
+      'Learning how to scale impact: a hands-on introduction to the Foundations of Scaling Course',
+    hostedBy: 'Brookings Institution',
+    hosts: ['brookings-institution'],
+    speakers: [{ name: 'Molly Curtiss Wyss' }, { name: 'Brad Olsen' }],
+    description: [
+      'Many promising education programmes never move beyond the pilot stage. This interactive session introduces Foundations of Scaling Impact in Education, a free, self-paced, eight-module course developed by the Brookings Institution that translates a decade of research into practical tools for scaling what works. Built for practitioners, funders and researchers, the course was piloted with 100+ participants across 40+ countries and is released as a global public good in English, French and Spanish, with an offline option. Participants will work through a real scaling challenge, applying the course’s core frameworks, from the enabling environment to costing and working with the government. Attendees are encouraged to explore the modules beforehand. An optional hour of peer conversation follows the 90-minute session.',
+    ],
+    links: [
+      {
+        label: 'Explore the course',
+        url: 'https://www.brookings.edu/projects/millions-learning/foundations-of-scaling-for-impact-in-education/',
+      },
+    ],
+    registration: { url: 'https://brookings.zoom.us/meeting/register/pyDSK9yBTNitYwbQ7qJXmA' },
+  },
+];

@@ -1,0 +1,61 @@
+---
+/**
+ * A session's time. Paris time is the reference and is always printed.
+ * With `showLocal` (online sessions), the page script in ProgrammeTabs fills
+ * the visitor's own time next to it; without JavaScript, or when the visitor
+ * is on Paris time, that part stays hidden.
+ */
+import { startIso, endIso, timeRange } from '~/lib/programme';
+import { useTranslations, type Locale } from '~/i18n/utils';
+import type { ProgrammeSession } from '~/data/programme';
+
+interface Props {
+  session: ProgrammeSession;
+  showLocal?: boolean;
+  locale?: Locale;
+}
+const { session, showLocal = false, locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<span class="session-time">
+  <time datetime={startIso(session)}>{timeRange(session.start, session.end)}</time>
+  <abbr class="tz" title="Central European Time, UTC+1">CET</abbr>
+  {
+    showLocal && (
+      <span
+        class="local-time"
+        data-local-time
+        data-start={startIso(session)}
+        data-end={endIso(session)}
+        data-suffix={t('programme.yourTime')}
+        hidden
+      />
+    )
+  }
+</span>
+
+<style>
+  .session-time {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .tz {
+    font-weight: 600;
+    font-size: 0.8em;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .local-time {
+    display: block;
+    font-weight: 600;
+    font-size: var(--fs-300);
+    color: var(--c-deep-teal);
+  }
+  .local-time[hidden] {
+    display: none;
+  }
+</style>

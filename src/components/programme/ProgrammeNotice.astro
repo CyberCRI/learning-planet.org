@@ -1,0 +1,56 @@
+---
+/**
+ * Page-level notice: the programme is still being completed. Shown above the
+ * tabs, so it applies to both. The date comes from PROGRAMME_LAST_UPDATED.
+ */
+import { PROGRAMME_LAST_UPDATED } from '~/data/programme';
+import { fullDate } from '~/lib/programme';
+import { LINKS } from '~/site';
+import { useTranslations, type Locale } from '~/i18n/utils';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<aside class="prog-notice" aria-label={t('programme.noticeLabel')}>
+  <p>
+    <span class="prog-notice-text">{t('programme.notice')}</span>
+    <span class="prog-notice-date">
+      {t('programme.lastUpdated')}
+      <time datetime={PROGRAMME_LAST_UPDATED}>{fullDate(PROGRAMME_LAST_UPDATED, locale)}</time>.
+    </span>
+    <a href={LINKS.stayInformedForm} target="_blank" rel="noopener">
+      {t('programme.noticeCta')}<span class="visually-hidden"> {t('common.opensNewTab')}</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </p>
+</aside>
+
+<style>
+  .prog-notice {
+    border: 1.5px dashed var(--ink-faint);
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+    padding: 0.8rem 1.1rem;
+  }
+  .prog-notice p {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+    align-items: baseline;
+    font-size: var(--fs-400);
+    color: var(--ink);
+  }
+  .prog-notice-date {
+    color: var(--ink-soft);
+  }
+  .prog-notice a {
+    font-family: var(--font-display);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>

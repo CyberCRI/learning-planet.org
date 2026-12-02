@@ -1,0 +1,37 @@
+---
+/**
+ * One visual treatment for every "not announced yet" label on the Programme
+ * page. It is a status, not an error: plain text on a quiet tint with a dashed
+ * outline, so it never depends on colour alone. The wording comes from
+ * `programme.status.*`; the label is shown by the data (see gapsOf in
+ * ~/lib/programme), never hard-coded in a layout.
+ */
+import { useTranslations, type Locale } from '~/i18n/utils';
+import type { GapKind } from '~/lib/programme';
+
+interface Props {
+  kind: GapKind;
+  locale?: Locale;
+}
+const { kind, locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<span class="status-label" data-status={kind}>{t(`programme.status.${kind}`)}</span>
+
+<style>
+  .status-label {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    color: var(--ink);
+    background: var(--paper-2);
+    border: 1.5px dashed var(--ink-faint);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+  }
+</style>

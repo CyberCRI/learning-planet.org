@@ -1,0 +1,37 @@
+---
+/**
+ * The status labels for everything a session is still missing, other than
+ * registration (RegisterAction owns that one). Renders nothing for a complete
+ * session. Put it in the always-visible part of a session, never only inside
+ * a collapsed area.
+ */
+import StatusLabel from './StatusLabel.astro';
+import { contentGapsOf } from '~/lib/programme';
+import type { Locale } from '~/i18n/utils';
+import type { ProgrammeSession } from '~/data/programme';
+
+interface Props {
+  session: ProgrammeSession;
+  locale?: Locale;
+}
+const { session, locale = 'en' } = Astro.props;
+const gaps = contentGapsOf(session);
+---
+
+{
+  gaps.length > 0 && (
+    <span class="session-gaps">
+      {gaps.map((kind) => (
+        <StatusLabel kind={kind} locale={locale} />
+      ))}
+    </span>
+  )
+}
+
+<style>
+  .session-gaps {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

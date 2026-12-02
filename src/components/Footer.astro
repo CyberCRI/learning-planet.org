@@ -35,7 +35,7 @@ const socials = [
     <nav class="footer-col" aria-label="Footer">
       <h2 class="footer-h">{t('footer.explore')}</h2>
       <ul>
-        {nav.map((item) => <li><a href={localizedPath(item.path, locale)}>{t(item.key)}</a></li>)}
+        {nav.map((item) => <li><a href={localizedPath(item.path, item.englishOnly ? 'en' : locale)}>{t(item.key)}</a></li>)}
       </ul>
     </nav>
 

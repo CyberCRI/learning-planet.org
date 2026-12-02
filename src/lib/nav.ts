@@ -7,12 +7,14 @@ export type NavItem = {
   /** optional in-page anchor appended after the localized path (e.g. "stay-informed") */
   anchor?: string;
   flag?: keyof typeof show;
+  /** The page exists in English only: every locale links to the English URL. */
+  englishOnly?: boolean;
 };
 
 /** Primary nav. Held items (with a flag) only appear when their flag is on. */
 const ALL_NAV: NavItem[] = [
   { key: 'nav.whoWeAre', path: 'who-we-are' },
-  { key: 'nav.programme', path: 'programme', flag: 'programme' },
+  { key: 'nav.programme', path: 'programme', flag: 'programme', englishOnly: true },
   { key: 'nav.speakers', path: 'speakers', flag: 'speakers' },
   { key: 'nav.replays', path: 'replays' },
   { key: 'nav.partners', path: 'partners', flag: 'partners' },

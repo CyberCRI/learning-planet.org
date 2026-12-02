@@ -7,7 +7,7 @@
  */
 export const show = {
   themes: true, // the six 2027 themes — confirmed, displayed now
-  programme: false, // events collection — held until the programme is confirmed
+  programme: true, // Programme page (src/data/programme.ts) — live since December 2026
   speakers: false, // speakers collection — held
   partners: true, // partner directory — 507 orgs imported from learning-planet.org
   languageSwitch: false, // header "Français" link — held until FR translations are complete (FR pages still keep their "English" link back)

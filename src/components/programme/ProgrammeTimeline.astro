@@ -1,0 +1,626 @@
+---
+/**
+ * Programme, scenario A: TIMELINE. Each day is a vertical run-of-show with a
+ * rail and one dot per time slot. Overlapping sessions sit in one labelled
+ * group: side by side from 900px, stacked inside one bracket on mobile.
+ * Every session is an <article id> with an always-visible header (time, label,
+ * title, host, chips, status labels, register action) and an optional
+ * <details> for the long content.
+ */
+import HostLogos from '~/components/programme/HostLogos.astro';
+import RegisterAction from '~/components/programme/RegisterAction.astro';
+import SessionGaps from '~/components/programme/SessionGaps.astro';
+import SessionTime from '~/components/programme/SessionTime.astro';
+import { useTranslations, type Locale } from '~/i18n/utils';
+import type { ProgrammeFormat, ProgrammeSession } from '~/data/programme';
+import {
+  clustersFor,
+  daysFor,
+  hostLine,
+  hostLogosOf,
+  longDate,
+  paragraphs,
+  speakerLines,
+  speakerText,
+  timeRange,
+  type SessionCluster,
+} from '~/lib/programme';
+
+interface Props {
+  format: ProgrammeFormat;
+  locale?: Locale;
+}
+const { format, locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+
+const accents = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
+const days = daysFor(format).map((day, i) => ({
+  day,
+  accent: accents[i % accents.length],
+  clusters: day.notice ? [] : clustersFor(day.id),
+}));
+
+function hasMore(s: ProgrammeSession): boolean {
+  return (
+    paragraphs(s).length > 0 ||
+    speakerLines(s).length > 0 ||
+    hostLogosOf(s).length > 4 ||
+    (s.links?.length ?? 0) > 0 ||
+    (s.also?.length ?? 0) > 0
+  );
+}
+
+function groupMarker(c: SessionCluster): string {
+  const range = timeRange(c.start, c.end);
+  if (c.slot) return `${c.slot} · ${range}`;
+  const same = c.sessions.every((s) => s.start === c.sessions[0].start && s.end === c.sessions[0].end);
+  return `${same ? 'At the same time' : 'Overlapping sessions'} · ${range}`;
+}
+---
+
+<div class="tl">
+  {
+    days.map(({ day, accent, clusters }) => (
+      <section class="day" id={day.id} aria-labelledby={`${day.id}-h`} style={`--accent: var(${accent});`}>
+        <header class="day-head">
+          <h3 class="day-h" id={`${day.id}-h`}>
+            <span class="day-date">{longDate(day.date, locale)}</span>
+            <span class="day-title">{day.title}</span>
+          </h3>
+        </header>
+
+        {day.notice ? (
+          <div class="day-notice">
+            <p>
+              {day.notice}
+            </p>
+          </div>
+        ) : (
+          <ol class="sched">
+            {clusters.map((c) => (
+              <li class:list={['slot', { 'is-parallel': c.parallel }]}>
+                <span class="slot-time" aria-hidden="true">
+                  {c.start}
+                </span>
+                <span class="rail" aria-hidden="true" />
+                <div class="slot-body">
+                  <div
+                    class:list={['cluster', { group: c.parallel }]}
+                    role={c.parallel ? 'group' : undefined}
+                    aria-label={c.parallel ? groupMarker(c) : undefined}
+                  >
+                    {c.parallel && <p class="group-mark">{groupMarker(c)}</p>}
+                    <div class:list={['cluster-grid', c.parallel && `group-grid cols-${Math.min(c.sessions.length, 3)}`]}>
+                      {c.sessions.map((s) =>
+                        s.kind === 'break' ? (
+                          <div class="brk" id={s.id}>
+                            <span class="brk-time">{timeRange(s.start, s.end)}</span>
+                            <span class="brk-title">{s.title}</span>
+                          </div>
+                        ) : (
+                          <article class="sess" id={s.id}>
+                            <div class="sess-head">
+                              <p class="sess-time">
+                                <SessionTime session={s} showLocal={format === 'online'} locale={locale} />
+                              </p>
+                              {s.label && <p class="sess-label">{s.label}</p>}
+                              <h4 class="sess-title">{s.title}</h4>
+                              {hostLine(s, t('programme.hostTbc')) && (
+                                <p class="sess-host">
+                                  <span class="sess-host-label">{t('programme.hostedBy')}</span>{' '}
+                                  <Fragment set:html={hostLine(s, t('programme.hostTbc'))} />
+                                </p>
+                              )}
+                              <HostLogos session={s} max={4} />
+                              {s.notes && s.notes.length > 0 && (
+                                <ul class="chips">
+                                  {s.notes.map((n) => (
+                                    <li class="chip">{n}</li>
+                                  ))}
+                                </ul>
+                              )}
+                              <SessionGaps session={s} locale={locale} />
+                              <RegisterAction session={s} locale={locale} />
+                            </div>
+                            {hasMore(s) && (
+                              <details class="more">
+                                <summary class="more-toggle">
+                                  <span class="more-closed">{t('programme.details')}</span>
+                                  <span class="more-open">{t('programme.hideDetails')}</span>
+                                  <span class="more-icon" aria-hidden="true">
+                                    +
+                                  </span>
+                                </summary>
+                                <div class="more-body">
+                                  {hostLogosOf(s).length > 4 && <HostLogos session={s} />}
+                                  {paragraphs(s).map((p) => (
+                                    <p set:html={p} />
+                                  ))}
+                                  {speakerLines(s).length > 0 && (
+                                    <div class="speakers">
+                                      <p class="speakers-label">
+                                        {speakerLines(s).length > 1 ? t('programme.speakers') : t('programme.speaker')}
+                                      </p>
+                                      <p class="speakers-names">{speakerText(s)}</p>
+                                    </div>
+                                  )}
+                                  {s.links && s.links.length > 0 && (
+                                    <ul class="links">
+                                      {s.links.map((l) => (
+                                        <li>
+                                          <a href={l.url} target="_blank" rel="noopener">
+                                            {l.label}
+                                            <span class="visually-hidden"> {t('common.opensNewTab')}</span>
+                                            <span aria-hidden="true"> ↗</span>
+                                          </a>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                  {s.also?.map((a) => (
+                                    <div class="also">
+                                      <h5 class="also-title">{a.title}</h5>
+                                      {a.description.map((p) => (
+                                        <p set:html={p} />
+                                      ))}
+                                    </div>
+                                  ))}
+                                </div>
+                              </details>
+                            )}
+                          </article>
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .tl {
+    display: grid;
+    gap: var(--sp-5);
+  }
+
+  /* ---------- day header ---------- */
+  .day {
+    scroll-margin-top: 110px;
+  }
+  .day-head {
+    border-top: 4px solid var(--accent);
+    padding-top: var(--sp-2);
+    margin-bottom: var(--sp-3);
+  }
+  .day-h {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .day-date {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--fs-300);
+    background: var(--accent);
+    color: var(--ink);
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+  }
+  .day-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.98;
+    font-size: var(--fs-800);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .day-notice {
+    border: 2px dashed var(--line-strong);
+    border-left: 8px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--paper-2);
+    padding: var(--sp-3);
+  }
+  .day-notice p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-600);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  /* ---------- schedule + rail ---------- */
+  .sched {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .slot {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    padding-bottom: var(--sp-3);
+  }
+  .slot:last-child {
+    padding-bottom: 0;
+  }
+  .slot-time {
+    display: none;
+  }
+  .rail {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  /* The line runs the whole slot height plus the padding, so it never breaks. */
+  .rail::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 0;
+    bottom: calc(var(--sp-3) * -1);
+    width: 3px;
+    background: var(--ink);
+  }
+  .slot:last-child .rail::before {
+    bottom: 0;
+  }
+  .rail::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.9rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--ink);
+    box-sizing: border-box;
+  }
+  .slot-body {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .cluster {
+    min-width: 0;
+  }
+  .cluster-grid {
+    display: grid;
+    gap: var(--sp-2);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---------- parallel group ---------- */
+  .group {
+    border: 3px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    overflow: clip;
+  }
+  .group-mark {
+    margin: 0;
+    padding: 0.55rem 0.9rem;
+    background: var(--accent);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: var(--fs-400);
+    line-height: 1.2;
+    border-bottom: 3px solid var(--ink);
+    position: sticky;
+    top: 73px;
+    z-index: 1;
+  }
+  .group-grid {
+    gap: 0;
+  }
+  .group-grid > :global(.sess) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .group-grid > :global(.sess + .sess),
+  .group-grid > :global(.brk + .sess),
+  .group-grid > :global(.sess + .brk) {
+    border-top: 2px solid var(--line-strong);
+  }
+
+  /* ---------- session ---------- */
+  .sess {
+    scroll-margin-top: 110px;
+    min-width: 0;
+    background: var(--white);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: var(--sp-2);
+  }
+  .sess-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .sess-head > :global(*) {
+    max-width: 100%;
+  }
+  .sess-time {
+    margin: 0;
+    font-size: var(--fs-500);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .sess-label {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--fs-300);
+    color: var(--ink-soft);
+  }
+  .sess-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-600);
+    line-height: 1.12;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .sess-host {
+    margin: 0;
+    font-size: var(--fs-400);
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .sess-host-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: var(--fs-300);
+    color: var(--ink);
+  }
+  .sess-host :global(.host-tbc) {
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .sess-host :global(a) {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chip {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    color: var(--ink);
+    background: var(--paper-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 0.1rem 0.7rem;
+  }
+
+  /* ---------- details toggle ---------- */
+  .more {
+    margin-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+  }
+  .more-toggle {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-1);
+    padding-block: 0.65rem 0.2rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: var(--fs-300);
+    color: var(--ink);
+  }
+  .more-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .more-toggle:hover {
+    text-decoration: underline;
+  }
+  .more-open {
+    display: none;
+  }
+  .more[open] .more-open {
+    display: inline;
+  }
+  .more[open] .more-closed {
+    display: none;
+  }
+  .more-icon {
+    font-size: var(--fs-500);
+    line-height: 1;
+    transition: transform 0.15s ease;
+  }
+  .more[open] .more-icon {
+    transform: rotate(45deg);
+  }
+  .more-body {
+    padding-top: var(--sp-1);
+    max-width: 68ch;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .more-body :global(p) {
+    margin: 0 0 0.8rem;
+    line-height: 1.55;
+  }
+  .more-body :global(a) {
+    color: var(--c-deep-teal);
+    text-decoration: underline;
+  }
+  .speakers-label,
+  .also-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: var(--fs-300);
+    color: var(--ink-soft);
+    margin: 0 0 0.2rem;
+  }
+  .speakers {
+    margin-bottom: 0.8rem;
+  }
+  .speakers-names {
+    font-weight: 500;
+  }
+  .links {
+    list-style: none;
+    margin: 0 0 0.8rem;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .also {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-1);
+    border-top: 1px dashed var(--line-strong);
+  }
+  .also-title {
+    font-size: var(--fs-400);
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 0.4rem;
+  }
+
+  /* ---------- breaks ---------- */
+  .brk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.9rem;
+    padding: 0.55rem 0.9rem;
+    border-block: 1px solid var(--line-strong);
+    background: var(--paper-2);
+    font-family: var(--font-display);
+  }
+  .brk-time {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .brk-title {
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: var(--fs-300);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 560px) {
+    .group-mark {
+      top: 85px;
+    }
+  }
+  @media (max-width: 559px) {
+    .group-mark {
+      top: 73px;
+    }
+  }
+
+  /* ---------- tablet+ ---------- */
+  @media (min-width: 700px) {
+    .slot {
+      grid-template-columns: 5rem 1.75rem minmax(0, 1fr);
+      column-gap: var(--sp-1);
+    }
+    .slot-time {
+      display: block;
+      grid-column: 1;
+      grid-row: 1;
+      padding-top: 0.55rem;
+      text-align: right;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--fs-600);
+      line-height: 1;
+      color: var(--ink);
+    }
+    .rail {
+      grid-column: 2;
+    }
+    .rail::before {
+      left: 0.5rem;
+    }
+    .rail::after {
+      top: 0.45rem;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .slot-body {
+      grid-column: 3;
+    }
+    .sess {
+      padding: var(--sp-3);
+    }
+    .day-h {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1.25rem;
+    }
+  }
+
+  /* ---------- desktop: parallel sessions side by side ---------- */
+  @media (min-width: 900px) {
+    .group-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .group-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .group-grid > :global(.sess + .sess),
+    .group-grid > :global(.brk + .sess),
+    .group-grid > :global(.sess + .brk) {
+      border-top: 0;
+      border-left: 2px solid var(--line-strong);
+    }
+    .group-mark {
+      position: static;
+    }
+    .day-title {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .more-icon {
+      transition: none;
+    }
+  }
+</style>

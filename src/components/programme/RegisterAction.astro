@@ -1,0 +1,58 @@
+---
+/**
+ * The registration slot of a session. Exactly one of:
+ *   - a Register button (opens in a new tab), with its note if any;
+ *   - the "Registration opening soon" status, in the button's place;
+ *   - nothing, for sessions with nothing to register for (in person).
+ */
+import StatusLabel from './StatusLabel.astro';
+import { useTranslations, type Locale } from '~/i18n/utils';
+import type { ProgrammeSession } from '~/data/programme';
+
+interface Props {
+  session: ProgrammeSession;
+  locale?: Locale;
+}
+const { session, locale = 'en' } = Astro.props;
+const t = useTranslations(locale);
+const reg = session.registration;
+---
+
+{
+  reg === 'soon' ? (
+    <span class="register-action">
+      <StatusLabel kind="registrationSoon" locale={locale} />
+    </span>
+  ) : reg !== 'none' ? (
+    <span class="register-action">
+      <a class="btn btn-primary register-btn" href={reg.url} target="_blank" rel="noopener">
+        {t('programme.register')}
+        <span class="visually-hidden">
+          : {session.title} {t('common.opensNewTab')}
+        </span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      {reg.note && <span class="register-note">{reg.note}</span>}
+    </span>
+  ) : null
+}
+
+<style>
+  .register-action {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+  .register-btn {
+    font-size: var(--fs-400);
+    padding: 0.55rem 1.15rem;
+    white-space: nowrap;
+  }
+  .register-note {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    color: var(--ink-soft);
+  }
+</style>

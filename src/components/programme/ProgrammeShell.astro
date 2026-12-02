@@ -1,0 +1,347 @@
+---
+/**
+ * The Programme page frame: page header, the "still being completed" notice,
+ * and the two tabs. A layout fills the two panels through the named slots
+ * `in-person` and `online`.
+ *
+ * Without JavaScript both panels are printed one after the other and the tab
+ * links work as jump links, so the whole programme is readable and indexable.
+ * With JavaScript the links become an ARIA tablist (arrow keys, Home/End).
+ *
+ * URL fragments:
+ *   #in-person / #online   open that tab
+ *   #<session id>          open the tab that holds the session, open the
+ *                          session if it is collapsed, and scroll to it
+ */
+import PageHero from '~/components/PageHero.astro';
+import ProgrammeNotice from './ProgrammeNotice.astro';
+import { VENUE } from '~/data/programme';
+import { useTranslations, type Locale } from '~/i18n/utils';
+
+interface Props {
+  locale?: Locale;
+  /** Tab shown when the URL has no fragment. */
+  defaultTab?: 'in-person' | 'online';
+}
+const { locale = 'en', defaultTab = 'online' } = Astro.props;
+const t = useTranslations(locale);
+
+const tabs = [
+  {
+    id: 'in-person',
+    label: t('programme.tabInPerson'),
+    dates: t('programme.datesInPerson'),
+    access: t('programme.accessInPerson'),
+    intro: t('programme.inPersonIntro'),
+  },
+  {
+    id: 'online',
+    label: t('programme.tabOnline'),
+    dates: t('programme.datesOnline'),
+    access: t('programme.accessOnline'),
+    intro: t('programme.onlineIntro'),
+  },
+] as const;
+---
+
+<PageHero eyebrow={t('programme.eyebrow')} title={t('programme.title')} intro={t('programme.intro')} />
+
+<div class="container prog-shell" data-prog-tabs data-default-tab={defaultTab}>
+  <ProgrammeNotice locale={locale} />
+
+  <nav class="prog-tablist" aria-label={t('programme.tabsLabel')} data-tablist>
+    {
+      tabs.map((tab) => (
+        <a class="prog-tab" href={`#${tab.id}`} id={`tab-${tab.id}`} data-tab={tab.id}>
+          <span class="prog-tab-label">{tab.label}</span>
+          <span class="prog-tab-meta">
+            {tab.dates} · {tab.access}
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+
+  {
+    tabs.map((tab) => (
+      <section class="prog-panel" id={tab.id} data-panel={tab.id} aria-labelledby={`panel-title-${tab.id}`}>
+        <header class="prog-panel-head">
+          <h2 class="h-bold prog-panel-title" id={`panel-title-${tab.id}`}>
+            {tab.label}
+          </h2>
+          <p class="prog-panel-meta">
+            <span class="prog-panel-dates">{tab.dates}</span>
+            {tab.id === 'in-person' && (
+              <span class="prog-panel-venue">
+                <span class="visually-hidden">{t('programme.venueLabel')}: </span>
+                {VENUE.name}, {VENUE.address}
+              </span>
+            )}
+            <strong class="prog-access">{tab.access}</strong>
+          </p>
+          <p class="prog-panel-intro">{tab.intro}</p>
+          {tab.id === 'online' && (
+            <p class="prog-panel-fact">
+              {t('programme.timezoneNote')}
+              <span data-local-zone data-template={t('programme.localTimeNote')} hidden />
+            </p>
+          )}
+        </header>
+        {tab.id === 'in-person' ? <slot name="in-person" /> : <slot name="online" />}
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  /* ---------- tabs ---------- */
+  document.querySelectorAll<HTMLElement>('[data-prog-tabs]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-tablist]');
+    const tabs = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    if (!list || tabs.length === 0) return;
+
+    list.setAttribute('role', 'tablist');
+    tabs.forEach((tab) => {
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', tab.dataset.tab!);
+    });
+    panels.forEach((panel) => {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `tab-${panel.dataset.panel}`);
+    });
+    root.classList.add('is-enhanced');
+
+    function activate(id: string, opts: { focus?: boolean; updateHash?: boolean } = {}) {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.tab === id;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on && opts.focus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== id;
+      });
+      if (opts.updateHash) history.replaceState(null, '', `#${id}`);
+    }
+
+    /** Open the tab named by the URL fragment, or the one holding that element. */
+    function fromHash(initial: boolean) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      const panel = target?.closest<HTMLElement>('[data-panel]');
+      if (!target || !panel || !root.contains(panel)) {
+        if (initial) activate(root.dataset.defaultTab || tabs[0].dataset.tab!);
+        return;
+      }
+      activate(panel.dataset.panel!);
+      if (target === panel) return;
+      // A session: open it if it is (or sits in) a collapsed <details>, then scroll.
+      const own = target.matches('details') ? target : target.querySelector('details');
+      for (let el: Element | null = own ?? target; el && el !== panel; el = el.parentElement) {
+        if (el instanceof HTMLDetailsElement) el.open = true;
+      }
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        activate(tab.dataset.tab!, { updateHash: true });
+      });
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else if (e.key === ' ') {
+          e.preventDefault();
+          activate(tab.dataset.tab!, { updateHash: true });
+          return;
+        } else return;
+        e.preventDefault();
+        activate(tabs[next].dataset.tab!, { focus: true, updateHash: true });
+      });
+    });
+
+    fromHash(true);
+    window.addEventListener('hashchange', () => fromHash(false));
+  });
+
+  /* ---------- visitor's local time (online sessions) ---------- */
+  (() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-local-time]'));
+    if (els.length === 0) return;
+    const PARIS = 'Europe/Paris';
+    let zone: string;
+    try {
+      zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    } catch {
+      return;
+    }
+    if (!zone) return;
+    const lang = document.documentElement.lang || 'en';
+    const clock = (d: Date, timeZone: string) =>
+      new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(d);
+    const day = (d: Date, timeZone: string) =>
+      new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone }).format(d);
+
+    let differs = false;
+    for (const el of els) {
+      const start = new Date(el.dataset.start!);
+      const end = new Date(el.dataset.end!);
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) continue;
+      // Same wall-clock time as Paris: nothing to add.
+      if (clock(start, zone) === clock(start, PARIS) && day(start, zone) === day(start, PARIS)) continue;
+      differs = true;
+      const otherDay = day(start, zone) !== day(start, PARIS) ? `${day(start, zone)}, ` : '';
+      el.textContent = `${otherDay}${clock(start, zone)}–${clock(end, zone)} ${el.dataset.suffix ?? ''}`.trim();
+      el.hidden = false;
+    }
+    if (!differs) return;
+    document.querySelectorAll<HTMLElement>('[data-local-zone]').forEach((el) => {
+      el.textContent = ' ' + (el.dataset.template ?? '').replace('{zone}', zone.replace(/_/g, ' '));
+      el.hidden = false;
+    });
+  })();
+</script>
+
+<style>
+  .prog-shell {
+    padding-block: var(--sp-4) var(--sp-6);
+  }
+
+  /* ----- tab links ----- */
+  .prog-tablist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: var(--sp-3);
+    border-bottom: 3px solid var(--ink);
+    /* clear the sticky site header when scrolled to */
+    scroll-margin-top: 100px;
+  }
+  .prog-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.8rem 1rem 0.7rem;
+    border: 2px solid var(--line-strong);
+    border-bottom: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--paper-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .prog-tab:hover {
+    border-color: var(--ink);
+  }
+  .prog-tab:focus-visible {
+    outline-offset: -4px;
+  }
+  .prog-tab-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-size: var(--fs-600);
+    line-height: 1.05;
+  }
+  .prog-tab-meta {
+    font-size: var(--fs-300);
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+  .prog-tab[aria-selected='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
+  }
+  .prog-tab[aria-selected='true'] .prog-tab-meta {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  /* ----- panels ----- */
+  .prog-panel {
+    padding-top: var(--sp-4);
+    /* A link to #online or #in-person lands with the tabs still in view,
+       below the sticky site header (85px) — not with the panel flush under it. */
+    scroll-margin-top: 190px;
+  }
+  .prog-panel[hidden] {
+    display: none;
+  }
+  .prog-panel + .prog-panel {
+    margin-top: var(--sp-5);
+    border-top: 3px solid var(--ink);
+  }
+  .is-enhanced .prog-panel + .prog-panel {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .prog-panel-head {
+    margin-bottom: var(--sp-4);
+  }
+  .prog-panel-title {
+    font-size: var(--fs-700);
+  }
+  /* With tabs active the tab already names the panel; keep the heading for AT. */
+  .is-enhanced .prog-panel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .prog-panel-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    margin: 0.6rem 0 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-500);
+  }
+  .is-enhanced .prog-panel-meta {
+    margin-top: 0;
+  }
+  .prog-panel-venue {
+    font-family: var(--font-body, inherit);
+    font-weight: 400;
+    font-size: var(--fs-400);
+    color: var(--ink-soft);
+  }
+  .prog-access {
+    background: var(--c-yellow);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.1rem 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: var(--fs-300);
+    font-weight: 700;
+  }
+  .prog-panel-intro,
+  .prog-panel-fact {
+    margin: 0 0 0.3rem;
+    max-width: 68ch;
+    color: var(--ink-soft);
+  }
+  .prog-panel-intro {
+    color: var(--ink);
+    font-size: var(--fs-500);
+  }
+
+  @media (max-width: 560px) {
+    .prog-tab {
+      padding: 0.65rem 0.7rem 0.6rem;
+    }
+    .prog-tab-label {
+      font-size: var(--fs-500);
+    }
+  }
+</style>

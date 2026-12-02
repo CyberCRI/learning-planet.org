@@ -1,0 +1,25 @@
+---
+/**
+ * The Programme page body, shared by /programme/ and /fr/programme/.
+ * In-person tab: the timeline. Online tab: the editorial layout, one row per
+ * session, then the wall of host logos. (Team decision of 2 December 2026.)
+ */
+import ProgrammeShell from './ProgrammeShell.astro';
+import ProgrammeTimeline from './ProgrammeTimeline.astro';
+import ProgrammeEditorial from './ProgrammeEditorial.astro';
+import OnlineHostsWall from './OnlineHostsWall.astro';
+import type { Locale } from '~/i18n/utils';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+---
+
+<ProgrammeShell locale={locale}>
+  <ProgrammeTimeline slot="in-person" format="in-person" locale={locale} />
+  <Fragment slot="online">
+    <ProgrammeEditorial format="online" locale={locale} flat />
+    <OnlineHostsWall locale={locale} />
+  </Fragment>
+</ProgrammeShell>
