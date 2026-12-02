@@ -2,11 +2,10 @@
 /**
  * Wall of logos under the online programme: the confirmed hosts of the online
  * sessions, once each. Session rows carry no logo; this is the one place they
- * appear, so each image has the organisation's name as its text alternative.
- * Prints nothing when there is no logo to show.
+ * appear. Prints nothing when there is no logo to show.
  */
+import LogoWall from '~/components/LogoWall.astro';
 import { onlineHostLogos } from '~/lib/programme';
-import { withBase } from '~/lib/paths';
 import { useTranslations, type Locale } from '~/i18n/utils';
 
 interface Props {
@@ -15,7 +14,6 @@ interface Props {
 const { locale = 'en' } = Astro.props;
 const t = useTranslations(locale);
 const logos = onlineHostLogos();
-const HEIGHT = 54;
 ---
 
 {
@@ -24,20 +22,7 @@ const HEIGHT = 54;
       <h3 class="h-bold hosts-wall-title" id="hosts-wall-title">
         {t('programme.onlinePartnersTitle')}
       </h3>
-      <ul class="hosts-wall-list">
-        {logos.map((logo) => (
-          <li class="hosts-wall-item">
-            <img
-              src={withBase(logo.src)}
-              alt={logo.name}
-              height={HEIGHT}
-              width={Math.round((logo.width / logo.height) * HEIGHT)}
-              loading="lazy"
-              decoding="async"
-            />
-          </li>
-        ))}
-      </ul>
+      <LogoWall logos={logos} />
     </section>
   )
 }
@@ -51,46 +36,5 @@ const HEIGHT = 54;
   .hosts-wall-title {
     font-size: var(--fs-700);
     margin-bottom: var(--sp-3);
-  }
-  .hosts-wall-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 0.75rem;
-  }
-  /* Logos are drawn for a light ground: every tile is white, in both themes. */
-  .hosts-wall-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 96px;
-    padding: 1rem 1.1rem;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-  }
-  /* Sized by the box, not by one height: a wide wordmark is limited by the
-     tile's width, a square mark by the height, so neither looks lost. */
-  .hosts-wall-item img {
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 54px;
-  }
-  @media (max-width: 560px) {
-    .hosts-wall-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem;
-    }
-    .hosts-wall-item {
-      min-height: 80px;
-      padding: 0.8rem;
-    }
-    .hosts-wall-item img {
-      max-height: 46px;
-    }
   }
 </style>

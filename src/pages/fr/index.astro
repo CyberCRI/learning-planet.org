@@ -5,7 +5,7 @@ import MovementSection from '~/components/MovementSection.astro';
 import ThemesLineup from '~/components/ThemesLineup.astro';
 import CuratedEdition from '~/components/CuratedEdition.astro';
 import StatCounters from '~/components/StatCounters.astro';
-import PartnerMarquee from '~/components/PartnerMarquee.astro';
+import PartnersGlimpse from '~/components/PartnersGlimpse.astro';
 import ReplaysTeaser from '~/components/ReplaysTeaser.astro';
 import StayInformedCta from '~/components/StayInformedCta.astro';
 import { show } from '~/config';
@@ -25,7 +25,7 @@ const locale = 'fr';
   <CuratedEdition locale={locale} />
   <MovementSection locale={locale} />
   <StatCounters locale={locale} />
-  {show.partners && <PartnerMarquee locale={locale} />}
+  {show.partners && <PartnersGlimpse locale={locale} />}
   <ReplaysTeaser locale={locale} />
   <StayInformedCta locale={locale} />
 </BaseLayout>

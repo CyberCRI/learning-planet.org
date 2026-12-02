@@ -1,0 +1,51 @@
+---
+/**
+ * Homepage partners section: a fixed wall of the LPF 2027 partners' logos in
+ * name order, then one sentence about the wider community with a link to the
+ * full directory. Replaced the scrolling PartnerMarquee on the homepage in
+ * December 2026 (the marquee is still used by the design-lab pages).
+ */
+import LogoWall from '~/components/LogoWall.astro';
+import { partnerLogos } from '~/lib/programme';
+import { useTranslations, localizedPath, type Locale } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const logos = partnerLogos();
+---
+
+<section class="section glimpse" aria-labelledby="glimpse-title">
+  <div class="container">
+    <p class="eyebrow">{t('partners.title')}</p>
+    <h2 id="glimpse-title" class="h-bold glimpse-title">{t('partnersGlimpse.heading')}</h2>
+    <LogoWall logos={logos} />
+    <p class="glimpse-body">
+      {t('partnersGlimpse.body')}
+      <a href={localizedPath('partners', locale)}>{t('partnersGlimpse.link')}</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .glimpse {
+    background: var(--paper-2);
+  }
+  .glimpse-title {
+    font-size: var(--fs-800);
+    margin: 0 0 var(--sp-4);
+  }
+  .glimpse-body {
+    margin: var(--sp-4) 0 0;
+    max-width: 62ch;
+    font-size: var(--fs-500);
+    color: var(--ink);
+  }
+  .glimpse-body a {
+    color: var(--ink);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+</style>

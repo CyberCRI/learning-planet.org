@@ -21,7 +21,10 @@ const OUT_DIR = resolve(root, 'public/partners/hosts');
 /** Rendered at 30px high; 96px keeps it sharp on 3x screens. */
 const HEIGHT = 96;
 
-/** slug → original file name. Only organisations that host a session. */
+/**
+ * slug → original file name: the organisations that host a session, and the
+ * other LPF 2027 partners shown on the homepage.
+ */
 const FILES = {
   'beyond-education': 'Beyond Education.png',
   'brookings-institution': 'Brookings Institution.png',
@@ -30,15 +33,24 @@ const FILES = {
   'club-of-rome': 'Club of Rome.png',
   'deeply-human': 'Deeply Human.png',
   'dream-a-dream': 'Dream a Dream.png',
+  'family-enterprise-foundation': 'Family Enterprise Foundation.png',
   'global-student-forum': 'Global Student Forum.png',
   hundred: 'HundrED.png',
+  ifrc: 'IFRC.png',
   'international-baccalaureate': 'International Baccalaureate (in cooperation with).png',
+  'ja-worldwide': 'JA Worldwide.png',
   'learning-planet-institute': 'Learning Planet Institute.png',
+  'loveforce-foundation': 'LoveForce Foundation.png',
   'million-peacemakers': 'Million Peacemakers.png',
   oecd: 'OECD.png',
   'pass-kindness-forward': 'Pass Kindness Forward.png',
   'salzburg-global': 'Salzburg Global.png',
   'teach-for-all': 'Teach For All.gif',
+  'un-youth-office': 'UN Youth Office.png',
+  unesco: 'UNESCO.jpg',
+  unu: 'UNU.png',
+  'world-scouting': 'World Scouting.png',
+  'world-ymca': 'World YMCA.png',
 };
 
 mkdirSync(OUT_DIR, { recursive: true });

@@ -1,0 +1,75 @@
+---
+/**
+ * A fixed grid of logos on white tiles, in the order given. Used under the
+ * online programme and in the homepage partners section. Each image has the
+ * organisation's name as its text alternative.
+ */
+import { withBase } from '~/lib/paths';
+
+interface Props {
+  logos: { id: string; name: string; src: string; width: number; height: number }[];
+}
+const { logos } = Astro.props;
+const HEIGHT = 54;
+---
+
+<ul class="logo-wall">
+  {
+    logos.map((logo) => (
+      <li class="logo-wall-item">
+        <img
+          src={withBase(logo.src)}
+          alt={logo.name}
+          height={HEIGHT}
+          width={Math.round((logo.width / logo.height) * HEIGHT)}
+          loading="lazy"
+          decoding="async"
+        />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .logo-wall {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0.75rem;
+  }
+  /* Logos are drawn for a light ground: every tile is white, in both themes. */
+  .logo-wall-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 96px;
+    padding: 1rem 1.1rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  /* Sized by the box, not by one height: a wide wordmark is limited by the
+     tile's width, a square mark by the height, so neither looks lost. */
+  .logo-wall-item img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 54px;
+  }
+  @media (max-width: 560px) {
+    .logo-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .logo-wall-item {
+      min-height: 80px;
+      padding: 0.8rem;
+    }
+    .logo-wall-item img {
+      max-height: 46px;
+    }
+  }
+</style>

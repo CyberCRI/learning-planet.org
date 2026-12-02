@@ -2,9 +2,8 @@
 import { Image } from 'astro:assets';
 import PoweredBy from './PoweredBy.astro';
 import hero from '~/assets/LPF27_Hero1.png';
-import { SITE, LINKS } from '~/site';
-import { useTranslations, type Locale } from '~/i18n/utils';
-import { withBase } from '~/lib/paths';
+import { SITE } from '~/site';
+import { useTranslations, localizedPath, type Locale } from '~/i18n/utils';
 
 interface Props {
   locale: Locale;
@@ -46,16 +45,8 @@ const tickerColors = ['--c-green', '--c-blue', '--c-lilac', '--c-yellow'];
       <p class="hero-meta">{t('hero.meta')}</p>
 
       <div class="hero-cta">
-        <a class="btn btn-primary" href={withBase('lpf-2027.ics')} download>{t('hero.addToCalendar')}</a>
-        <a
-          class="cta-textlink"
-          href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Learning%20Planet%20Festival%202027&dates=20270125/20270130&details=https%3A%2F%2Flearning-planet.org%2F"
-          target="_blank"
-          rel="noopener"
-        >
-          {t('hero.calendarGoogleLink')}
-        </a>
-        <a class="btn btn-outline" href={LINKS.stayInformedHeroForm} target="_blank" rel="noopener">{t('hero.stayInformed')}</a>
+        {/* One action only (decision of 2 December 2026). The Programme page is in English only. */}
+        <a class="btn btn-primary" href={localizedPath('programme', 'en')}>{t('hero.discoverProgramme')}</a>
       </div>
 
       <!-- Co-signed lockup: institutional trust directly under the CTAs. -->

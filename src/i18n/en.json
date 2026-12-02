@@ -24,6 +24,7 @@
     "saveTheDateKicker": "Save the date",
     "meta": "Around the International Day of Education · Programme coming soon",
     "stayInformed": "Stay informed",
+    "discoverProgramme": "Discover the programme",
     "addToCalendar": "Add to calendar",
     "calendarGoogleLink": "or Google Calendar"
   },
@@ -140,6 +141,11 @@
   },
   "partnersMarquee": {
     "heading": "500+ Partners since 2020"
+  },
+  "partnersGlimpse": {
+    "heading": "A first glimpse of LPF 2027 partners",
+    "body": "Since 2020, more than 500 partner organisations have been part of the Learning Planet Festival community.",
+    "link": "See the full list here."
   },
   "partners": {
     "title": "Our partners",

@@ -20,6 +20,7 @@
     "edition": "8e édition",
     "meta": "Autour de la Journée internationale de l'éducation · Programme à venir",
     "stayInformed": "Rester informé",
+    "discoverProgramme": "Découvrir le programme",
     "addToCalendar": "Ajouter au calendrier",
     "calendarGoogleLink": "ou Google Agenda"
   },
@@ -33,6 +34,11 @@
   },
   "partnersMarquee": {
     "heading": "500+ partenaires depuis 2020"
+  },
+  "partnersGlimpse": {
+    "heading": "Un premier aperçu des partenaires du LPF 2027",
+    "body": "Depuis 2020, plus de 500 organisations partenaires ont fait partie de la communauté du Learning Planet Festival.",
+    "link": "Voir la liste complète."
   },
   "partners": {
     "title": "Nos partenaires",

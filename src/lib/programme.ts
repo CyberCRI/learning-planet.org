@@ -253,4 +253,16 @@ export function onlineHostLogos(): HostLogo[] {
   return [...seen.values()].sort((a, b) => key(a.name).localeCompare(key(b.name), 'en'));
 }
 
+/**
+ * The homepage wall "A first glimpse of LPF 2027 partners": every
+ * organisation in src/data/organisations.ts that has a logo, in name order
+ * (a leading "The" is ignored).
+ */
+export function partnerLogos(): HostLogo[] {
+  const key = (name: string) => name.replace(/^the\s+/i, '');
+  return organisations
+    .flatMap((o) => (o.logo ? [{ id: o.id, name: o.name, ...o.logo }] : []))
+    .sort((a, b) => key(a.name).localeCompare(key(b.name), 'en'));
+}
+
 export { days, sessions };
