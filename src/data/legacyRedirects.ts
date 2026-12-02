@@ -27,9 +27,9 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   'learning-planet-festival-3': '/',
   'fr/learning-planet-festival-3': '/fr/',
 
-  // stay-informed is a homepage section on the new site
-  'stay-informed': '/#stay-informed',
-  'fr/stay-informed': '/fr/#stay-informed',
+  // stay-informed was a homepage section; it now goes to the homepage
+  'stay-informed': '/',
+  'fr/stay-informed': '/fr/',
 
   // held section with no page on the new site yet
   calendar: '/',

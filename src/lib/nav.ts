@@ -4,7 +4,7 @@ export type NavItem = {
   key: string;
   /** route path to localize, e.g. "who-we-are" or "" for home */
   path: string;
-  /** optional in-page anchor appended after the localized path (e.g. "stay-informed") */
+  /** optional in-page anchor appended after the localized path */
   anchor?: string;
   flag?: keyof typeof show;
   /** The page exists in English only: every locale links to the English URL. */
@@ -18,8 +18,6 @@ const ALL_NAV: NavItem[] = [
   { key: 'nav.speakers', path: 'speakers', flag: 'speakers' },
   { key: 'nav.replays', path: 'replays' },
   { key: 'nav.partners', path: 'partners', flag: 'partners' },
-  // Stay-informed has no page — it scrolls to the homepage section.
-  { key: 'nav.stayInformed', path: '', anchor: 'stay-informed' },
 ];
 
 export function visibleNav(): NavItem[] {

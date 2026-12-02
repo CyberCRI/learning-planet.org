@@ -1,0 +1,110 @@
+---
+import { LINKS } from '~/site';
+import { useTranslations, localizedPath, type Locale } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const EMAIL = LINKS.contactEmail;
+---
+
+<section class="section reg" id="register" aria-labelledby="register-title">
+  <hr class="rainbow-rule reg-rule" aria-hidden="true" />
+  <div class="container reg-inner">
+    <p class="reg-eyebrow">{t('register.eyebrow')}</p>
+    <h2 id="register-title" class="h-bold reg-title">
+      {t('register.titlePre')}<span class="grad-text">{t('register.titleAccent')}</span>
+    </h2>
+    <p class="reg-text">{t('register.body')} {t('register.questions')} <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+    <div class="reg-actions">
+      <a class="btn reg-btn" href={localizedPath('programme', 'en')}>{t('register.ctaProgramme')}</a>
+      <a class="btn reg-btn-ghost" href={`mailto:${EMAIL}`}>{t('register.ctaWrite')}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reg {
+    background: var(--c-deep-teal);
+    color: var(--paper);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .reg-rule {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  .reg-inner {
+    max-width: 46rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .reg-eyebrow {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 600;
+    font-size: var(--fs-400);
+    color: var(--c-yellow);
+    margin: 0;
+  }
+  .reg-title {
+    font-size: var(--fs-900);
+    color: var(--white);
+    margin: 0;
+  }
+  .reg-text {
+    font-size: var(--fs-500);
+    color: color-mix(in srgb, var(--paper) 84%, transparent);
+    max-width: 52ch;
+    margin: 0 0 var(--sp-2);
+  }
+  .reg-text a {
+    color: var(--c-yellow);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .reg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+  }
+  .reg-btn {
+    background: var(--c-yellow);
+    color: var(--ink);
+    font-size: var(--fs-600);
+    padding: 0.85rem 1.9rem;
+    text-align: center;
+  }
+  .reg-btn:hover {
+    background: var(--white);
+  }
+  .reg-btn-ghost {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid color-mix(in srgb, var(--paper) 55%, transparent);
+    font-size: var(--fs-600);
+    padding: 0.85rem 1.9rem;
+    text-align: center;
+  }
+  .reg-btn-ghost:hover {
+    border-color: var(--white);
+  }
+  .reg a:focus-visible {
+    outline: 3px solid var(--c-yellow);
+    outline-offset: 3px;
+  }
+  @media (max-width: 479px) {
+    .reg-btn,
+    .reg-btn-ghost {
+      font-size: var(--fs-500);
+      padding-inline: 1.25rem;
+    }
+  }
+</style>

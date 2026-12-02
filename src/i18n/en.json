@@ -22,7 +22,7 @@
     "returns": "The festival returns",
     "edition": "8th edition",
     "saveTheDateKicker": "Save the date",
-    "meta": "Around the International Day of Education · Programme coming soon",
+    "meta": "Around the International Day of Education",
     "stayInformed": "Stay informed",
     "discoverProgramme": "Discover the programme",
     "addToCalendar": "Add to calendar",
@@ -83,6 +83,27 @@
     "titlePost": " goes live",
     "body": "Fill in the form below to receive updates on the 2027 programme, including key dates, themes and opportunities to participate.",
     "cta": "Stay informed"
+  },
+  "register": {
+    "eyebrow": "Join us in celebrating the Festival",
+    "titlePre": "Register for the ",
+    "titleAccent": "Learning Planet Festival 2027",
+    "body": "All online sessions are free. Browse the programme and register for the sessions you'd like to join; some have limited places.",
+    "questions": "For any questions, write to us at",
+    "ctaProgramme": "Browse the programme and register",
+    "ctaWrite": "Write to us"
+  },
+  "homeProgramme": {
+    "eyebrow": "Programme",
+    "heading": "25 to 29 January, in person and online",
+    "body": "In 2027, the Learning Planet Festival will take place in a more focused and curated format. It opens with two in-person days at the Learning Planet Institute in Paris (25 and 26 January, by invitation) and continues online from 27 to 29 January (open to all). All times are Paris time/CET.",
+    "groupInPerson": "In person · Paris · By invitation",
+    "groupOnline": "Online · Open to all",
+    "session": "session",
+    "sessions": "sessions",
+    "monthShort": "Jan",
+    "month": "January",
+    "cta": "See the full programme"
   },
   "whoWeAre": {
     "title": "Who we are",

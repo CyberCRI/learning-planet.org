@@ -1,0 +1,200 @@
+---
+/**
+ * Homepage Programme section: the five festival days as a full-bleed colour strip, grouped in person / online. Each day links to that day on the Programme page (English only). Replaced the Key themes wall on the English homepage in December 2026. Counts and day themes come from src/data/programme.ts.
+ */
+import { localizedPath, useTranslations, type Locale } from '~/i18n/utils';
+import { days } from '~/data/programme';
+import { sessionsFor, daysFor } from '~/lib/programme';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const programmeUrl = localizedPath('programme', 'en');
+const fills = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+
+const groups = [
+  { format: 'in-person' as const, label: t('homeProgramme.groupInPerson') },
+  { format: 'online' as const, label: t('homeProgramme.groupOnline') },
+]
+  .map((g) => ({
+    ...g,
+    count: daysFor(g.format).length,
+    days: daysFor(g.format).map((d) => {
+      const n = sessionsFor(d.id).filter((s) => s.kind === 'session').length;
+      const meta =
+        n > 0
+          ? `${n} ${n === 1 ? t('homeProgramme.session') : t('homeProgramme.sessions')}`
+          : (d.notice ?? '');
+      return {
+        id: d.id,
+        title: d.title,
+        weekday: weekday.format(new Date(`${d.date}T12:00:00Z`)),
+        num: Number(d.date.slice(8, 10)),
+        meta,
+        fill: fills[days.findIndex((x) => x.id === d.id)] ?? '--c-green',
+      };
+    }),
+  }))
+  .filter((g) => g.count > 0);
+---
+
+<section id="programme" class="hpb" aria-labelledby="home-programme-title">
+  <div class="container head">
+    <div>
+      <p class="eyebrow">{t('homeProgramme.eyebrow')}</p>
+      <h2 id="home-programme-title" class="h-bold">{t('homeProgramme.heading')}</h2>
+    </div>
+    <p class="body">
+      {t('homeProgramme.body')}
+    </p>
+  </div>
+
+  <div class="week">
+    {groups.map((g) => (
+      <div class="group" style={`flex: ${g.count}`}>
+        <h3 class="glabel">{g.label}</h3>
+        <ul class="days">
+          {g.days.map((d) => (
+            <li>
+              <a class="day" href={`${programmeUrl}#${d.id}`} style={`--fill: var(${d.fill})`}>
+                <span class="date">
+                  <span class="wd">{d.weekday}</span>
+                  <span class="numrow"><span class="num">{d.num}</span> <span class="mon">{t('homeProgramme.monthShort')}</span></span>
+                </span>
+                <span class="info">
+                  <span class="theme">{d.title}</span>
+                  {d.meta && <span class="meta">{d.meta}</span>}
+                </span>
+                <span class="arrow" aria-hidden="true">→</span>
+                <span class="visually-hidden">, {d.weekday} {d.num} {t('homeProgramme.month')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="container foot">
+    <a class="btn btn-primary" href={programmeUrl}>{t('homeProgramme.cta')} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .hpb { background: var(--paper); }
+  .head {
+    padding-top: var(--sp-6);
+    margin-bottom: var(--sp-4);
+    display: grid;
+    gap: var(--sp-3);
+  }
+  .head h2 { font-size: var(--fs-900); max-width: 13ch; margin: 0; }
+  .body { font-size: var(--fs-500); color: var(--ink-soft); max-width: 48ch; margin: 0; }
+  .foot { padding-block: var(--sp-4) var(--sp-6); }
+
+  .week { display: flex; flex-direction: column; }
+  .group { display: flex; flex-direction: column; min-width: 0; }
+  .glabel {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: var(--fs-300);
+    padding: 0.7rem clamp(1.1rem, 4vw, 2.5rem);
+  }
+  .group + .group .glabel {
+    border-top: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
+  }
+  .days { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+  .days li { display: flex; flex: 1; }
+  .days li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+
+  .day {
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-3) clamp(1.1rem, 4vw, 2.5rem);
+    background: var(--fill);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .day:hover { background: color-mix(in srgb, var(--fill) 86%, var(--ink) 14%); }
+  .day:focus-visible { outline: var(--focus); outline-offset: -4px; }
+
+  .date { display: flex; flex-direction: column; min-width: 5.5rem; }
+  .wd {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: var(--fs-300);
+  }
+  .numrow { display: flex; align-items: baseline; gap: 0.3rem; }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3.2rem;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .mon { text-transform: uppercase; font-size: var(--fs-400); font-weight: 600; }
+  .info { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+  .theme {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(1.15rem, 0.9rem + 0.8vw, 1.5rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .meta { font-family: var(--font-body); font-size: var(--fs-300); }
+  .arrow { font-size: 1.5rem; line-height: 1; }
+
+  @media (min-width: 900px) {
+    .head {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: var(--sp-5);
+    }
+    .week { flex-direction: row; }
+    .group + .group .glabel {
+      border-top: 0;
+      border-left: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
+    }
+    .days { flex-direction: row; }
+    .days li { flex: 1 1 0; min-width: 0; }
+    .days li + li {
+      border-top: 0;
+      border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    .group + .group .days li:first-child {
+      border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    .day {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      min-height: 300px;
+      padding: var(--sp-4) var(--sp-3);
+    }
+    .date { min-width: 0; }
+    .num { font-size: clamp(4rem, 2rem + 6vw, 7rem); line-height: 0.85; }
+    .info { margin-top: auto; padding-top: var(--sp-3); }
+    .arrow { align-self: flex-end; margin-top: var(--sp-2); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .day { transition: none; }
+  }
+</style>
