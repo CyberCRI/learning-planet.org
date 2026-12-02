@@ -59,6 +59,7 @@ export const organisations: Organisation[] = [
   },
   // No logo received yet: name in text only.
   { id: 'fifth-element', name: 'The Fifth Element' },
+  { id: 'university-of-toronto', name: 'University of Toronto' },
   {
     id: 'global-student-forum',
     name: 'Global Student Forum',

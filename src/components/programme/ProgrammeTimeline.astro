@@ -11,6 +11,7 @@ import HostLogos from '~/components/programme/HostLogos.astro';
 import RegisterAction from '~/components/programme/RegisterAction.astro';
 import SessionGaps from '~/components/programme/SessionGaps.astro';
 import SessionTime from '~/components/programme/SessionTime.astro';
+import StatusLabel from '~/components/programme/StatusLabel.astro';
 import { useTranslations, type Locale } from '~/i18n/utils';
 import type { ProgrammeFormat, ProgrammeSession } from '~/data/programme';
 import {
@@ -160,9 +161,11 @@ function groupMarker(c: SessionCluster): string {
                                   {s.also?.map((a) => (
                                     <div class="also">
                                       <h5 class="also-title">{a.title}</h5>
-                                      {a.description.map((p) => (
-                                        <p set:html={p} />
-                                      ))}
+                                      {a.description === 'tba' ? (
+                                        <StatusLabel kind="detailsTba" locale={locale} />
+                                      ) : (
+                                        a.description.map((p) => <p set:html={p} />)
+                                      )}
                                     </div>
                                   ))}
                                 </div>

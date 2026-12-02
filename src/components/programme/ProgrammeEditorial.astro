@@ -231,9 +231,11 @@ const clusterHeading = (c: ReturnType<typeof clustersFor>[number]): string => {
                     {s.also?.map((a) => (
                       <div class="also">
                         <h5 class="also-title">{a.title}</h5>
-                        {a.description.map((p) => (
-                          <p class="para" set:html={p} />
-                        ))}
+                        {a.description === 'tba' ? (
+                          <StatusLabel kind="detailsTba" locale={locale} />
+                        ) : (
+                          a.description.map((p) => <p class="para" set:html={p} />)
+                        )}
                       </div>
                     ))}
                   </div>

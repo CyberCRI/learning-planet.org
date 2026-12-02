@@ -30,7 +30,7 @@
  */
 
 /** Shown on the page as "Last updated". Bump it whenever a session changes. */
-export const PROGRAMME_LAST_UPDATED = '2026-11-30';
+export const PROGRAMME_LAST_UPDATED = '2026-12-02';
 
 /**
  * What the pages print for each session (team decision of 2 December 2026).
@@ -98,8 +98,8 @@ export type ProgrammeSession = {
   notes?: string[];
   /** Extra links given by the host. */
   links?: { label: string; url: string }[];
-  /** A second item inside the same time slot. */
-  also?: { title: string; description: string[] }[];
+  /** A second item inside the same time slot. 'tba' → "Details to be announced". */
+  also?: { title: string; description: string[] | 'tba' }[];
 };
 
 export const VENUE = {
@@ -134,8 +134,12 @@ export const sessions: ProgrammeSession[] = [
     start: '08:30',
     end: '10:00',
     kind: 'session',
-    title: 'Learning Morning',
-    description: 'tba',
+    label: 'Learning Morning',
+    title: 'Friction to Transformation: navigating conflicts as a learning organisation',
+    description: [
+      'Workplace conflict costs more than we think: employees and managers spend <a href="https://www.themyersbriggs.com/en-us/access-resources/news-press/time-spent-on-workplace-conflict-has-doubled-since-2008" target="_blank" rel="noopener">4.3 hours a week</a> dealing with it, <a href="https://www.forbes.com/sites/edwardsegal/2022/04/12/why-more-than-25-of-surveyed-employees-resigned-because-of-their-coworkers-new-survey/" target="_blank" rel="noopener">over a quarter</a> have quit because of co-workers, and poor psychosocial environments cost <a href="https://www.ilo.org/sites/default/files/2026-04/SafeDay%202026%20report%20%28embargo%29.pdf" target="_blank" rel="noopener">1.37% of global GDP</a> each year. Yet, handled well, friction can become a driver of learning and transformation.',
+      'Opening the Learning Planet Festival, this Learning Morning brings participants into interactive exchanges with business leaders, conflict resolution practitioners and researchers to explore how to transform conflicts into opportunities, limit the damage they cause, and build peace into the day-to-day life of organisations. Participants will leave with practical tools to prevent, address and learn from conflict in their own teams.',
+    ],
     registration: 'none',
   },
   {
@@ -165,7 +169,7 @@ export const sessions: ProgrammeSession[] = [
     kind: 'session',
     slot: 'Parallel workshops',
     label: 'Workshop 2',
-    title: 'In the MOOD for Intergenerational leadership',
+    title: 'In the MOOD for Intergenerational Leadership',
     hostedBy: 'The Learning Planet Institute',
     hosts: ['learning-planet-institute'],
     description: 'tba',
@@ -179,11 +183,8 @@ export const sessions: ProgrammeSession[] = [
     kind: 'session',
     slot: 'Parallel workshops',
     label: 'Workshop 3',
-    title: 'Student-led session',
-    speakers: 'tba',
-    description: [
-      'A session designed and led by LPI master’s students, bringing together students from UNU Macau and Pusan National University, Youth Design Challenge ambassadors, the Global Student Forum and youth representatives from networks such as World YMCA, World Scouts, JA Worldwide, etc.',
-    ],
+    title: 'Student-led session, led by the LPI Master’s students',
+    description: 'tba',
     registration: 'none',
   },
   {
@@ -199,38 +200,39 @@ export const sessions: ProgrammeSession[] = [
     id: 'plenaries',
     day: 'mon-25',
     start: '14:00',
-    end: '17:00',
+    end: '16:30',
     kind: 'session',
-    title: 'Plenaries',
+    title: 'Plenary sessions',
     description: [
-      'Plenaries on the future of education, universities in the age of AI, updates on the learning planet academy (MOOD, YDC, etc.)',
+      'The afternoon features three plenary sessions: the first explores the future of higher education, bringing in youth voices from around the world to share their expectations and vision for the future of education; the second, <em>From AI Adoption to Planetary Agency: Reimagining the University After AI</em>, examines how universities can move beyond adopting AI tools to help learners shape futures within planetary limits; and the third offers an update on the Learning Planet Academy, one year after its launch.',
     ],
     lineup: 'tba',
     registration: 'none',
   },
   {
+    id: 'coffee-break',
+    day: 'mon-25',
+    start: '16:30',
+    end: '17:00',
+    kind: 'break',
+    title: 'Coffee break',
+    registration: 'none',
+  },
+  {
+    // The id is the page anchor. It keeps its first name so links shared
+    // before the title changed (3 December 2026 document) still work.
     id: 'launch-of-the-peace-coalition',
     day: 'mon-25',
     start: '17:00',
     end: '19:00',
     kind: 'session',
-    title: 'Launch of the Peace Coalition',
-    speakers: 'tba',
+    title: 'Building the Peace Ecosystem',
     description: [
-      'What if peace could be taught, learned and spread, not only negotiated after conflict?',
       // FLAG: the programme document writes "Love Force Foundation" here and
       // "LoveForce Foundation" in the Nonflict session. Both kept as written.
-      'World YMCA, the International Federation of Red Cross and Red Crescent Societies (IFRC), JA Worldwide, Million Peacemakers, the Family Enterprise Foundation, the Love Force Foundation and the Learning Planet Institute are forming a global coalition that pools their reach, knowledge and networks. Their shared goal is to train 250 million young people by 2035 in practical skills for conflict transformation, coexistence and peacebuilding.',
-      'The session will explore how organisations with large individual reach can work together towards one shared goal: teaching peace at a global scale.',
+      'Peace is possible. It is an active and daily choice at the individual, organisational and societal level that is iterative, intergenerational, and nonlinear. No single organisation can build peace alone. This conviction brings together a global coalition of youth-serving and civil society organisations — World YMCA, IFRC, JA Worldwide, Love Force Foundation, Family Enterprise Foundation, Million Peacemakers, and Learning Planet Institute — with a shared goal of equipping 250 million young people to become peacebuilders by 2035. This session explores how participants from different sectors, organisations, and industries can achieve that goal collaboratively, building on a shared conviction: peace can be taught, coexistence can be learned, and the tipping point for a culture of positive peace may be far smaller than we imagine.',
     ],
-    also: [
-      {
-        title: 'Launch of the LPI certification platform',
-        description: [
-          'This session will include the launch of the certification platform of the Learning Planet Institute, as a UNESCO Category 2 Institute and a United Nations University hub.',
-        ],
-      },
-    ],
+    also: [{ title: 'Launch of the Learning Planet certification platform', description: 'tba' }],
     registration: 'none',
   },
   {
@@ -245,16 +247,25 @@ export const sessions: ProgrammeSession[] = [
 
   /* ---------------- Wednesday 27 January — online ---------------- */
   {
+    // The id is the page anchor; it keeps its first name (see above).
     id: 'no-limits-to-hope',
     day: 'wed-27',
-    start: '12:00',
-    end: '13:00',
+    start: '13:00',
+    end: '14:00',
     kind: 'session',
-    title: 'No Limits to Hope',
+    title:
+      'Constellations of Hope: furthering the conversation on transformative education for hope',
     hostedBy: 'the Club of Rome and the Fifth Element',
     hosts: ['club-of-rome', 'fifth-element'],
-    description: 'tba',
-    registration: 'soon',
+    description: [
+      'How does transformative education play out on the ground, and what does it actually involve?',
+      'Join us for a session building on <a href="https://thefifthelement.earth/publication/constellations-of-hope/" target="_blank" rel="noopener"><em>Constellations of Hope</em></a>, the latest report of the Club of Rome. With 32 contributions from 92 contributors across five continents, the report brings together evidence of education that is already changing how people act.',
+      'In this session, four of those contributors take the conversation further. They will share how different pedagogies bring transformative education to life in their own contexts, and explore how these lessons can feed into a wider international conversation about hope.',
+      '<em>Constellations of Hope</em> is the first publication from <a href="https://thefifthelement.earth/activity/no-limits-to-hope/" target="_blank" rel="noopener">No Limits to Hope</a>, an initiative by <a href="https://thefifthelement.earth/" target="_blank" rel="noopener">The Fifth Element</a> and the <a href="https://weecnetwork.org/" target="_blank" rel="noopener">World Environmental Education Congress Network (WEEC)</a>.',
+    ],
+    registration: {
+      url: 'https://us02web.zoom.us/webinar/register/WN_DLookxajReytsZw7cnVy9w#/registration',
+    },
   },
   {
     id: 'nonflict',
@@ -265,10 +276,10 @@ export const sessions: ProgrammeSession[] = [
     title: 'Nonflict: The Art of Everyday Peacemaking',
     // FLAG: "LoveForce Foundation" here, "Love Force Foundation" on Monday. Both kept as written.
     hostedBy:
-      'Million Peacemakers, as part of the Peace Coalition (bringing together Million Peacemakers, YMCA, the IFRC, JA Worldwide, the Learning Planet Institute and the LoveForce Foundation)',
+      'Million Peacemakers, as part of the Peace Coalition (bringing together the IFRC, JA Worldwide, the Learning Planet Institute, the LoveForce Foundation, Million Peacemakers and YMCA)',
     // Hosts only: the coalition members named in the bracket get no logo.
     hosts: ['million-peacemakers'],
-    speakers: 'tba',
+    speakers: [{ name: 'Jonathan Moyal' }, { name: 'Stephen Hecht' }],
     description: [
       'Conflict is not the problem. How we handle it is. Nonflict is a practical method, developed by Dr Amir Kfir and Stephen Hecht, for turning disagreement into shared understanding at home, at work and in communities.',
       'In this live, interactive session, participants learn its core steps, practise them on situations from their own lives and leave with tools they can use right away. Participants receive a certificate of completion. No prior experience needed.',
@@ -284,29 +295,17 @@ export const sessions: ProgrammeSession[] = [
     title:
       'No-one is coming to save us: Youth leadership in transforming education for a better future',
     hostedBy:
-      'the Global Institute for Shaping a Better Future at Teach For All, Franco Mosso, the Global Student Forum, and the Learning Planet Institute.',
+      'the Global Student Forum, the Learning Planet Institute, Teach For All and the University of Toronto',
     description: [
       'Around the world, young people are challenging their governments and demanding a better future, while educators ask how to grow young people’s agency. This virtual roundtable brings together youth leaders, advocates and experts in youth leadership around two questions: what systems do young people need around them to develop as leaders of a better future, and what role should they play in transforming those systems? Expect provocations from student leaders and an open discussion with the audience.',
     ],
-    // Franco Mosso is a person: name in text only.
-    hosts: ['teach-for-all', 'global-student-forum', 'learning-planet-institute'],
-    speakers: [{ name: 'Alex Beard' }, { name: 'Franco Mosso' }, { name: 'Jacob Blasius' }],
-    registration: 'soon',
-  },
-  {
-    id: 'global-kindness-season-wrap-up',
-    day: 'wed-27',
-    start: '17:00',
-    end: '18:00',
-    kind: 'session',
-    title: 'Global Kindness Season Wrap-Up',
-    hostedBy: 'Pass Kindness Forward',
-    hosts: ['pass-kindness-forward'],
-    description: [
-      'Join us to celebrate the final week of Global Kindness Season, a 92-day campaign led by Pass Kindness Forward, to inspire one billion acts of kindness between 1 November 2026 and 31 January 2027. This season, the Learning Planet Festival joined forces with the campaign and invited partners and networks across the Learning Planet community to take part, bringing kindness into their schools, organisations and communities.',
-      'In this session, ambassadors from around the world will share stories of kindness from their communities, and you will meet the young people, artists and leaders working towards a more loving, compassionate and kind world.',
+    hosts: [
+      'global-student-forum',
+      'learning-planet-institute',
+      'teach-for-all',
+      'university-of-toronto',
     ],
-    speakers: [{ name: 'Chin Yao' }],
+    speakers: [{ name: 'Alex Beard' }, { name: 'Franco Mosso' }, { name: 'Jacob Blasius' }],
     registration: 'soon',
   },
 
@@ -333,9 +332,9 @@ export const sessions: ProgrammeSession[] = [
     start: '14:00',
     end: '15:00',
     kind: 'session',
-    title: 'Education for Human Flourishing',
+    title: 'Strong Foundations or Flourishing Lives? Why Education Doesn’t Have to Choose',
     hostedBy:
-      'members of the OECD <a href="https://canva.link/h8rnpsbsm3gj6nn" target="_blank" rel="noopener">Education for Human Flourishing coalition</a>, including Cambridge, HundrED, the International Baccalaureate, the Learning Planet Institute, the OECD, Salzburg Global Seminar and Teach For All',
+      'members of the OECD Education for Human Flourishing coalition, including Cambridge, HundrED, the International Baccalaureate, the Learning Planet Institute, the OECD, Salzburg Global Seminar and Teach For All',
     hosts: [
       'cambridge',
       'hundred',
@@ -347,12 +346,11 @@ export const sessions: ProgrammeSession[] = [
     ],
     speakers: [{ name: 'Yuri Belfali' }],
     description: [
-      'Yuri Belfali, the OECD’s Head of Early Childhood and Schools, shares PISA lessons that reach further than we expect. PISA now looks beyond academic scores, to curiosity, empathy and digital problem solving.',
-      'In PISA 2025, reading and maths hit their lowest OECD average, and students grew less curious. Some call for a return to basics, but PISA suggests social and emotional skills <em>strengthen</em> reading and maths rather than <em>compete</em> with them. In the age of AI, literacy and numeracy alone are not enough, as the global movement for education for human flourishing recognises.',
-      'UN representatives expand these lessons to the planet: flourishing also means living well within its limits. In PISA 2025, 62% of students also prioritised protecting the environment through their future work.',
-      'Join us to rethink not just what students know, but who they can become.',
+      'Yuri Belfali, the OECD’s Head of Early Childhood and Schools, shares PISA lessons that reach further than expected. PISA now looks beyond academic scores, to curiosity, empathy and digital problem solving.',
+      'In PISA 2025, reading and maths hit their lowest OECD average, and students grew less curious. Some call for a return to basics, but PISA suggests social and emotional skills <em>strengthen</em> reading and maths rather than <em>compete</em> with them. Literacy and numeracy alone are insufficient in the world of AI, as the growing movement for education for human flourishing recognises.',
+      'UN representatives widen the lens to learning to live well within the planet’s limits. In PISA 2025, 62% of students also prioritised protecting the environment through their future work.',
     ],
-    registration: 'soon',
+    registration: { url: 'https://us06web.zoom.us/meeting/register/o-TMaqKzSimyjsfzMw_FsA' },
   },
   {
     id: 'flourishing-in-adversity',
@@ -390,7 +388,9 @@ export const sessions: ProgrammeSession[] = [
     description: [
       'What does your competency profile say about you? Grades and test scores show what learners know, but not whether they can generate new ideas, bounce back from setbacks or reflect on how they learn. Before the session, take a short demo of the CCI-21, a validated assessment across Skills, Character and Meta-Learning, then join Beyond Education live to decode your results. Explore the 12 competencies of CCR’s 4D Education Model, discover how your strengths can drive your growth, and see how schools and organisations around the world are measuring what truly matters. Interactive, practical and personal. Bring your report and your questions. The demo link will be sent to registered participants.',
     ],
-    registration: { url: 'https://forms.gle/XBQWDLR7PNKGmV5G7' },
+    registration: {
+      url: 'https://www.eventbrite.com/e/learning-planet-festival-whats-your-competency-profile-tickets-2005767981025?aff=oddtdtcreator&keep_tld=true',
+    },
   },
 
   /* ---------------- Friday 29 January — online ---------------- */
@@ -443,7 +443,9 @@ export const sessions: ProgrammeSession[] = [
       'Many young people feel worried, helpless or hopeless about the climate. In the MOOD for Climate Action helps them take effective local action. Developed by the Learning Planet Institute, a UNESCO Category 2 Institute and United Nations University hub, this free, hybrid programme lets learners aged 15 to 35 start from what matters to them, build climate knowledge, handle climate emotions and team up on a local project. AI tools help mentors scale personal reflection and feedback. It has reached more than 4,300 young people in over 100 countries.',
       'In this session, experience the method, find out how young people can apply and see how its tools could strengthen your programmes.',
     ],
-    registration: 'soon',
+    registration: {
+      url: 'https://learningplanetinstitute.zoom.us/meeting/register/DlHDuHsqSqKJ5OWzY4VUeg',
+    },
   },
   {
     id: 'learning-how-to-scale-impact',
@@ -457,7 +459,7 @@ export const sessions: ProgrammeSession[] = [
     hosts: ['brookings-institution'],
     speakers: [{ name: 'Molly Curtiss Wyss' }, { name: 'Brad Olsen' }],
     description: [
-      'Many promising education programmes never move beyond the pilot stage. This interactive session introduces Foundations of Scaling Impact in Education, a free, self-paced, eight-module course developed by the Brookings Institution that translates a decade of research into practical tools for scaling what works. Built for practitioners, funders and researchers, the course was piloted with 100+ participants across 40+ countries and is released as a global public good in English, French and Spanish, with an offline option. Participants will work through a real scaling challenge, applying the course’s core frameworks, from the enabling environment to costing and working with the government. Attendees are encouraged to explore the modules beforehand. An optional hour of peer conversation follows the 90-minute session.',
+      'Many promising education programmes never move beyond the pilot stage. This interactive session introduces Foundations of Scaling Impact in Education, a free, self-paced, eight-module course developed by the Brookings Institution that translates a decade of research into practical tools for scaling what works. Built for practitioners, funders and researchers, the course was piloted with 100+ participants across 40+ countries and is released as a global public good in English, French and Spanish, with an offline option. Participants will work through a real scaling challenge, applying the course’s core frameworks, from the enabling environment to costing and working with the government. Attendees are encouraged to explore the modules beforehand.',
     ],
     links: [
       {
