@@ -3,7 +3,6 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import Hero from '~/components/Hero.astro';
 import MovementSection from '~/components/MovementSection.astro';
 import PartnersGlimpse from '~/components/PartnersGlimpse.astro';
-import ReplaysTeaser from '~/components/ReplaysTeaser.astro';
 import { show } from '~/config';
 import { SITE } from '~/site';
 
@@ -19,5 +18,4 @@ const locale = 'fr';
   <Hero locale={locale} />
   <MovementSection locale={locale} />
   {show.partners && <PartnersGlimpse locale={locale} />}
-  <ReplaysTeaser locale={locale} />
 </BaseLayout>
