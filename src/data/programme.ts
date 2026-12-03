@@ -292,21 +292,16 @@ export const sessions: ProgrammeSession[] = [
     start: '16:00',
     end: '17:30',
     kind: 'session',
-    title:
-      'No-one is coming to save us: Youth leadership in transforming education for a better future',
-    hostedBy:
-      'the Global Student Forum, the Learning Planet Institute, Teach For All and the University of Toronto',
+    title: 'No-one is coming to rescue us! Youth leadership in transforming education',
+    hostedBy: 'the Global Student Forum, the Learning Planet Institute and Teach For All',
     description: [
-      'Around the world, young people are challenging their governments and demanding a better future, while educators ask how to grow young people’s agency. This virtual roundtable brings together youth leaders, advocates and experts in youth leadership around two questions: what systems do young people need around them to develop as leaders of a better future, and what role should they play in transforming those systems? Expect provocations from student leaders and an open discussion with the audience.',
+      'Young people are taking to the streets worldwide. They are aware of the impact that climate change and AI will have on their future. They understand that doing well at school no longer guarantees them a good life. And they no longer trust that the generations who hold power have the solutions.',
+      'In this session, we’ll hear from the young leaders around the world who are taking matters into their own hands to demand new systems of support that will enable them to develop as a generation who can shape a fairer and more sustainable future for themselves and all of us.',
+      'What are the systems that young people desire? What is their role in transforming those systems? What can others across our sector do to support?',
     ],
-    hosts: [
-      'global-student-forum',
-      'learning-planet-institute',
-      'teach-for-all',
-      'university-of-toronto',
-    ],
+    hosts: ['global-student-forum', 'learning-planet-institute', 'teach-for-all'],
     speakers: [{ name: 'Alex Beard' }, { name: 'Franco Mosso' }, { name: 'Jacob Blasius' }],
-    registration: 'soon',
+    registration: { url: 'https://luma.com/npuawsik' },
   },
 
   /* ---------------- Thursday 28 January — online ---------------- */
