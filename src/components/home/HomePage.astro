@@ -433,7 +433,8 @@ const bar = 'var(--c-green) 0 20%, var(--c-blue) 20% 40%, var(--c-lilac) 40% 60%
   .e-bar-10 { height: 10px; }
 
   /* ---------- Movement ---------- */
-  .e-movement { padding-block: clamp(4.5rem, 10vw, 9rem); background: var(--paper); }
+  /* Bottom padding on the same scale as the sections that follow, so the page keeps one rhythm. */
+  .e-movement { padding-block: clamp(4.5rem, 10vw, 9rem) clamp(3rem, 7vw, 6rem); background: var(--paper); }
   .e-grid { display: grid; gap: 2.5rem; }
   .e-mov-text h2 {
     font-size: clamp(2.1rem, 1rem + 3.6vw, 3.4rem);
