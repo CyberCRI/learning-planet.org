@@ -30,7 +30,7 @@
  */
 
 /** Shown on the page as "Last updated". Bump it whenever a session changes. */
-export const PROGRAMME_LAST_UPDATED = '2026-12-02';
+export const PROGRAMME_LAST_UPDATED = '2026-12-03';
 
 /**
  * What the pages print for each session (team decision of 2 December 2026).
@@ -151,8 +151,6 @@ export const sessions: ProgrammeSession[] = [
     slot: 'Parallel workshops',
     label: 'Workshop 1',
     title: 'In the MOOD for Climate Action: from concern to effective local projects, at scale',
-    hostedBy: 'The Learning Planet Institute',
-    hosts: ['learning-planet-institute'],
     speakers: [{ name: 'Iryna Nikolayeva' }],
     description: [
       'Climate education raises awareness, yet youth feel worried and helpless. International reports point to local action as a way to build agency. How do you help thousands of students act locally at once? In the MOOD for Climate Action takes on that challenge.',
@@ -170,9 +168,11 @@ export const sessions: ProgrammeSession[] = [
     slot: 'Parallel workshops',
     label: 'Workshop 2',
     title: 'In the MOOD for Intergenerational Leadership',
-    hostedBy: 'The Learning Planet Institute',
-    hosts: ['learning-planet-institute'],
-    description: 'tba',
+    description: [
+      'What kind of leadership does the present moment require? In the MOOD for Intergenerational Stewardship brings young people and decision-makers together to learn how to be not just the best leaders in the world, but leaders for the world.',
+      'Participants start from what matters to them and explore a challenge as a system. Together they work out who is responsible for what and identify a meaningful next step within their own sphere of influence. The programme was developed by the Learning Planet Institute with the UN Youth Office, as a demonstrator for the future UN Youth Compass Academy.',
+      'In this session, hear insights from the first demonstrator, held at the UN Youth Townhall in Heidelberg in December 2026, and share your ideas for what could come next.',
+    ],
     registration: 'none',
   },
   {
@@ -359,9 +359,8 @@ export const sessions: ProgrammeSession[] = [
     end: '16:30',
     kind: 'session',
     title: 'Flourishing in Adversity: Reimagining Learning Ecosystems in the Age of AI',
-    hostedBy: 'Dream a Dream and the Learning Planet Institute',
-    hostedByTbc: ['Deeply Human', 'JanAI'],
-    hosts: ['dream-a-dream', 'learning-planet-institute'],
+    hostedBy: 'Dream a Dream and the Learning Planet Institute, with Deeply Human and JanAI',
+    hosts: ['dream-a-dream', 'learning-planet-institute', 'deeply-human'],
     speakers: [
       { name: 'Sreehari Ravindranath' },
       { name: 'Madan Padaki' },
