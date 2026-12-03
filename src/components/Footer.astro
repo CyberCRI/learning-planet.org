@@ -21,33 +21,32 @@ const socials = [
 ];
 ---
 
-<footer class="site-footer">
-  <div class="container footer-top">
-    <PoweredBy label={t('common.poweredBy')} variant="dark" size="lg" />
-  </div>
+<footer class="x-ink site-footer">
+  <div class="x-bar x-bar-10" aria-hidden="true"></div>
 
-  <div class="container footer-grid">
-    <div class="footer-brand">
+  <div class="x-wrap ft-main">
+    <div class="ft-brand">
       <Logo variant="festival" height={88} />
-      <p class="footer-tagline">{t('footer.tagline')}</p>
+      <p class="ft-mission">{SITE.mission}</p>
+      <p class="ft-tagline">{t('footer.tagline')}</p>
     </div>
 
-    <nav class="footer-col" aria-label="Footer">
-      <h2 class="footer-h">{t('footer.explore')}</h2>
+    <nav class="ft-col" aria-label="Footer">
+      <h2 class="ft-h">{t('footer.explore')}</h2>
       <ul>
         {nav.map((item) => <li><a href={localizedPath(item.path, item.englishOnly ? 'en' : locale)}>{t(item.key)}</a></li>)}
       </ul>
     </nav>
 
-    <div class="footer-col">
-      <h2 class="footer-h">{t('footer.connect')}</h2>
+    <div class="ft-col">
+      <h2 class="ft-h">{t('footer.connect')}</h2>
       <ul>
         {socials.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a></li>)}
       </ul>
     </div>
 
-    <div class="footer-col">
-      <h2 class="footer-h">{t('footer.contact')}</h2>
+    <div class="ft-col">
+      <h2 class="ft-h">{t('footer.contact')}</h2>
       <ul>
         <li><a href={LINKS.newsletter} target="_blank" rel="noopener">{t('footer.newsletter')}</a></li>
         <li><a href={`mailto:${LINKS.contactEmail}`}>{t('footer.contact')}</a></li>
@@ -56,143 +55,178 @@ const socials = [
     </div>
   </div>
 
-  <div class="container footer-bottom">
-    <p>© {year} {t('footer.rights')}</p>
-    <ul class="footer-legal">
-      <li><a href={localizedPath('legal-notice', locale)}>{t('footer.legalNotice')}</a></li>
-      <li><a href={localizedPath('privacy-policy', locale)}>{t('footer.privacy')}</a></li>
-      <li><a href={localizedPath('cookies-policy', locale)}>{t('footer.cookies')}</a></li>
-      <li><button type="button" data-open-cookie-banner>{t('cookieConsent.manage')}</button></li>
-    </ul>
-    <p class="footer-mission">{SITE.mission}</p>
-    <p class="footer-ai-credit">
+  <div class="x-wrap ft-powered">
+    <PoweredBy label={t('common.poweredBy')} variant="dark" size="lg" />
+  </div>
+
+  <div class="x-wrap ft-legal">
+    <hr class="ft-rule" />
+    <div class="ft-legal-row">
+      <p>© {year} {t('footer.rights')}</p>
+      <ul class="ft-legal-links">
+        <li><a href={localizedPath('legal-notice', locale)}>{t('footer.legalNotice')}</a></li>
+        <li><a href={localizedPath('privacy-policy', locale)}>{t('footer.privacy')}</a></li>
+        <li><a href={localizedPath('cookies-policy', locale)}>{t('footer.cookies')}</a></li>
+        <li><button type="button" data-open-cookie-banner>{t('cookieConsent.manage')}</button></li>
+      </ul>
+    </div>
+    <p class="ft-ai-credit">
       <a href={localizedPath('legal-notice', locale)}>{t('footer.aiCredit')}</a>
     </p>
   </div>
 </footer>
 
 <style>
-  /* No top margin: light pages get their spacing from the last section's own
-     padding, and the homepage's dark CTA band stacks flush against the footer
-     instead of leaving a stray strip of page background between two dark blocks. */
-  .site-footer {
-    background: var(--ink);
-    color: rgba(255, 255, 255, 0.82);
-  }
-  .footer-top {
-    padding-block: var(--sp-5) var(--sp-3);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .footer-grid {
+  .ft-main {
     display: grid;
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
-    gap: var(--sp-4) var(--sp-3);
-    padding-block: var(--sp-5);
+    gap: 2.5rem 2rem;
+    padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
   }
-  .footer-brand :global(img) {
+  .ft-brand :global(img) {
     height: 88px;
     width: auto;
+    margin-left: -17px; /* the artwork has built-in side padding */
   }
-  .footer-tagline {
+  .ft-mission {
+    margin: 1.25rem 0 0;
     font-family: var(--font-display);
-    font-size: var(--fs-500);
-    color: rgba(255, 255, 255, 0.7);
-    margin-top: 0.9rem;
-    max-width: 22ch;
-  }
-  .footer-h {
-    font-family: var(--font-display);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: var(--fs-300);
     font-weight: 600;
-    color: var(--c-green);
-    margin-bottom: 0.9rem;
+    font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    max-width: 22ch;
+    color: var(--paper);
   }
-  .footer-col ul {
+  .ft-tagline {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: rgba(251, 250, 247, 0.65);
+  }
+  .ft-h {
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(251, 250, 247, 0.25);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--paper);
+  }
+  .ft-col ul {
     list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.6rem;
   }
-  .footer-col a {
-    color: rgba(255, 255, 255, 0.82);
+  .ft-col a {
+    color: rgba(251, 250, 247, 0.85);
     text-decoration: none;
-    font-size: 0.98rem;
+    font-size: 1rem;
+    text-underline-offset: 0.25em;
   }
-  .footer-col a:hover {
-    color: var(--white);
+  .ft-col a:hover {
+    color: var(--paper);
     text-decoration: underline;
   }
-  .footer-bottom {
+  .ft-powered {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .ft-powered :global(.powered-by) {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .ft-powered :global(.pb-logos) {
+    justify-content: flex-start;
+  }
+  .ft-rule {
+    border: 0;
+    border-top: 1px solid rgba(251, 250, 247, 0.25);
+    margin: 0;
+  }
+  .ft-legal {
+    padding-bottom: clamp(1.5rem, 3vw, 2rem);
+    font-size: var(--fs-300);
+    color: rgba(251, 250, 247, 0.65);
+  }
+  .ft-legal p {
+    margin: 0;
+  }
+  .ft-legal-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-block: var(--sp-3);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: var(--fs-300);
-    color: rgba(255, 255, 255, 0.6);
+    gap: 0.75rem 2rem;
+    padding-top: 1.25rem;
   }
-  .footer-mission {
-    font-style: italic;
-  }
-  /* AI-artwork transparency credit — its own quiet full-width row. */
-  .footer-ai-credit {
-    flex-basis: 100%;
-    color: rgba(255, 255, 255, 0.5);
-  }
-  .footer-ai-credit a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-  .footer-ai-credit a:hover {
-    color: var(--white);
-  }
-  .footer-bottom p {
-    margin: 0;
-  }
-  .footer-legal {
+  .ft-legal-links {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 1.2rem;
+    gap: 0.4rem 1.5rem;
     margin: 0;
     padding: 0;
   }
-  .footer-legal a,
-  .footer-legal button {
-    color: rgba(255, 255, 255, 0.6);
+  .ft-legal-links a,
+  .ft-legal-links button {
+    color: rgba(251, 250, 247, 0.85);
     text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
   }
-  .footer-legal a:hover,
-  .footer-legal button:hover {
-    color: var(--white);
+  .ft-legal-links a:hover,
+  .ft-legal-links button:hover {
+    color: var(--paper);
+    text-decoration-thickness: 2px;
   }
-  .footer-legal button {
+  .ft-legal-links button {
     background: none;
     border: 0;
     padding: 0;
     margin: 0;
     font: inherit;
-    font-size: var(--fs-300);
     cursor: pointer;
   }
+  .ft-ai-credit {
+    margin-top: 0.75rem !important;
+    color: rgba(251, 250, 247, 0.6);
+  }
+  .ft-ai-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .ft-ai-credit a:hover {
+    color: var(--paper);
+  }
+  .site-footer a:focus-visible,
+  .site-footer button:focus-visible {
+    outline: 3px solid var(--paper);
+    outline-offset: 3px;
+  }
 
-  @media (max-width: 760px) {
-    .footer-grid {
+  @media (min-width: 640px) {
+    .ft-main {
       grid-template-columns: 1fr 1fr;
     }
-    .footer-brand {
+    .ft-brand {
       grid-column: 1 / -1;
     }
   }
-  @media (max-width: 460px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
+  @media (min-width: 1000px) {
+    .ft-main {
+      grid-template-columns: 1.7fr 1fr 1fr 1fr;
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+    .ft-brand {
+      grid-column: auto;
     }
   }
 </style>

@@ -1,0 +1,66 @@
+---
+/**
+ * Page head in design E: cream band, eyebrow, giant uppercase h1, intro, optional
+ * aside (default slot), hairline, optional `below` slot (e.g. a day rail).
+ * Copied from the Programme page head. One per page: it renders the page's h1.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  /** May contain inline HTML. */
+  intro?: string;
+  titleId?: string;
+  size?: 'xl' | 'lg' | 'md';
+}
+const { eyebrow, title, intro, titleId, size = 'xl' } = Astro.props;
+const hasAside = Astro.slots.has('default');
+const hasBelow = Astro.slots.has('below');
+---
+
+<div class="x-band ph-band">
+  <div class="x-wrap ph-head">
+    <p class="ph-eyebrow">{eyebrow}</p>
+    <h1 id={titleId} class={`ph-title ph-${size}`}>{title}</h1>
+    {(intro || hasAside) && (
+      <div class:list={['ph-grid', { 'ph-solo': !hasAside }]}>
+        {intro && <p class="ph-intro" set:html={intro} />}
+        {hasAside && <div class="ph-aside"><slot /></div>}
+      </div>
+    )}
+  </div>
+  <div class="x-wrap ph-below">
+    <hr class="x-rule" />
+    {hasBelow && <slot name="below" />}
+  </div>
+</div>
+
+<style>
+  .ph-head { padding-top: clamp(1.5rem, 4vw, 3.5rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .ph-below { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .ph-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .ph-title {
+    font-size: clamp(3rem, 15vw, 11rem);
+    line-height: 0.85;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .ph-lg { font-size: clamp(2.6rem, 11vw, 8rem); }
+  .ph-md { font-size: clamp(2.2rem, 7.5vw, 5.5rem); line-height: 0.9; }
+  .ph-grid { display: grid; gap: 1.5rem; }
+  .ph-intro { margin: 0; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); line-height: 1.4; max-width: 40ch; }
+  .ph-aside :global(p) { margin: 0 0 0.4rem; font-size: var(--fs-300); color: var(--ink-soft); max-width: 46ch; }
+  @media (min-width: 900px) {
+    .ph-grid { grid-template-columns: 1fr 1fr; align-items: end; column-gap: 3rem; }
+    .ph-aside { justify-self: end; }
+  }
+</style>

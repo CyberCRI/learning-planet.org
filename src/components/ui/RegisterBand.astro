@@ -1,0 +1,36 @@
+---
+/** Closing ink block: five-colour bar, eyebrow, giant title, body, yellow button to the programme. */
+import { useTranslations, localizedPath, type Locale } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+// The Programme page exists in English only: every locale links to it.
+const programmeUrl = localizedPath('programme', 'en');
+---
+
+<section class="x-ink" aria-labelledby="rb-title">
+  <div class="x-bar x-bar-10" aria-hidden="true"></div>
+  <div class="x-wrap rb-in x-reveal">
+    <p class="x-eyebrow">{t('register.eyebrow')}</p>
+    <h2 id="rb-title">{t('register.titlePre')}{t('register.titleAccent')}</h2>
+    <p class="rb-body">{t('register.body')}</p>
+    <a class="x-btn x-btn-yellow" href={programmeUrl}>{t('register.ctaProgramme')} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .rb-in { display: flex; flex-direction: column; align-items: flex-start; padding-block: clamp(4rem, 9vw, 8rem); }
+  .rb-in h2 {
+    font-size: clamp(2.8rem, 1rem + 7.5vw, 7.5rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+    color: var(--paper);
+  }
+  .rb-body { max-width: 52ch; font-size: var(--fs-500); margin-bottom: 2rem; }
+</style>

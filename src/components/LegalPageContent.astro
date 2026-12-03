@@ -1,5 +1,5 @@
 ---
-import PageHero from './PageHero.astro';
+import PageHead from './ui/PageHead.astro';
 import { useTranslations, type Locale } from '~/i18n/utils';
 import type { LegalPage } from '~/data/legal';
 
@@ -10,97 +10,298 @@ interface Props {
 }
 const { page, locale, showManageCookies = false } = Astro.props;
 const t = useTranslations(locale);
+
+const copy = {
+  en: { eyebrow: 'Legal', contents: 'Contents' },
+  fr: { eyebrow: 'Informations légales', contents: 'Sommaire' },
+}[locale];
+
+const slug = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+// Ids and numbers come from the headings; the data is not changed.
+const used = new Set<string>();
+let n = 0;
+const sections = page.sections.map((s) => {
+  if (!s.heading) return { ...s, id: undefined, num: undefined, text: undefined };
+  n += 1;
+  const m = s.heading.match(/^(\d+)\.\s+(.*)$/);
+  const text = m ? m[2] : s.heading;
+  const num = String(m ? Number(m[1]) : n).padStart(2, '0');
+  let id = slug(text) || `section-${n}`;
+  while (used.has(id)) id += '-2';
+  used.add(id);
+  return { ...s, id, num, text };
+});
+const toc = sections.filter((s) => s.id);
 ---
 
-<PageHero title={page.title} />
+<PageHead eyebrow={copy.eyebrow} title={page.title} size="md">
+  <p>{page.updated}</p>
+</PageHead>
 
-<section class="section container">
-  <div class="legal-body">
-    <p class="legal-updated">{page.updated}</p>
-
+<section class="lg-section">
+  <div class="x-wrap lg-grid">
     {
-      page.sections.map((section) => (
-        <div class="legal-section">
-          {section.heading && <h2>{section.heading}</h2>}
-          <div set:html={section.html} />
-        </div>
-      ))
-    }
-
-    {
-      showManageCookies && (
-        <button type="button" class="btn btn-primary" data-open-cookie-banner>
-          {t('cookieConsent.manage')}
-        </button>
+      toc.length > 0 && (
+        <nav class="lg-toc" aria-label={copy.contents}>
+          <p class="lg-toc-title">{copy.contents}</p>
+          <ol>
+            {toc.map((s) => (
+              <li>
+                <a href={`#${s.id}`}>
+                  <span class="lg-toc-num">{s.num}</span>
+                  <span>{s.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       )
     }
+
+    <div class="lg-body">
+      {
+        sections.map((s) => (
+          <section class="lg-section-item" aria-labelledby={s.id ? `${s.id}-h` : undefined}>
+            {s.id && (
+              <div class="lg-head" id={s.id}>
+                <span class="lg-num" aria-hidden="true">{s.num}</span>
+                <h2 id={`${s.id}-h`}>{s.text}</h2>
+              </div>
+            )}
+            <div class="lg-prose" set:html={s.html} />
+          </section>
+        ))
+      }
+
+      {
+        showManageCookies && (
+          <div class="lg-manage">
+            <button type="button" class="x-btn" data-open-cookie-banner>
+              {t('cookieConsent.manage')}
+            </button>
+          </div>
+        )
+      }
+    </div>
   </div>
 </section>
 
 <style>
-  .legal-body {
-    max-width: 70ch;
+  .lg-section {
+    background: var(--paper);
+    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(4rem, 8vw, 7rem);
   }
-  .legal-updated {
-    color: var(--ink-faint);
+  .lg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  /* Contents: compact block on phones, sticky column on desktop. */
+  .lg-toc {
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-block: 1rem;
+  }
+  .lg-toc-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
     font-size: var(--fs-300);
-    margin-bottom: var(--sp-5);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
   }
-  .legal-section {
-    margin-bottom: var(--sp-4);
+  .lg-toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
-  .legal-section h2 {
-    font-size: var(--fs-600);
-    margin-bottom: var(--sp-2);
+  .lg-toc li + li {
+    border-top: 1px solid var(--line-strong);
   }
-  .legal-body :global(p) {
+  .lg-toc a {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    align-items: baseline;
+    padding-block: 0.55rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .lg-toc-num {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+  .lg-toc a:hover span:last-child {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .lg-toc a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 900px) {
+    /* No intro: keep the "last updated" aside in the right column. */
+    :global(.ph-grid > .ph-aside) {
+      grid-column: 2;
+    }
+    .lg-grid {
+      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      column-gap: clamp(3rem, 7vw, 7rem);
+      align-items: start;
+    }
+    .lg-toc {
+      position: sticky;
+      top: 1.5rem;
+    }
+  }
+
+  /* Body */
+  .lg-body {
+    max-width: 66ch;
+  }
+  .lg-section-item {
+    padding-block: clamp(1.5rem, 3vw, 2.25rem);
+    border-top: 1px solid var(--line-strong);
+  }
+  .lg-section-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .lg-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-bottom: 1.1rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .lg-num {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    letter-spacing: 0.12em;
     color: var(--ink-soft);
   }
-  .legal-body :global(ul),
-  .legal-body :global(ol) {
-    color: var(--ink-soft);
+  .lg-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .lg-prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .lg-prose :global(p) {
+    margin: 0 0 1.1rem;
+  }
+  .lg-prose :global(> :last-child) {
+    margin-bottom: 0;
+  }
+  .lg-prose :global(ul),
+  .lg-prose :global(ol) {
     margin: 0 0 1.1rem;
     padding-left: 1.4rem;
   }
-  .legal-body :global(ul) {
-    list-style: disc;
+  .lg-prose :global(ul) {
+    list-style: square;
   }
-  .legal-body :global(ol) {
+  .lg-prose :global(ol) {
     list-style: decimal;
   }
-  .legal-body :global(li) {
+  .lg-prose :global(li) {
     margin-bottom: 0.5rem;
+    padding-left: 0.3rem;
   }
-  .legal-body :global(a) {
-    color: var(--c-deep-teal);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
+  .lg-prose :global(li::marker) {
+    color: var(--ink-soft);
   }
-  .legal-body :global(strong) {
+  .lg-prose :global(a) {
     color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
   }
-  .legal-body :global(table.legal-table) {
+  .lg-prose :global(a:hover) {
+    text-decoration-thickness: 3px;
+  }
+  .lg-prose :global(a:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .lg-prose :global(strong) {
+    font-weight: 700;
+  }
+  .lg-prose :global(table.legal-table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--fs-300);
-    margin: var(--sp-2) 0 var(--sp-4);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0.5rem 0 1.25rem;
     display: block;
     overflow-x: auto;
   }
-  .legal-body :global(table.legal-table th),
-  .legal-body :global(table.legal-table td) {
+  .lg-prose :global(table.legal-table th),
+  .lg-prose :global(table.legal-table td) {
     text-align: left;
-    padding: 0.6rem 0.8rem;
-    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    padding: 0.7rem 1rem 0.7rem 0;
+    border-bottom: 1px solid var(--line-strong);
   }
-  .legal-body :global(table.legal-table th) {
-    font-weight: 700;
-    color: var(--ink);
+  .lg-prose :global(table.legal-table th) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
   }
-  .legal-body :global(table.legal-table td) {
+  .lg-prose :global(table.legal-table td) {
     color: var(--ink-soft);
   }
-  .legal-body .btn {
-    margin-top: var(--sp-3);
+  @media (max-width: 640px) {
+    .lg-prose :global(table.legal-table) {
+      display: table;
+      font-size: 0.85rem;
+    }
+    .lg-prose :global(table.legal-table th),
+    .lg-prose :global(table.legal-table td) {
+      padding-right: 0.6rem;
+    }
+    .lg-prose :global(table.legal-table td:first-child) {
+      overflow-wrap: anywhere;
+    }
+    .lg-prose :global(table.legal-table th) {
+      white-space: normal;
+      letter-spacing: 0.06em;
+      font-size: 0.75rem;
+    }
+  }
+  .lg-manage {
+    border-top: 1px solid var(--line-strong);
+    padding-top: clamp(1.5rem, 3vw, 2.25rem);
   }
 </style>

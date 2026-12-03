@@ -6,6 +6,8 @@
  * in July 2026). Replaced PartnersDirectory.astro after the July 2026
  * design-lab round (variant C won the team review).
  */
+import PartnersHead from '~/components/partners/PartnersHead.astro';
+import RegisterBand from '~/components/ui/RegisterBand.astro';
 import partners from '~/data/partners.json';
 import { withBase } from '~/lib/paths';
 import { EDITION, LINKS } from '~/site';
@@ -67,392 +69,274 @@ const countTemplate = t('partners.count', { count: '{count}' });
 const noResultsText = t('partners.noResults');
 ---
 
-<header class="poster-header">
-  <div class="container poster-inner">
-    <div class="poster-figure">
-      <p class="eyebrow">{EDITION.label}</p>
-      <p class="poster-number h-bold" aria-hidden="true">500+</p>
-      <h1 class="h-bold poster-heading">
-        <span class="visually-hidden">500+ </span>{t('partners.wallHeading')}
-      </h1>
+<PartnersHead title={t('partners.wallHeading')} intro={intro} />
+
+{/* One wrapper = the sticky bar's containing block: it pins while the wall
+    scrolls and releases before the closing bands. */}
+<div class="pw-region">
+  <div class="pw-bar">
+    <div class="x-wrap pw-bar-in">
+      <div class="pw-tool" hidden>
+        <label class="visually-hidden" for="partner-search">{t('partners.searchLabel')}</label>
+        <input
+          id="partner-search"
+          type="search"
+          placeholder={t('partners.searchPlaceholder')}
+          autocomplete="off"
+        />
+        <p
+          class="pw-status"
+          aria-live="polite"
+          data-count-template={countTemplate}
+          data-no-results={noResultsText}
+        ></p>
+      </div>
+      <nav class="pw-jump" aria-label={t('partners.jumpLabel')}>
+        <ul>
+          {
+            letters.map((letter, i) => (
+              <li style={`--fill: var(${brights[i % brights.length]})`}>
+                <a href={`#letter-${letter}`} data-letter={letter}>{letter}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </div>
-    <p class="poster-intro">{intro}</p>
   </div>
-  <hr class="rainbow-rule poster-rule" aria-hidden="true" />
-</header>
 
-{/* Shared wrapper = the strip's sticky containing block: it pins while the
-    wall scrolls and releases before the CTA band, instead of shadowing the
-    rest of the page. */}
-<div class="wall-region">
-<div class="utility-strip">
-  <div class="container utility-inner">
-    <div class="utility-toolbar" hidden>
-      <label class="visually-hidden" for="partner-search">{t('partners.searchLabel')}</label>
-      <input
-        id="partner-search"
-        type="search"
-        placeholder={t('partners.searchPlaceholder')}
-        autocomplete="off"
-      />
-      <p
-        class="utility-status"
-        aria-live="polite"
-        data-count-template={countTemplate}
-        data-no-results={noResultsText}
-      ></p>
-    </div>
-
-    <nav class="jump-row" aria-label={t('partners.jumpLabel')}>
+  <section class="x-wrap pw-wall-wrap" aria-label={t('partners.allHeading')}>
+    <div class="pw-wall">
       {
-        letters.map((letter) => (
-          <a href={`#letter-${letter}`}>{letter}</a>
-        ))
-      }
-    </nav>
-  </div>
-</div>
-
-{/* Full-bleed on purpose: the sponsor-wall feel depends on the grid running
-    edge to edge of the viewport, breaking out of .container's max-width.
-    The gap is the hairline grid line — `gap: 1px` over a `--line`
-    background lets each cell's own `--paper` fill read as a rule, with no
-    per-cell borders needed. */}
-<section class="wall" aria-label="All partners">
-  {
-    cells.map((cell) =>
-      cell.kind === 'divider' ? (
-        <div
-          class="wall-cell divider-cell"
-          id={`letter-${cell.letter}`}
-          style={`--fill: var(${cell.color});`}
-        >
-          <span class="divider-letter h-bold">{cell.letter}</span>
-        </div>
-      ) : (
-        <div
-          class="wall-cell partner-cell"
-          data-search={normName(cell.partner.name)}
-          data-letter={cell.partner.letter}
-        >
-          {cell.partner.website ? (
-            <a href={cell.partner.website} target="_blank" rel="noopener noreferrer">
-              <span class="partner-logo">
-                <img
-                  src={withBase(cell.partner.logo)}
-                  alt=""
-                  width={cell.partner.width}
-                  height={cell.partner.height}
-                  loading={cell.eager ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-              </span>
-              <span class="partner-name">{cell.partner.name}</span>
-            </a>
+        cells.map((cell) =>
+          cell.kind === 'divider' ? (
+            <h2 class="pw-sec" id={`letter-${cell.letter}`} style={`--fill: var(${cell.color});`}>
+              <span class="pw-sec-b">{cell.letter}</span>
+              <span class="pw-sec-m" aria-hidden="true">{cell.letter}</span>
+            </h2>
           ) : (
-            <span class="partner-static">
-              <span class="partner-logo">
-                <img
-                  src={withBase(cell.partner.logo)}
-                  alt=""
-                  width={cell.partner.width}
-                  height={cell.partner.height}
-                  loading={cell.eager ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-              </span>
-              <span class="partner-name">{cell.partner.name}</span>
-            </span>
-          )}
-        </div>
-      )
-    )
-  }
-</section>
+            <div
+              class="pw-cell"
+              data-search={normName(cell.partner.name)}
+              data-letter={cell.partner.letter}
+            >
+              {cell.partner.website ? (
+                <a href={cell.partner.website} target="_blank" rel="noopener noreferrer">
+                  <span class="pw-logo">
+                    <img
+                      src={withBase(cell.partner.logo)}
+                      alt=""
+                      width={cell.partner.width}
+                      height={cell.partner.height}
+                      loading={cell.eager ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="pw-name">{cell.partner.name}</span>
+                </a>
+              ) : (
+                <span class="pw-static">
+                  <span class="pw-logo">
+                    <img
+                      src={withBase(cell.partner.logo)}
+                      alt=""
+                      width={cell.partner.width}
+                      height={cell.partner.height}
+                      loading={cell.eager ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="pw-name">{cell.partner.name}</span>
+                </span>
+              )}
+            </div>
+          )
+        )
+      }
+    </div>
+  </section>
 </div>
 
-<section class="become-band">
-  <hr class="rainbow-rule become-rule" aria-hidden="true" />
-  <div class="container become-inner">
-    <h2 class="h-bold become-title">{t('partners.becomeTitle')}</h2>
-    <p class="become-text">{t('partners.becomeText')}</p>
-    <div class="become-actions">
-      <a class="btn become-btn-outline" href={`mailto:${LINKS.contactEmail}`}>
-        {t('partners.becomeCtaSecondary')}
-      </a>
-    </div>
+<section class="x-band pw-join" aria-labelledby="pw-join-title">
+  <div class="x-wrap pw-join-in">
+    <h2 id="pw-join-title">{t('partners.becomeTitle')}</h2>
+    <p>{t('partners.becomeText')}</p>
+    <a class="x-link" href={`mailto:${LINKS.contactEmail}`}>{t('partners.becomeCtaSecondary')} <span aria-hidden="true">→</span></a>
   </div>
 </section>
+
+<RegisterBand locale={locale} />
 
 <style>
-  /* ---- poster header ---- */
-  .poster-header {
-    position: relative;
-    background: var(--paper-2);
-    padding-block: clamp(2.5rem, 6vw, 5rem) var(--sp-5);
-  }
-  .poster-rule {
-    position: absolute;
-    inset: auto 0 0 0;
-  }
-  .poster-inner {
-    display: grid;
-    gap: var(--sp-4);
-  }
-  .poster-figure {
-    min-width: 0;
-  }
-  .poster-number {
-    font-size: clamp(5rem, 16vw, 11rem);
-    line-height: 0.85;
-    margin: 0;
-  }
-  .poster-heading {
-    font-size: var(--fs-800);
-    margin: 0.2rem 0 0;
-  }
-  .poster-intro {
-    font-size: var(--fs-500);
-    color: var(--ink-soft);
-    max-width: 60ch;
-    margin: 0;
-  }
-
-  /* ---- sticky utility strip ---- */
-  .utility-strip {
+  .pw-bar {
     position: sticky;
-    /* The site header (SiteHeader.astro) scrolls away, so the strip sticks at the top. */
     top: 0;
-    z-index: 5;
+    z-index: 40;
     background: var(--paper);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--ink);
   }
-  .utility-inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    padding-block: var(--sp-2);
-  }
-
-  /* The scoped display rule would defeat the UA's [hidden] handling —
-     keep the toolbar truly hidden until the filter script reveals it. */
-  .utility-toolbar[hidden] {
-    display: none;
-  }
-  .utility-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-1) var(--sp-3);
-  }
-  .utility-toolbar input {
-    font-family: var(--font-body);
+  .pw-bar-in { display: flex; align-items: center; gap: 0.5rem 2rem; min-height: 56px; }
+  .pw-tool[hidden] { display: none; }
+  .pw-tool { display: flex; align-items: center; gap: 1rem; flex: none; }
+  .pw-tool input {
+    font: inherit;
     font-size: var(--fs-400);
     color: var(--ink);
-    background: var(--white);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-sm);
-    padding: 0.5rem 0.85rem;
-    min-width: 220px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0;
+    padding: 0.55rem 0.1rem;
+    width: 17rem;
+    appearance: none;
   }
-  .utility-toolbar input::placeholder {
-    color: var(--ink-faint);
-  }
-  .utility-status {
-    font-size: var(--fs-300);
-    color: var(--ink-soft);
-    margin: 0;
-  }
+  .pw-tool input::placeholder { color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8125rem; font-family: var(--font-display); font-weight: 600; }
+  .pw-tool input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .pw-status { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); white-space: nowrap; }
+  .pw-status:empty { display: none; }
 
-  .jump-row {
-    display: flex;
-    gap: 0.35rem;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px; /* keeps focus rings from clipping on scroll */
-  }
-  .jump-row a {
-    flex: none;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: var(--fs-300);
-    color: var(--ink-soft);
-    background: var(--paper-2);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    width: 1.8rem;
-    height: 1.8rem;
+  .pw-jump { min-width: 0; flex: 1; }
+  .pw-jump ul { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scrollbar-width: none; justify-content: flex-end; }
+  .pw-jump ul::-webkit-scrollbar { display: none; }
+  .pw-jump li[hidden] { display: none; }
+  .pw-jump a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-width: 28px;
+    min-height: 48px;
+    padding: 0 0.15rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink);
     text-decoration: none;
-    transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      color 0.15s ease;
+    border-bottom: 3px solid transparent;
+    transition: background-color 180ms var(--ease);
   }
-  .jump-row a:hover {
-    border-color: var(--c-deep-teal);
-    color: var(--ink);
-  }
-
-  @media (max-width: 560px) {
-    .utility-toolbar input {
-      width: 100%;
-      min-width: 0;
-    }
-  }
-
-  /* ---- the wall ---- */
-  .wall {
-    /* Already a direct child of the page flow (outside .container), so it is
-       naturally edge-to-edge — no 100vw breakout needed (100vw would add a
-       horizontal scrollbar wherever scrollbars take up layout space). */
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    /* The 1px gap over a --line fill is the hairline grid: no per-cell
-       borders are drawn, the background bleeding through the gap IS the rule. */
-    gap: 1px;
-    background: var(--line);
-  }
-  .wall-cell {
-    background: var(--paper);
-  }
-  .wall-cell[hidden] {
-    display: none;
-  }
-
-  .divider-cell {
-    background: var(--fill);
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 96px;
-    /* Clears the sticky header + utility strip stack when a jump-link lands here. */
-    scroll-margin-top: 12rem;
-  }
-  .divider-letter {
-    font-size: var(--fs-800);
-    line-height: 1;
-  }
-
-  .partner-cell {
-    display: flex;
-  }
-  .partner-cell a,
-  .partner-static {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    padding: var(--sp-2);
-    text-decoration: none;
-    transition: background-color 0.15s ease;
-  }
-  .partner-cell a:hover,
-  .partner-cell a:focus-within {
-    background: var(--white);
-  }
-  .partner-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 64px;
-    width: 100%;
-  }
-  .partner-logo img {
-    max-height: 100%;
-    max-width: 100%;
-    width: auto;
-    object-fit: contain;
-    filter: grayscale(1) opacity(0.72);
-    transition:
-      filter 0.2s ease,
-      opacity 0.2s ease;
-  }
-  .partner-cell a:hover .partner-logo img,
-  .partner-cell a:focus-visible .partner-logo img {
-    filter: none;
-    opacity: 1;
-  }
-  .partner-name {
-    font-size: var(--fs-300);
-    color: var(--ink-faint);
-    text-align: center;
-    line-height: 1.3;
-  }
-  .partner-cell a:hover .partner-name,
-  .partner-cell a:focus-visible .partner-name {
-    color: var(--ink);
-  }
-  .partner-cell a:focus-visible {
-    background: var(--white);
-    outline: var(--focus);
-    outline-offset: -3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .partner-logo img,
-    .partner-cell a,
-    .jump-row a {
-      transition: none;
-    }
-  }
-
-  /* ---- inverted become-a-partner CTA band ---- */
-  .become-band {
-    position: relative;
-    background: var(--ink);
-    color: var(--paper);
-    text-align: center;
-  }
-  .become-rule {
+  .pw-jump a:hover { background: color-mix(in srgb, var(--fill, var(--c-green)) 35%, transparent); }
+  .pw-jump li { --fill: var(--c-green); }
+  .pw-jump a[aria-current='true'] { border-bottom-color: var(--ink); background: color-mix(in srgb, var(--fill) 35%, transparent); }
+  .pw-jump a[aria-current='true']::before {
+    content: '';
     position: absolute;
-    inset: 0 0 auto 0;
+    top: 6px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    background: var(--fill);
+    outline: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
   }
-  .become-inner {
-    max-width: 46rem;
-    padding-block: var(--sp-6);
+  .pw-jump a:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+  .pw-wall-wrap { padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .pw-wall {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-left: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .pw-sec {
+    grid-column: 1 / -1;
+    margin: 0;
+    display: grid;
+    align-items: end;
+    padding: clamp(1.5rem, 3vw, 2.5rem) 0 0.2rem 1rem;
+    border-top: 1px solid var(--ink);
+    border-right: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(4rem, 8vw, 6.5rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: var(--fill);
+    text-transform: uppercase;
+    scroll-margin-top: 56px;
+  }
+  .pw-sec > span { grid-area: 1 / 1; display: block; }
+  .pw-sec-b { opacity: 0.88; }
+  .pw-sec-m { mix-blend-mode: multiply; opacity: 0.45; }
+  .pw-sec[hidden], .pw-cell[hidden] { display: none; }
+  .pw-sec:first-child { border-top: 0; padding-top: clamp(1.25rem, 2.5vw, 2rem); }
+
+  .pw-cell {
+    display: flex;
+    min-width: 0;
+    border-top: 1px solid var(--line-strong);
+    border-right: 1px solid var(--line-strong);
+    min-height: 168px;
+  }
+  .pw-cell a, .pw-static {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--sp-2);
+    width: 100%;
+    padding: 1.1rem 1rem 0.9rem;
+    gap: 0.75rem;
+    color: inherit;
+    text-decoration: none;
   }
-  .become-title {
-    font-size: var(--fs-900);
-    color: var(--paper);
+  .pw-cell a { transition: background-color 180ms var(--ease); }
+  .pw-logo { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 72px; }
+  .pw-logo img {
+    max-width: 100%;
+    max-height: 72px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: grayscale(1);
+    opacity: 0.85;
+    transition: filter 180ms var(--ease), opacity 180ms var(--ease);
   }
-  .become-text {
-    font-size: var(--fs-500);
-    color: color-mix(in srgb, var(--paper) 84%, transparent);
-    max-width: 42ch;
-    margin: 0 0 var(--sp-2);
+  .pw-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: 2.6em;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
   }
-  .become-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--sp-2);
+  .pw-cell a:hover { background: var(--paper-2); }
+  .pw-cell a:hover .pw-logo img, .pw-cell a:focus-visible .pw-logo img { filter: none; opacity: 1; }
+  .pw-cell a:hover .pw-name, .pw-cell a:focus-visible .pw-name { color: var(--ink); }
+  .pw-cell a:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; background: var(--paper-2); }
+
+  .pw-join { border-top: 1px solid var(--ink); }
+  .pw-join-in { padding-block: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 0.75rem; justify-items: start; }
+  .pw-join h2 { font-size: clamp(2rem, 1rem + 3vw, 3.5rem); line-height: 0.95; text-transform: uppercase; letter-spacing: -0.02em; margin: 0; }
+  .pw-join p { margin: 0; max-width: 52ch; font-size: var(--fs-500); }
+
+  @media (max-width: 1023px) { .pw-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 639px) {
+    .pw-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pw-cell { min-height: 150px; }
+    .pw-bar-in { flex-direction: column; align-items: stretch; gap: 0; }
+    .pw-tool { padding-top: 0.35rem; }
+    .pw-tool input { width: 100%; padding-block: 0.45rem; }
+    .pw-jump ul { justify-content: flex-start; margin-inline: -0.4rem; }
+    .pw-sec { scroll-margin-top: 104px; }
   }
-  .become-btn-outline {
-    background: transparent;
-    color: var(--paper);
-    border-color: rgba(255, 255, 255, 0.4);
-  }
-  .become-btn-outline:hover {
-    border-color: var(--paper);
+  @media (prefers-reduced-motion: reduce) {
+    .pw-logo img, .pw-cell a, .pw-jump a { transition: none; }
   }
 </style>
 
 <script>
-  const toolbar = document.querySelector<HTMLDivElement>('.utility-toolbar');
+  const toolbar = document.querySelector<HTMLDivElement>('.pw-tool');
   const searchInput = document.querySelector<HTMLInputElement>('#partner-search');
-  const status = document.querySelector<HTMLParagraphElement>('.utility-status');
-  const partnerCells = document.querySelectorAll<HTMLDivElement>('.partner-cell');
-  const dividerCells = document.querySelectorAll<HTMLDivElement>('.divider-cell');
+  const status = document.querySelector<HTMLParagraphElement>('.pw-status');
+  const partnerCells = document.querySelectorAll<HTMLDivElement>('.pw-cell');
+  const dividerCells = document.querySelectorAll<HTMLElement>('.pw-sec');
+  const jumpLinks = document.querySelectorAll<HTMLAnchorElement>('.pw-jump a');
 
   if (toolbar && searchInput && status) {
     toolbar.hidden = false;
@@ -490,6 +374,12 @@ const noResultsText = t('partners.noResults');
         divider.hidden = isFiltered && !visibleLetters.has(letter);
       });
 
+      // Letters with no match leave the index while a search is active.
+      jumpLinks.forEach((a) => {
+        const li = a.parentElement;
+        if (li) li.hidden = isFiltered && !visibleLetters.has(a.dataset.letter ?? '');
+      });
+
       if (!isFiltered) {
         status!.textContent = '';
       } else if (visibleCount === 0) {
@@ -497,8 +387,49 @@ const noResultsText = t('partners.noResults');
       } else {
         status!.textContent = countTemplate.replace('{count}', String(visibleCount));
       }
+      markCurrent();
     }
 
     searchInput.addEventListener('input', applyFilter);
   }
+
+  // Mark the letter whose section is at the top of the viewport.
+  const bar = document.querySelector<HTMLElement>('.pw-bar');
+  let ticking = false;
+  function markCurrent() {
+    ticking = false;
+    const line = (bar?.offsetHeight ?? 56) + 8;
+    let current = '';
+    for (const d of dividerCells) {
+      if (d.hidden) continue;
+      if (d.getBoundingClientRect().top <= line) current = d.id.replace('letter-', '');
+      else break;
+    }
+    const wall = document.querySelector('.pw-wall');
+    const inWall = wall ? wall.getBoundingClientRect().bottom > line : false;
+    if (!current || !inWall) {
+      const ul0 = document.querySelector<HTMLElement>('.pw-jump ul');
+      if (ul0) ul0.scrollLeft = 0;
+    }
+    jumpLinks.forEach((a) => {
+      if (inWall && a.dataset.letter === current) {
+        a.setAttribute('aria-current', 'true');
+        const ul = a.closest('ul');
+        if (ul && ul.scrollWidth > ul.clientWidth) {
+          ul.scrollLeft = a.offsetLeft - ul.clientWidth / 2 + a.offsetWidth / 2;
+        }
+      } else {
+        a.removeAttribute('aria-current');
+      }
+    });
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(markCurrent);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  markCurrent();
 </script>

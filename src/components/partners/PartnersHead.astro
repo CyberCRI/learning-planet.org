@@ -1,0 +1,146 @@
+---
+/**
+ * Partners page head, design E: cream band, the number "500+" set giant in
+ * day colours and overprinted on the festival artwork (as the homepage dates),
+ * "Partners since 2020" as the uppercase title line, the intro beside it.
+ * The numeral is aria-hidden; the h1 carries "500+" as visually hidden text.
+ */
+import { Image } from 'astro:assets';
+import hero from '~/assets/LPF27_Hero1.png';
+import { EDITION } from '~/site';
+
+interface Props {
+  title: string;
+  intro: string;
+}
+const { title, intro } = Astro.props;
+
+const chars = [
+  { ch: '5', fill: '--c-green' },
+  { ch: '0', fill: '--c-blue' },
+  { ch: '0', fill: '--c-lilac' },
+  { ch: '+', fill: '--c-coral' },
+];
+---
+
+<div class="x-band pk-band">
+  <div class="x-wrap pk-top x-reveal">
+    <div class="pk-art" aria-hidden="true">
+      <Image
+        src={hero}
+        alt=""
+        widths={[720, 1100, 1600]}
+        sizes="(max-width: 768px) 720px, 60vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <p class="pk-eyebrow">{EDITION.label}</p>
+    <p class="pk-num" aria-hidden="true">
+      {chars.map((c) => (
+        <span class="pk-c" style={`--fill: var(${c.fill})`}>
+          <span class="pk-base">{c.ch}</span>
+          <span class="pk-mul">{c.ch}</span>
+        </span>
+      ))}
+    </p>
+  </div>
+  <div class="x-wrap pk-bottom x-reveal">
+    <h1 class="pk-title"><span class="visually-hidden">500+ </span>{title}</h1>
+    <p class="pk-intro">{intro}</p>
+  </div>
+  <div class="x-wrap pk-rule"><hr class="x-rule" /></div>
+</div>
+
+<style>
+  .pk-band { container-type: inline-size; overflow: clip; }
+  .pk-top {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(1.25rem, 3vw, 2.5rem);
+    min-height: clamp(15rem, 31cqw, 27rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pk-art {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 30%;
+    right: calc(-1 * clamp(1.1rem, 4vw, 3rem));
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+    mask-image: linear-gradient(to right, transparent 0, #000 22%);
+  }
+  .pk-art :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 70% 40%;
+    opacity: 0.9;
+  }
+  .pk-eyebrow {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .pk-num {
+    margin: 0;
+    display: flex;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: min(33cqw, 30rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    margin-left: -0.04em;
+    padding-top: 1.2rem;
+  }
+  .pk-c { display: grid; align-items: end; color: var(--fill); }
+  .pk-c > span { grid-area: 1 / 1; display: block; }
+  .pk-base { opacity: 0.88; }
+  .pk-mul { mix-blend-mode: multiply; opacity: 0.45; }
+
+  .pk-bottom {
+    padding-top: clamp(1.25rem, 2.5vw, 2rem);
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pk-title {
+    margin: 0;
+    font-size: clamp(2.6rem, 9.5vw, 6.2rem);
+    line-height: 0.88;
+    text-transform: uppercase;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .pk-intro {
+    margin: 0;
+    max-width: 52ch;
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
+    line-height: 1.45;
+  }
+  .pk-rule { padding-bottom: 0; }
+  .pk-rule :global(hr) { margin: 0; }
+
+  @media (min-width: 900px) {
+    .pk-bottom { grid-template-columns: 1.05fr 1fr; column-gap: 3rem; align-items: end; }
+    .pk-title { font-size: clamp(3rem, 6.2vw, 6.2rem); }
+  }
+  @media (max-width: 768px) {
+    .pk-art { left: 0; right: 0; -webkit-mask-image: none; mask-image: none; }
+    .pk-art :global(img) { object-position: 78% 40%; opacity: 0.6; }
+    .pk-num { font-size: 47cqw; }
+    .pk-top { min-height: 0; gap: 0.5rem; padding-bottom: 1.25rem; }
+  }
+</style>

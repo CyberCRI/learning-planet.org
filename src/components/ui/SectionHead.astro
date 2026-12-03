@@ -1,0 +1,21 @@
+---
+/** Eyebrow + uppercase heading, sized like the homepage partners title. */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  id?: string;
+  level?: 2 | 3;
+}
+const { eyebrow, title, id, level = 2 } = Astro.props;
+const Tag = level === 3 ? 'h3' : 'h2';
+---
+
+<div class="sh-head">
+  {eyebrow && <p class="x-eyebrow">{eyebrow}</p>}
+  <Tag id={id} class="sh-title">{title}</Tag>
+</div>
+
+<style>
+  .sh-head { margin-bottom: 2.5rem; }
+  .sh-title { font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem); text-transform: uppercase; max-width: 18ch; }
+</style>

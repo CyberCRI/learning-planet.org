@@ -266,3 +266,73 @@ ol {
 .btn-outline:hover {
   border-color: var(--ink);
 }
+
+/* ==========================================================================
+   Design E shared utilities (x-*). Values copied from the e-* rules in
+   HomePage.astro / ProgrammeWeekPage.astro. See src/components/ui/README.md.
+   ========================================================================== */
+.x-wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3rem); }
+.x-eyebrow {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-300);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.x-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.75rem 1.6rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+.x-btn:hover { background: transparent; color: var(--ink); }
+.x-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+.x-btn-yellow { background: var(--c-yellow); color: var(--ink); border-color: var(--c-yellow); }
+.x-btn-yellow:hover { background: transparent; color: var(--c-yellow); }
+.x-link {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-500);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-thickness 180ms var(--ease);
+}
+.x-link:hover { text-decoration-thickness: 3px; }
+.x-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.x-bar {
+  --bar: var(--c-green) 0 20%, var(--c-blue) 20% 40%, var(--c-lilac) 40% 60%, var(--c-coral) 60% 80%, var(--c-yellow) 80% 100%;
+  background: linear-gradient(90deg, var(--bar));
+}
+.x-bar-10 { height: 10px; }
+.x-rule { border: 0; border-top: 1px solid var(--ink); margin: 0; }
+.x-band { background: var(--ground); }
+.x-ink { background: var(--ink); color: var(--paper); }
+.x-ink .x-eyebrow { color: var(--paper); }
+.x-ink .x-btn:focus-visible { outline-color: var(--paper); box-shadow: 0 0 0 3px var(--ink); }
+
+@keyframes x-reveal {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(24px); }
+  to { clip-path: inset(-40px); transform: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .x-reveal, .x-reveal-tall { animation: x-reveal linear both; animation-timeline: view(block); }
+    .x-reveal { animation-range: entry 0% entry 40%; }
+    .x-reveal-tall { animation-range: entry 0% entry 240px; }
+  }
+}

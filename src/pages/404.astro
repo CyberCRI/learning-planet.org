@@ -1,18 +1,47 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '~/layouts/BaseLayout.astro';
+import hero from '~/assets/LPF27_Hero1.png';
 import { useTranslations, localizedPath } from '~/i18n/utils';
 import { BASE } from '~/lib/paths';
 
 const locale = 'en';
 const t = useTranslations(locale);
+// Same overprint as the homepage dates: day colours green, lilac, yellow.
+const digits = [
+  { ch: '4', fill: '--c-green' },
+  { ch: '0', fill: '--c-lilac' },
+  { ch: '4', fill: '--c-yellow' },
+];
+const programmeLabel = { en: 'See the programme', fr: 'Voir le programme' }[locale];
 ---
 
 <BaseLayout title={t('notFound.title')} description={t('notFound.body')} path="404" locale={locale} noindex={true}>
-  <section class="section container nf">
-    <p class="eyebrow">404</p>
-    <h1 class="h-bold nf-title">{t('notFound.title')}</h1>
-    <p class="nf-body prose">{t('notFound.body')}</p>
-    <a class="btn btn-primary" href={localizedPath('', locale)}>{t('notFound.cta')}</a>
+  <section class="nf x-band">
+    <div class="nf-art" aria-hidden="true">
+      <Image src={hero} alt="" widths={[720, 1100, 1600, 2200]} sizes="(max-width: 768px) 720px, 100vw" loading="eager" />
+    </div>
+
+    <div class="x-wrap nf-top">
+      <div class="nf-nums" aria-hidden="true">
+        {digits.map((d, i) => (
+          <span class="nf-n" style={`--fill: var(${d.fill}); --i: ${i}`}>
+            <span class="nf-base">{d.ch}</span>
+            <span class="nf-mul">{d.ch}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="nf-band">
+      <div class="x-wrap nf-copy">
+        <h1>{t('notFound.title')}</h1>
+        <p class="nf-body">{t('notFound.body')}</p>
+        <div class="nf-actions">
+          <a class="x-btn" href={localizedPath('', locale)}>{t('notFound.cta')} <span aria-hidden="true">→</span></a>
+          <a class="x-link" href={localizedPath('programme', 'en')}>{programmeLabel} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
   </section>
 
   <script is:inline define:vars={{ base: BASE }}>
@@ -41,17 +70,88 @@ const t = useTranslations(locale);
 
 <style>
   .nf {
-    padding-block: var(--sp-7);
-    text-align: center;
-    max-width: 48ch;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: calc(100svh - 4.5rem);
+    display: grid;
+    grid-template-rows: 1fr auto;
   }
-  .nf-title {
-    font-size: var(--fs-900);
-    margin-bottom: var(--sp-2);
+  .nf-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+  }
+  .nf-art :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 100% 0;
+    opacity: 0.85;
+  }
+  .nf-top {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: clamp(3rem, 7vw, 6rem);
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+  .nf-band { background: var(--ground); padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 7vw, 6rem); }
+  .nf-nums {
+    display: flex;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(9rem, 38vw, 30rem);
+    line-height: 0.78;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    margin-block: auto;
+    padding-top: clamp(1rem, 3vw, 2rem);
+    padding-bottom: clamp(1rem, 2vw, 1.5rem);
+  }
+  @media (min-width: 900px) { .nf-nums { justify-content: flex-end; font-size: clamp(9rem, 40vw, 32rem); } }
+  @media (max-width: 899px) { .nf-nums { font-size: 68vw; } }
+  .nf-n { display: grid; color: var(--fill); }
+  .nf-n > span { grid-area: 1 / 1; display: block; }
+  .nf-base { opacity: 0.88; }
+  .nf-mul { mix-blend-mode: multiply; opacity: 0.45; }
+  .nf-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .nf-copy::before { content: ''; align-self: stretch; border-top: 1px solid var(--ink); margin-bottom: 0.75rem; }
+  .nf-copy h1 {
+    margin: 0;
+    font-size: clamp(2rem, 1.1rem + 3vw, 3.5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
   }
   .nf-body {
-    color: var(--ink-soft);
-    font-size: var(--fs-500);
-    margin: 0 auto var(--sp-3);
+    margin: 0;
+    max-width: 40ch;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+    line-height: 1.4;
+  }
+  .nf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 0.5rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf-art { animation: nf-grow 900ms var(--ease) both; }
+    .nf-n > span { animation: nf-up 420ms var(--ease) calc(360ms + var(--i) * 90ms) both; }
+    .nf-band { animation: nf-up 420ms var(--ease) 700ms both; }
+  }
+  @keyframes nf-grow {
+    from { clip-path: inset(100% 0 0 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes nf-up {
+    from { clip-path: inset(100% 0 0 0); transform: translateY(18%); }
+    to { clip-path: inset(-10% -5% -10% -5%); transform: none; }
   }
 </style>
