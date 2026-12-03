@@ -303,6 +303,21 @@ export const sessions: ProgrammeSession[] = [
     speakers: [{ name: 'Alex Beard' }, { name: 'Franco Mosso' }, { name: 'Jacob Blasius' }],
     registration: { url: 'https://luma.com/npuawsik' },
   },
+  {
+    id: 'global-kindness-season-wrap-up',
+    day: 'wed-27',
+    start: '17:00',
+    end: '18:00',
+    kind: 'session',
+    title: 'Global Kindness Season Wrap-Up',
+    hostedBy: 'Pass Kindness Forward',
+    hosts: ['pass-kindness-forward'],
+    description: [
+      'Join us to celebrate the final week of Global Kindness Season, a 92-day campaign led by Pass Kindness Forward, to inspire one billion acts of kindness between 1 November 2026 and 31 January 2027. This season, the Learning Planet Festival joined forces with the campaign and invited partners and networks across the Learning Planet community to take part, bringing kindness into their schools, organisations and communities.',
+      'In this session, ambassadors from around the world will share stories of kindness from their communities, and you will meet the young people, artists and leaders working towards a more loving, compassionate and kind world.',
+    ],
+    registration: { url: 'https://us06web.zoom.us/meeting/register/5t2_iBKyQ0OGpUHCOrifVw#/' },
+  },
 
   /* ---------------- Thursday 28 January — online ---------------- */
   {
