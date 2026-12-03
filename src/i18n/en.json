@@ -16,7 +16,9 @@
     "close": "Close",
     "backToHome": "Back to home",
     "poweredBy": "Powered by",
-    "opensNewTab": "(opens in a new tab)"
+    "opensNewTab": "(opens in a new tab)",
+    "homeLabel": "Learning Planet Festival, home",
+    "mainNav": "Main"
   },
   "hero": {
     "returns": "The festival returns",
@@ -26,7 +28,9 @@
     "stayInformed": "Stay informed",
     "discoverProgramme": "Discover the programme",
     "addToCalendar": "Add to calendar",
-    "calendarGoogleLink": "or Google Calendar"
+    "calendarGoogleLink": "or Google Calendar",
+    "mission": "Learning to take care of oneself, others and the planet",
+    "dates": "25–29 January 2027"
   },
   "ticker": {
     "shaping": "Shaping the futures of learning",
@@ -150,7 +154,18 @@
       "speakersTba": "Speakers to be announced",
       "moreSpeakersTba": "More speakers to be announced",
       "lineupTba": "Full line-up to be announced"
-    }
+    },
+    "timesNote": "All times are Paris time (CET). On online days, your own time is shown next to it when it differs.",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "jumpToDayCompact": "Jump to day (compact)",
+    "glanceTitle": "The online days at a glance",
+    "glanceCaption": "Times are Paris time (CET). Your own time is shown in the list below.",
+    "glanceNote": "The in-person days, 25 and 26 January, are by invitation and are not in the calendar.",
+    "glanceNoteLink": "See the in-person programme",
+    "formatInPerson": "In person · by invitation",
+    "formatOnline": "Online · open to all",
+    "inParallel": "In parallel"
   },
   "held": {
     "programmeTitle": "Programme",
@@ -210,5 +225,11 @@
     "accept": "Accept",
     "decline": "Decline",
     "manage": "Manage cookies"
+  },
+  "homePage": {
+    "inPerson": "In person · Paris · by invitation",
+    "online": "Online · open to all",
+    "partnersHeading": "A first glimpse of the Learning Planet Festival 2027 partners",
+    "glanceCaption": "Times are Paris time (CET). Select a session to see it in the programme."
   }
 }

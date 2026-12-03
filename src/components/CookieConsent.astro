@@ -145,6 +145,10 @@ const t = useTranslations(locale);
       flex-direction: column;
       align-items: stretch;
     }
+    /* Stacked: the 40ch basis would become a height, so the copy takes its own height. */
+    .cookie-banner-copy {
+      flex: 0 1 auto;
+    }
     .cookie-banner-actions {
       justify-content: flex-end;
     }

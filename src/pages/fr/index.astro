@@ -1,9 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import Hero from '~/components/Hero.astro';
-import MovementSection from '~/components/MovementSection.astro';
-import PartnersGlimpse from '~/components/PartnersGlimpse.astro';
-import { show } from '~/config';
+import HomePage from '~/components/home/HomePage.astro';
+import EHead from '~/components/home/EHead.astro';
 import { SITE } from '~/site';
 
 const locale = 'fr';
@@ -14,8 +12,8 @@ const locale = 'fr';
   description="Le Learning Planet Festival revient en janvier 2027, autour de la Journée internationale de l'éducation."
   path=""
   locale={locale}
+  headerOverlay
 >
-  <Hero locale={locale} />
-  <MovementSection locale={locale} />
-  {show.partners && <PartnersGlimpse locale={locale} />}
+  <EHead slot="head" />
+  <HomePage locale={locale} />
 </BaseLayout>

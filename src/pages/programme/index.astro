@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import ProgrammePage from '~/components/programme/ProgrammePage.astro';
+import ProgrammeWeekPage from '~/components/programme/ProgrammeWeekPage.astro';
+import EHead from '~/components/home/EHead.astro';
 import { useTranslations } from '~/i18n/utils';
 
 const locale = 'en';
@@ -13,5 +14,6 @@ const t = useTranslations(locale);
   path="programme"
   locale={locale}
 >
-  <ProgrammePage locale={locale} />
+  <EHead slot="head" />
+  <ProgrammeWeekPage locale={locale} />
 </BaseLayout>

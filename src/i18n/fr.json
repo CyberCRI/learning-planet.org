@@ -13,7 +13,10 @@
     "languageSwitch": "English",
     "languageLabel": "Langue",
     "poweredBy": "Avec le soutien de",
-    "opensNewTab": "(s'ouvre dans un nouvel onglet)"
+    "opensNewTab": "(s'ouvre dans un nouvel onglet)",
+    "skipToContent": "Aller au contenu",
+    "homeLabel": "Learning Planet Festival, accueil",
+    "mainNav": "Navigation principale"
   },
   "hero": {
     "returns": "Le festival revient",
@@ -22,7 +25,9 @@
     "stayInformed": "Rester informé",
     "discoverProgramme": "Découvrir le programme",
     "addToCalendar": "Ajouter au calendrier",
-    "calendarGoogleLink": "ou Google Agenda"
+    "calendarGoogleLink": "ou Google Agenda",
+    "mission": "Apprendre à prendre soin de soi, des autres et de la planète",
+    "dates": "25–29 janvier 2027"
   },
   "curated": {
     "eyebrow": "Le format 2027",
@@ -75,5 +80,42 @@
     "accept": "Accepter",
     "decline": "Refuser",
     "manage": "Gérer les cookies"
+  },
+  "homePage": {
+    "inPerson": "En présentiel · Paris · sur invitation",
+    "online": "En ligne · ouvert à tous",
+    "partnersHeading": "Un premier aperçu des partenaires du Learning Planet Festival 2027",
+    "glanceCaption": "Horaires à l'heure de Paris (CET). Sélectionnez une session pour la voir dans le programme."
+  },
+  "homeProgramme": {
+    "session": "session",
+    "sessions": "sessions"
+  },
+  "movement": {
+    "heading": "Un mouvement mondial pour transformer l'éducation",
+    "statementPre": "Depuis son lancement en 2020 avec l'UNESCO, le Learning Planet Festival a lieu chaque année en janvier. Il est devenu un espace partagé de dialogue et d'action pour repenser l'apprentissage au XXIe siècle, et il réunit des centaines de milliers de participants venus de ",
+    "statementCountries": "plus de 190 pays",
+    "statementPost": ".",
+    "readMore": "Découvrir notre histoire"
+  },
+  "register": {
+    "eyebrow": "Rejoignez-nous pour célébrer le Festival",
+    "titlePre": "Inscrivez-vous au ",
+    "titleAccent": "Learning Planet Festival 2027",
+    "body": "Toutes les sessions en ligne sont gratuites. Consultez le programme et inscrivez-vous aux sessions qui vous intéressent. Certaines ont un nombre de places limité.",
+    "ctaProgramme": "Consulter le programme et s'inscrire"
+  },
+  "programme": {
+    "timesNote": "Tous les horaires sont à l'heure de Paris (CET). Pour les jours en ligne, votre heure locale s'affiche à côté quand elle diffère.",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier",
+    "jumpToDayCompact": "Aller au jour (version compacte)",
+    "glanceTitle": "Les jours en ligne en un coup d'œil",
+    "glanceCaption": "Horaires à l'heure de Paris (CET). Votre heure locale s'affiche dans la liste ci-dessous.",
+    "glanceNote": "Les jours en présentiel, les 25 et 26 janvier, sont sur invitation et ne figurent pas dans le calendrier.",
+    "glanceNoteLink": "Voir le programme en présentiel",
+    "formatInPerson": "En présentiel · sur invitation",
+    "formatOnline": "En ligne · ouvert à tous",
+    "inParallel": "En parallèle"
   }
 }

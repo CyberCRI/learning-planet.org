@@ -1,7 +1,7 @@
 ---
 import '~/styles/fonts.css';
 import '~/styles/global.css';
-import Header from '~/components/Header.astro';
+import SiteHeader from '~/components/SiteHeader.astro';
 import Footer from '~/components/Footer.astro';
 import CookieConsent from '~/components/CookieConsent.astro';
 import Matomo from '~/components/Matomo.astro';
@@ -12,10 +12,12 @@ import { withBase } from '~/lib/paths';
 
 type Props = Omit<SeoProps, 'locale'> & {
   locale?: Locale;
+  /** Float the header, transparent, over the first section (the homepage hero). */
+  headerOverlay?: boolean;
 };
 
 const locale: Locale = (Astro.props.locale ?? (Astro.currentLocale as Locale) ?? 'en');
-const { title, description, path, image, noindex } = Astro.props;
+const { title, description, path, image, noindex, headerOverlay = false } = Astro.props;
 const t = useTranslations(locale);
 
 const seo = buildSeo({ title, description, path, image, noindex, locale }, Astro.site);
@@ -64,11 +66,13 @@ const ogImageAlt = `${SITE.name} — 25–29 January 2027, by Learning Planet In
 
     <meta name="theme-color" content="#0b2b33" />
 
+    <slot name="head" />
+
     <Matomo />
   </head>
   <body>
     <a class="skip-link" href="#main">{t('common.skipToContent')}</a>
-    <Header locale={locale} />
+    <SiteHeader locale={locale} overlay={headerOverlay} />
     <main id="main">
       <slot />
     </main>

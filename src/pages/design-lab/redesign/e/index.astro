@@ -75,8 +75,8 @@ const bar = 'var(--c-green) 0 20%, var(--c-blue) 20% 40%, var(--c-lilac) 40% 60%
     <div class="e-copy">
       <h1 class="visually-hidden">Learning Planet Festival 2027</h1>
       <p class="e-kicker e-in" style="--d: 0">{t('hero.edition')} · 25–29 January 2027</p>
-      <p class="e-mission e-in" style="--d: 1">{SITE.mission}</p>
-      <p class="e-facts e-in" style="--d: 1">25–26 Jan in Paris, by invitation. 27–29 Jan online, open to all.</p>
+      <p class="e-mission e-in" style="--d: 1" aria-hidden="true">Learning Planet <span class="e-fest">Festival</span></p>
+      <p class="e-facts e-in" style="--d: 1">{SITE.mission}</p>
       <div class="e-actions e-in" style="--d: 2">
         <a class="e-btn" href={programmeUrl}>{t('hero.discoverProgramme')} <span aria-hidden="true">→</span></a>
         <PoweredBy label={t('common.poweredBy')} variant="light" size="sm" />
@@ -271,7 +271,18 @@ const bar = 'var(--c-green) 0 20%, var(--c-blue) 20% 40%, var(--c-lilac) 40% 60%
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  /* "Festival" in the colours of the word in the official logo (the festival gradient). */
+  .e-fest {
+    background: var(--grad-festival);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    padding-right: 0.04em;
+  }
   .e-facts { margin: 0; max-width: 40ch; font-size: var(--fs-500); line-height: 1.4; color: var(--ink); }
+  /* The mission line stays on one line wherever the hero is wide enough for it. */
+  @media (min-width: 769px) { .e-facts { max-width: none; white-space: nowrap; } }
   .e-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
   .e-copy :global(.powered-by) { align-items: flex-start; text-align: left; gap: 0.35rem; }
   .e-copy :global(.pb-logos) { gap: 0.9rem; }

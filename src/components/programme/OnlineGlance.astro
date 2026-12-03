@@ -1,0 +1,162 @@
+---
+/**
+ * "The online days at a glance": the hour-grid calendar of the three online days.
+ * Used by the homepage (design option E). Hidden below 900px, where the Programme
+ * page list is the better view. Session links go to the Programme page.
+ */
+import { days } from '~/data/programme';
+import { clustersFor, daysFor, sessionsFor, timeRange, toMinutes } from '~/lib/programme';
+import { dayLabelLong, weekdayShort } from '~/lib/dayLabels';
+import { useTranslations, type Locale } from '~/i18n/utils';
+import type { ProgrammeSession } from '~/data/programme';
+
+interface Props {
+  locale?: Locale;
+  programmeHref: string;
+}
+const { locale = 'en', programmeHref } = Astro.props;
+const t = useTranslations(locale);
+const fills = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
+const fillOf = (id: string) => fills[days.findIndex((d) => d.id === id)];
+
+const PX = 90; // pixels per hour
+const strip = (x: string) => x.replace(/<[^>]+>/g, '');
+const calDays = daysFor('online').map((d) => ({
+  day: d,
+  num: Number(d.date.slice(8, 10)),
+  wd: weekdayShort(d.date, locale),
+  label: dayLabelLong(d.date, locale),
+  fill: fillOf(d.id),
+}));
+const onlineSessions = calDays.flatMap((o) => sessionsFor(o.day.id).filter((x) => x.kind === 'session'));
+const axisStart = Math.floor(Math.min(...onlineSessions.map((x) => toMinutes(x.start))) / 60);
+const axisEnd = Math.ceil(Math.max(...onlineSessions.map((x) => toMinutes(x.end))) / 60);
+const hours = Array.from({ length: axisEnd - axisStart + 1 }, (_, i) => axisStart + i);
+const bodyH = (axisEnd - axisStart) * PX;
+function place(dayId: string) {
+  const out: { s: ProgrammeSession; lane: number; span: number; n: number }[] = [];
+  for (const c of clustersFor(dayId)) {
+    const ss = c.sessions.filter((x) => x.kind === 'session');
+    const ends: number[] = [];
+    const placed = ss.map((x) => {
+      let lane = ends.findIndex((e) => e <= toMinutes(x.start));
+      if (lane < 0) { lane = ends.length; ends.push(0); }
+      ends[lane] = toMinutes(x.end);
+      return { s: x, lane, span: 1, n: 0 };
+    });
+    const n = ends.length;
+    for (const q of placed) {
+      q.n = n;
+      while (
+        q.lane + q.span < n &&
+        !placed.some((r) => r !== q && r.lane === q.lane + q.span && toMinutes(r.s.start) < toMinutes(q.s.end) && toMinutes(q.s.start) < toMinutes(r.s.end))
+      ) q.span++;
+    }
+    out.push(...placed);
+  }
+  return out.sort((a, b) => toMinutes(a.s.start) - toMinutes(b.s.start) || a.lane - b.lane);
+}
+const cal = calDays.map((o) => {
+  const bl = place(o.day.id).map((q) => {
+    const top = ((toMinutes(q.s.start) - axisStart * 60) / 60) * PX;
+    const h = ((toMinutes(q.s.end) - toMinutes(q.s.start)) / 60) * PX;
+    return { ...q, top, h, lines: Math.max(2, Math.floor((h - 18 - 22) / 17)) };
+  });
+  return { ...o, blocks: bl, lanes: Math.max(...bl.map((q) => q.n)) };
+});
+const colsTemplate = `3.25rem ${cal.map((o) => `minmax(calc(${o.lanes} * 6.5rem), ${o.lanes}fr)`).join(' ')}`;
+---
+
+  <section class="rd-glance" aria-labelledby="rd-glance-h">
+    <div class="rd-wrap">
+      <h2 id="rd-glance-h">{t('programme.glanceTitle')}</h2>
+      <p class="rd-glance-cap">{t('homePage.glanceCaption')}</p>
+      <div class="rd-cal" style={`grid-template-columns: ${colsTemplate}`}>
+        <div class="rd-cal-corner" aria-hidden="true"></div>
+        {cal.map((o) => (
+          <div class="rd-cal-head" style={`--fill: var(${o.fill})`}>
+            <span class="rd-cal-num">{o.num}</span>
+            <span class="rd-cal-wd">{o.wd}</span>
+            <span class="rd-cal-theme">{o.day.title}</span>
+          </div>
+        ))}
+        <div class="rd-cal-axis" style={`height: ${bodyH}px`} aria-hidden="true">
+          {hours.map((h) => (
+            <span style={`top: ${(h - axisStart) * PX}px`}>{String(h).padStart(2, '0')}:00</span>
+          ))}
+        </div>
+        {cal.map((o) => (
+          <ol class="rd-cal-body" style={`--fill: var(${o.fill}); height: ${bodyH}px; --px: ${PX}px`} aria-label={o.label}>
+            {o.blocks.map((q) => (
+              <li style={`top: ${q.top}px; height: ${q.h - 3}px; left: ${(q.lane / q.n) * 100}%; width: ${(q.span / q.n) * 100}%; --lines: ${q.lines}`}>
+                <a href={`${programmeHref}#${q.s.id}`} title={`${timeRange(q.s.start, q.s.end)} ${strip(q.s.title)}`}>
+                  <span class="rd-bt">{timeRange(q.s.start, q.s.end)}</span>
+                  <span class="rd-bn" set:html={q.s.title} />
+                </a>
+              </li>
+            ))}
+          </ol>
+        ))}
+      </div>
+      <p class="rd-glance-note">{t('programme.glanceNote')} <a href={`${programmeHref}#mon-25`}>{t('programme.glanceNoteLink')}</a>.</p>
+    </div>
+  </section>
+
+<style>
+  .rd-wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3rem); }
+  .rd-glance { display: none; }
+  @media (min-width: 900px) {
+    .rd-glance { display: block; padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem); }
+  }
+  .rd-glance h2 { font-size: clamp(1.6rem, 1rem + 2vw, 2.8rem); text-transform: uppercase; line-height: 0.95; margin-bottom: 0.6rem; }
+  .rd-glance-cap, .rd-glance-note { margin: 0 0 1.5rem; font-size: var(--fs-300); color: var(--ink-soft); }
+  .rd-glance-note { margin: 1.25rem 0 0; }
+  .rd-glance-note a { color: var(--ink); text-underline-offset: 3px; font-weight: 500; }
+  .rd-cal { display: grid; column-gap: 12px; align-items: start; }
+  .rd-cal-head {
+    border-top: 1px solid var(--ink);
+    padding: 0.7rem 0 0.9rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.6rem;
+    align-items: baseline;
+  }
+  .rd-cal-num { font-family: var(--font-display); font-weight: 700; font-size: 3.4rem; line-height: 0.8; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--fill); }
+  .rd-cal-wd { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-300); text-transform: uppercase; letter-spacing: 0.14em; }
+  .rd-cal-theme { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 1rem; line-height: 1.1; margin-top: 0.35rem; }
+  .rd-cal-axis { position: relative; }
+  .rd-cal-axis span {
+    position: absolute; right: 0; transform: translateY(-50%);
+    font-family: var(--font-display); font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  }
+  .rd-cal-axis span:first-child { transform: translateY(-20%); }
+  .rd-cal-body {
+    list-style: none; margin: 0; padding: 0; position: relative;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% var(--px);
+    border-bottom: 1px solid var(--line);
+  }
+  .rd-cal-body li { position: absolute; padding: 0 3px 0 0; box-sizing: border-box; }
+  .rd-cal-body li:first-child { }
+  .rd-cal-body a {
+    display: flex; flex-direction: column; gap: 0.2rem; height: 100%; box-sizing: border-box; overflow: hidden;
+    padding: 0.5rem 0.6rem;
+    background: var(--fill); color: var(--ink); text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+    position: relative; isolation: isolate;
+    transition: transform 180ms var(--ease);
+  }
+  .rd-cal-body a::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill); mix-blend-mode: multiply;
+    opacity: 0; transition: opacity 180ms var(--ease);
+  }
+  .rd-cal-body a:hover, .rd-cal-body a:focus-visible { transform: translateY(-2px); }
+  .rd-cal-body a:hover::after, .rd-cal-body a:focus-visible::after { opacity: 0.75; }
+  .rd-cal-body a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; position: relative; z-index: 2; }
+  .rd-bt { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .rd-bn {
+    font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; line-height: 1.15;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); line-clamp: var(--lines); overflow: hidden;
+  }
+  .rd-bn :global(em) { font-style: italic; }
+</style>

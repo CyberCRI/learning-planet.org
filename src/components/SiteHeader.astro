@@ -1,0 +1,113 @@
+---
+/**
+ * Site header (design option E, December 2026): slim, logo left, the primary
+ * links right. `overlay` floats it, transparent, over the homepage hero.
+ *
+ * Same rules as the header it replaces: links come from visibleNav() (held
+ * pages hidden by their feature flag), aria-current marks the current page,
+ * and the language link follows show.languageSwitch (EN pages hide it unless
+ * the flag is on; FR pages always keep their "English" link back).
+ */
+import Logo from './Logo.astro';
+import { visibleNav } from '~/lib/nav';
+import { show } from '~/config';
+import { useTranslations, localizedPath, alternatePath, otherLocale, type Locale } from '~/i18n/utils';
+
+interface Props {
+  locale: Locale;
+  overlay?: boolean;
+}
+const { locale, overlay = false } = Astro.props;
+const t = useTranslations(locale);
+const nav = visibleNav();
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const other = otherLocale(locale);
+const switchHref = alternatePath(Astro.url.pathname, other);
+const showLangSwitch = show.languageSwitch || locale !== 'en';
+
+function hrefFor(item: { path: string; anchor?: string; englishOnly?: boolean }) {
+  const base = localizedPath(item.path, item.englishOnly ? 'en' : locale);
+  return item.anchor ? `${base}#${item.anchor}` : base;
+}
+function isCurrent(item: { path: string; anchor?: string; englishOnly?: boolean }) {
+  if (item.anchor) return false;
+  const target = localizedPath(item.path, item.englishOnly ? 'en' : locale).replace(/\/$/, '') || '/';
+  return here === target;
+}
+---
+
+<header class:list={['site-header', { 'is-overlay': overlay }]}>
+  <div class="site-header-in">
+    <a class="site-logo" href={localizedPath('', locale)} aria-label={t('common.homeLabel')}>
+      <Logo variant="colour" height={52} eager />
+    </a>
+    <nav aria-label={t('common.mainNav')}>
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={hrefFor(item)} aria-current={isCurrent(item) ? 'page' : undefined}>
+                {t(item.key)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      showLangSwitch && (
+        <a class="site-lang" href={switchHref} hreflang={other} lang={other}>
+          {t('common.languageSwitch')}
+        </a>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .site-header { background: var(--paper); position: relative; z-index: 30; }
+  .site-header.is-overlay { position: absolute; inset: 0 0 auto 0; background: transparent; }
+  .site-header-in {
+    max-width: 1920px;
+    margin-inline: auto;
+    padding: 0.5rem clamp(1.1rem, 4vw, 3rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 2rem;
+  }
+  .site-logo { display: inline-flex; min-height: 52px; align-items: center; outline-offset: 4px; }
+  nav { width: 100%; order: 2; }
+  ul { list-style: none; display: flex; justify-content: space-between; gap: 0.25rem; margin: 0; padding: 0; }
+  nav a,
+  .site-lang {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: var(--ink);
+    text-decoration: none;
+    background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 0 no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  nav a:hover, nav a:focus-visible, nav a[aria-current],
+  .site-lang:hover, .site-lang:focus-visible { background-size: 100% 2px; }
+  nav a:focus-visible, .site-lang:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (max-width: 639px) {
+    nav a, .site-lang { font-size: 0.8125rem; letter-spacing: 0.04em; }
+    .site-lang { order: 1; }
+  }
+  @media (min-width: 640px) {
+    nav { width: auto; margin-left: auto; }
+    ul { gap: 2rem; }
+    .site-lang { order: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { nav a, .site-lang { transition: none; } }
+</style>

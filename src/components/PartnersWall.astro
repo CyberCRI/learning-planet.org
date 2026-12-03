@@ -221,10 +221,8 @@ const noResultsText = t('partners.noResults');
   /* ---- sticky utility strip ---- */
   .utility-strip {
     position: sticky;
-    /* The site header is sticky too (z-index 50) — stick just below it, not
-       at 0, or the strip slides underneath. 84/72px track Header.astro's
-       rendered heights (85/73px) with 1px of deliberate overlap. */
-    top: 84px;
+    /* The site header (SiteHeader.astro) scrolls away, so the strip sticks at the top. */
+    top: 0;
     z-index: 5;
     background: var(--paper);
     border-bottom: 1px solid var(--line);
@@ -299,9 +297,6 @@ const noResultsText = t('partners.noResults');
   }
 
   @media (max-width: 560px) {
-    .utility-strip {
-      top: 72px;
-    }
     .utility-toolbar input {
       width: 100%;
       min-width: 0;

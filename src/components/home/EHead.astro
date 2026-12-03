@@ -1,0 +1,23 @@
+---
+/**
+ * <head> additions of the homepage and the Programme page (design option E):
+ * the display fonts are preloaded so numerals and captions do not reflow, and
+ * the cross-document view transition lets a day numeral on the homepage grow
+ * into its day on the Programme page (view-transition-name: day-<id>).
+ * Used through <EHead slot="head" /> in BaseLayout. Only these two pages opt in.
+ */
+import archivo700 from '~/assets/fonts/archivo-narrow-700.woff2?url';
+import archivo600 from '~/assets/fonts/archivo-narrow-600.woff2?url';
+---
+
+<link rel="preload" as="font" type="font/woff2" href={archivo700} crossorigin />
+<link rel="preload" as="font" type="font/woff2" href={archivo600} crossorigin />
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) {
+      animation-duration: 900ms;
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+</style>

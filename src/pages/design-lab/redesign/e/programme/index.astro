@@ -5,7 +5,6 @@ import archivo700 from '~/assets/fonts/archivo-narrow-700.woff2?url';
 import archivo600 from '~/assets/fonts/archivo-narrow-600.woff2?url';
 import Footer from '~/components/Footer.astro';
 import RegisterAction from '~/components/programme/RegisterAction.astro';
-import OnlineHostsWall from '~/components/programme/OnlineHostsWall.astro';
 import { days, PROGRAMME_LAST_UPDATED } from '~/data/programme';
 import {
   clustersFor,
@@ -19,11 +18,15 @@ import {
   sessionsFor,
   timeRange,
   toMinutes,
+  partnerLogos,
 } from '~/lib/programme';
 import { useTranslations } from '~/i18n/utils';
+import { withBase } from '~/lib/paths';
 import type { ProgrammeSession } from '~/data/programme';
 
 const t = useTranslations('en');
+// Same list as the option E homepage: every organisation with a logo, without LPI and UNESCO.
+const partnerGrid = partnerLogos().filter((l) => l.id !== 'learning-planet-institute' && l.id !== 'unesco');
 const fills = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
 const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
 const fillOf = (id: string) => fills[days.findIndex((d) => d.id === id)];
@@ -312,7 +315,24 @@ const hasBody = (s: ProgrammeSession) =>
         </section>
       );
     })}
-    <OnlineHostsWall locale="en" />
+    {/* Same logo grid as the partners section of the option E homepage; the title stays. */}
+    <section class="rp-partners" aria-labelledby="rp-partners-title">
+      <h3 class="h-bold rp-partners-title" id="rp-partners-title">{t('programme.onlinePartnersTitle')}</h3>
+      <ul class="e-logos">
+        {partnerGrid.map((l) => (
+          <li>
+            <img
+              src={withBase(l.src)}
+              alt={l.name}
+              height={44}
+              width={Math.round((l.width / l.height) * 44)}
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   </div>
 
   <Footer slot="footer" locale="en" />
@@ -679,4 +699,42 @@ const hasBody = (s: ProgrammeSession) =>
     .rp-chips, .rp-chips.is-on { transition: none; }
     .rp-row::before, .rp-week a::before { transition: none; }
   }
+  /* ---------- Partners: the homepage grid, under the programme page's own title ---------- */
+  .rp-partners { margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 3px solid var(--ink); }
+  .rp-partners-title { font-size: var(--fs-700); margin-bottom: var(--sp-3); }
+  .e-logos {
+    --cols: 2;
+    list-style: none;
+    margin: 0;
+    padding: 1px 1px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .e-logos li {
+    flex: 0 0 calc(100% / var(--cols) + 1px);
+    box-sizing: border-box;
+    margin: 0 -1px -1px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 104px;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line-strong);
+  }
+  .e-logos img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 44px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: grayscale(1);
+    opacity: 0.85;
+    transition: filter 180ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .e-logos li:hover img { filter: none; opacity: 1; }
+  @media (min-width: 640px) { .e-logos { --cols: 3; } }
+  @media (min-width: 900px) { .e-logos { --cols: 4; } }
+  @media (min-width: 1200px) { .e-logos { --cols: 6; } }
 </style>

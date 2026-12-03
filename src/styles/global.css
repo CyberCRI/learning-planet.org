@@ -26,6 +26,10 @@
   --line-strong: #cfc9b8;
   --white: #ffffff;
 
+  /* Motion and hero ground of the homepage and Programme page (design option E) */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ground: color-mix(in srgb, var(--c-yellow) 20%, var(--paper-2));
+
   /* Rainbow gradient (festival signature) */
   --grad-festival: linear-gradient(
     92deg,
