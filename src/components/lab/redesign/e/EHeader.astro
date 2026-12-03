@@ -1,0 +1,80 @@
+---
+/** Scenario E header: slim, logo left, four links right. `overlay` floats it, transparent, over the hero. */
+import Logo from '~/components/Logo.astro';
+import { withBase } from '~/lib/paths';
+import { useTranslations } from '~/i18n/utils';
+
+interface Props {
+  current?: 'programme';
+  overlay?: boolean;
+}
+const { current, overlay = false } = Astro.props;
+const t = useTranslations('en');
+const links = [
+  { href: withBase('who-we-are/'), label: t('nav.whoWeAre'), key: 'who' },
+  { href: withBase('design-lab/redesign/e/programme/'), label: t('nav.programme'), key: 'programme' },
+  { href: withBase('replays/'), label: t('nav.replays'), key: 'replays' },
+  { href: withBase('partners/'), label: t('nav.partners'), key: 'partners' },
+];
+---
+
+<header class:list={['re-header', { 're-overlay': overlay }]}>
+  <div class="re-header-in">
+    <a class="re-logo" href={withBase('design-lab/redesign/e/')} aria-label="Learning Planet Festival, home">
+      <Logo variant="colour" height={52} eager />
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .re-header { background: var(--paper); position: relative; z-index: 30; }
+  .re-overlay { position: absolute; inset: 0 0 auto 0; background: transparent; }
+  .re-header-in {
+    max-width: 1920px;
+    margin-inline: auto;
+    padding: 0.5rem clamp(1.1rem, 4vw, 3rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 2rem;
+  }
+  .re-logo { display: inline-flex; min-height: 52px; align-items: center; outline-offset: 4px; }
+  nav { width: 100%; }
+  ul { list-style: none; display: flex; justify-content: space-between; gap: 0.25rem; margin: 0; padding: 0; }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: var(--ink);
+    text-decoration: none;
+    background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 0 no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  nav a:hover, nav a:focus-visible, nav a[aria-current] { background-size: 100% 2px; }
+  nav a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (max-width: 639px) {
+    nav a { font-size: 0.8125rem; letter-spacing: 0.04em; }
+  }
+  @media (min-width: 640px) {
+    nav { width: auto; }
+    ul { gap: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { nav a { transition: none; } }
+</style>

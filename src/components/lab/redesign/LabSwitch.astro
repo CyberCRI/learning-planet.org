@@ -7,7 +7,7 @@
 import { withBase } from '~/lib/paths';
 
 interface Props {
-  scenario: 'a' | 'b' | 'c';
+  scenario: 'a' | 'b' | 'c' | 'd' | 'e';
   page: 'home' | 'programme';
 }
 const { scenario, page } = Astro.props;
@@ -15,6 +15,8 @@ const scenarios = [
   { key: 'a', name: 'The week' },
   { key: 'b', name: 'The canopy' },
   { key: 'c', name: 'Night edition' },
+  { key: 'd', name: 'The week, with calendar' },
+  { key: 'e', name: 'Overprint' },
 ] as const;
 const href = (s: string, p: string) =>
   withBase(`design-lab/redesign/${s}/${p === 'programme' ? 'programme/' : ''}`);

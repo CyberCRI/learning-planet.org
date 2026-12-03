@@ -1,0 +1,519 @@
+---
+import { Image } from 'astro:assets';
+import LabLayout from '~/components/lab/redesign/LabLayout.astro';
+import EHeader from '~/components/lab/redesign/e/EHeader.astro';
+import PoweredBy from '~/components/PoweredBy.astro';
+import Footer from '~/components/Footer.astro';
+import hero from '~/assets/LPF27_Hero1.png';
+// Preloaded so the numerals and captions do not reflow when the display font arrives.
+import archivo700 from '~/assets/fonts/archivo-narrow-700.woff2?url';
+import archivo600 from '~/assets/fonts/archivo-narrow-600.woff2?url';
+import { days } from '~/data/programme';
+import { sessionsFor, partnerLogos } from '~/lib/programme';
+import { SITE } from '~/site';
+import { useTranslations } from '~/i18n/utils';
+import { withBase } from '~/lib/paths';
+
+const t = useTranslations('en');
+const programmeUrl = withBase('design-lab/redesign/e/programme/');
+const logos = partnerLogos().filter((l) => l.id !== 'learning-planet-institute' && l.id !== 'unesco');
+const fills = ['--c-green', '--c-blue', '--c-lilac', '--c-coral', '--c-yellow'];
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
+// How much of a solid colour sits under each multiply layer, so a pale colour such as yellow keeps its hue.
+// One treatment for all five (jury feedback): mostly opaque, so every numeral keeps its
+// day colour and its edges over the artwork; the multiply layer adds a light overprint.
+const under = [0.88, 0.88, 0.88, 0.88, 0.88];
+const strip = (s: string) => s.replace(/<[^>]+>/g, '');
+const week = days.map((d, i) => {
+  const n = sessionsFor(d.id).filter((s) => s.kind === 'session').length;
+  const meta = n > 0 ? `${n} ${n === 1 ? t('homeProgramme.session') : t('homeProgramme.sessions')}` : (d.notice ?? '');
+  const wd = weekday.format(new Date(`${d.date}T12:00:00Z`));
+  const num = Number(d.date.slice(8, 10));
+  return {
+    id: d.id,
+    num,
+    wd,
+    title: strip(d.title),
+    meta,
+    fill: fills[i],
+    under: under[i],
+    label: `${wd} ${num} January: ${strip(d.title)}. ${meta}`,
+  };
+});
+const bar = 'var(--c-green) 0 20%, var(--c-blue) 20% 40%, var(--c-lilac) 40% 60%, var(--c-coral) 60% 80%, var(--c-yellow) 80% 100%';
+---
+
+<LabLayout title="Learning Planet Festival 2027" scenario="e" page="home">
+  <Fragment slot="head">
+    <link rel="preload" as="font" type="font/woff2" href={archivo700} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={archivo600} crossorigin />
+    <style is:global>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+        ::view-transition-group(*) {
+          animation-duration: 900ms;
+          animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+      }
+    </style>
+  </Fragment>
+  <EHeader slot="header" overlay />
+
+  <section class="e-hero" aria-label="Learning Planet Festival 2027">
+    <div class="e-art">
+      <Image
+        src={hero}
+        alt=""
+        widths={[720, 1100, 1600, 2200]}
+        sizes="(max-width: 768px) 720px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="e-band" aria-hidden="true"></div>
+
+    <div class="e-copy">
+      <h1 class="visually-hidden">Learning Planet Festival 2027</h1>
+      <p class="e-kicker e-in" style="--d: 0">{t('hero.edition')} · 25–29 January 2027</p>
+      <p class="e-mission e-in" style="--d: 1">{SITE.mission}</p>
+      <p class="e-facts e-in" style="--d: 1">25–26 Jan in Paris, by invitation. 27–29 Jan online, open to all.</p>
+      <div class="e-actions e-in" style="--d: 2">
+        <a class="e-btn" href={programmeUrl}>{t('hero.discoverProgramme')} <span aria-hidden="true">→</span></a>
+        <PoweredBy label={t('common.poweredBy')} variant="light" size="sm" />
+      </div>
+    </div>
+
+    <p class="e-lab e-lab-a e-in" style="--d: 4">In person · Paris · by invitation</p>
+    <p class="e-lab e-lab-b e-in" style="--d: 4">Online · open to all</p>
+
+    <ul class="e-days" role="list">
+      {week.map((d, i) => (
+        <li class="e-day" style={`--fill: var(${d.fill}); --under: ${d.under}; --i: ${i}`}>
+          <a class="e-n" href={`${programmeUrl}#${d.id}`} aria-label={d.label}>
+            <span class="e-n-base" aria-hidden="true" style={`view-transition-name: day-${d.id}`}>{d.num}</span>
+            <span class="e-n-mul" aria-hidden="true">{d.num}</span>
+            <span class="e-n-hov" aria-hidden="true">{d.num}</span>
+          </a>
+          <div class="e-cap e-in" aria-hidden="true" style="--d: 5">
+            <p class="e-cap-wd">{d.wd} {d.num} Jan</p>
+            <p class="e-cap-theme">{d.title}</p>
+            <p class="e-cap-meta">{d.meta}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="e-movement" aria-labelledby="e-mov">
+    <div class="e-wrap e-grid e-reveal">
+      <div class="e-mov-text">
+        <p class="e-eyebrow">{t('movement.heading')}</p>
+        <h2 id="e-mov">
+          {t('movement.statementPre')}<span class="e-mark" style={`--bar: ${bar}`}>{t('movement.statementCountries')}</span>{t('movement.statementPost')}
+        </h2>
+        <a class="e-link" href={withBase('who-we-are/')}>{t('movement.readMore')} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="e-partners" aria-labelledby="e-par">
+    <div class="e-wrap e-reveal">
+      <div class="e-par-head">
+        <p class="e-eyebrow">{t('partners.title')}</p>
+        <h2 id="e-par">{t('partnersGlimpse.heading')}</h2>
+      </div>
+      <ul class="e-logos">
+        {logos.map((l) => (
+          <li>
+            <img
+              src={withBase(l.src)}
+              alt={l.name}
+              height={44}
+              width={Math.round((l.width / l.height) * 44)}
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        ))}
+      </ul>
+      <p class="e-par-foot">
+        {t('partnersGlimpse.body')}
+        <a href={withBase('partners/')}>{t('partnersGlimpse.link')}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="e-register" aria-labelledby="e-reg">
+    <div class="e-bar e-bar-10" style={`--bar: ${bar}`} aria-hidden="true"></div>
+    <div class="e-wrap e-reg-in e-reveal">
+      <p class="e-eyebrow">{t('register.eyebrow')}</p>
+      <h2 id="e-reg">{t('register.titlePre')}{t('register.titleAccent')}</h2>
+      <p class="e-reg-body">{t('register.body')}</p>
+      <a class="e-btn e-btn-yellow" href={programmeUrl}>{t('register.ctaProgramme')} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <Footer slot="footer" locale="en" />
+</LabLayout>
+
+<style>
+  :global(body.lab-e) {
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ground: color-mix(in srgb, var(--c-yellow) 20%, var(--paper-2));
+  }
+  .e-wrap { max-width: 1440px; margin-inline: auto; padding-inline: clamp(1.1rem, 4vw, 3rem); }
+  .e-eyebrow {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .e-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 52px;
+    padding: 0.75rem 1.6rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .e-btn:hover { background: transparent; color: var(--ink); }
+  .e-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+  .e-link {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-thickness 180ms var(--ease);
+  }
+  .e-link:hover { text-decoration-thickness: 3px; }
+  .e-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+  /* ---------- Hero: the week, overprinted on the artwork ---------- */
+  .e-hero {
+    --pad: clamp(1.1rem, 4vw, 3rem);
+    --gap: clamp(0.5rem, 1.6vw, 1.5rem);
+    /* Width of one digit pair per em of Archivo Narrow 700 with -0.04em tracking. Tuned by eye. */
+    --k: 0.822;
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    overflow: clip;
+    background: var(--ground);
+    display: grid;
+    column-gap: var(--gap);
+    grid-template-columns: calc(var(--pad) - var(--gap)) repeat(5, minmax(0, 1fr)) calc(var(--pad) - var(--gap));
+    grid-template-rows: 1fr auto auto auto;
+    min-height: 100svh;
+  }
+  .e-hero > * { position: relative; }
+  .e-art {
+    grid-area: 1 / 1 / -1 / -1;
+    overflow: hidden;
+    margin-left: 26%;
+    /* The canopy fades into the cream at the top (under the nav) and on the left, so no edge shows. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 50px, #000 150px), linear-gradient(to right, transparent 0, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent 50px, #000 150px), linear-gradient(to right, transparent 0, #000 12%);
+    mask-composite: intersect;
+  }
+  .e-art :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 100% 0;
+    opacity: 0.85;
+  }
+  .e-band { grid-area: 3 / 1 / 5 / -1; background: var(--ground); }
+
+  .e-copy {
+    grid-area: 1 / 2 / 2 / 5;
+    align-self: center;
+    padding-top: 5.5rem;
+    padding-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .e-kicker {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .e-mission {
+    margin: 0;
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2rem, 1.1rem + 2vw, 2.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .e-facts { margin: 0; max-width: 40ch; font-size: var(--fs-500); line-height: 1.4; color: var(--ink); }
+  .e-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+  .e-copy :global(.powered-by) { align-items: flex-start; text-align: left; gap: 0.35rem; }
+  .e-copy :global(.pb-logos) { gap: 0.9rem; }
+  .e-copy :global(.pb-lpi img) { height: 46px; }
+  .e-copy :global(.pb-label),
+  .e-copy :global(.pb-and) { color: var(--ink-soft); }
+
+  .e-days, .e-day { display: contents; list-style: none; margin: 0; padding: 0; }
+  .e-day:nth-child(1) { --c: 2; }
+  .e-day:nth-child(2) { --c: 3; }
+  .e-day:nth-child(3) { --c: 4; }
+  .e-day:nth-child(4) { --c: 5; }
+  .e-day:nth-child(5) { --c: 6; }
+
+  .e-n {
+    grid-row: 2;
+    grid-column: var(--c) / span 1;
+    display: grid;
+    align-items: end;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: calc((100cqw - 2 * var(--pad) - 4 * var(--gap)) / 5 / var(--k));
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--fill);
+  }
+  .e-n > span { grid-area: 1 / 1; position: relative; display: block; margin-left: -0.034em; }
+  .e-n-base { opacity: var(--under); }
+  .e-n-mul { mix-blend-mode: multiply; opacity: 0.45; }
+  .e-n-hov { opacity: 0; transition: opacity 180ms var(--ease); }
+  .e-n:hover .e-n-hov, .e-n:focus-visible .e-n-hov { opacity: 1; }
+  .e-n:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+
+  .e-lab {
+    grid-row: 3;
+    margin: 0;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+  .e-lab-a { grid-column: 2 / 4; }
+  .e-lab-b { grid-column: 4 / 7; }
+
+  .e-cap {
+    grid-row: 4;
+    grid-column: var(--c) / span 1;
+    position: relative;
+    padding: 1rem 0 1.6rem;
+  }
+  .e-cap::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 6px;
+    background: var(--fill);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 180ms var(--ease);
+  }
+  .e-day:hover .e-cap::before, .e-day:has(:focus-visible) .e-cap::before { transform: scaleY(1); }
+  .e-cap p { margin: 0; }
+  .e-cap-wd {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-variant-caps: all-small-caps;
+  }
+  .e-cap-theme {
+    margin-top: 0.3rem !important;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1rem, 0.6rem + 0.9vw, 1.45rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .e-cap-meta { margin-top: 0.4rem !important; font-size: var(--fs-300); color: var(--ink-soft); line-height: 1.3; }
+
+  /* Small screens: copy on cream, then the numerals 2 + 3 on a crop of the artwork. */
+  @media (max-width: 768px) {
+    .e-hero {
+      --gap: 0.6rem;
+      min-height: 0;
+      grid-template-columns: calc(var(--pad) - var(--gap)) repeat(6, minmax(0, 1fr)) calc(var(--pad) - var(--gap));
+      grid-template-rows: auto auto auto auto auto auto auto;
+    }
+    .e-art { grid-area: 3 / 1 / 7 / -1; margin-left: 0; }
+    .e-art { -webkit-mask-image: none; mask-image: none; }
+    .e-art :global(img) { object-position: 78% 40%; opacity: 0.6; }
+    .e-band { grid-area: 4 / 1 / 6 / -1; }
+    .e-copy { grid-area: 1 / 2 / 2 / 8; padding-top: 7rem; padding-bottom: 1.5rem; gap: 0.9rem; }
+    .e-mission { max-width: 20ch; }
+    .e-btn { font-size: 1rem; padding-inline: 1.2rem; }
+    .e-lab { padding-bottom: 0.6rem; font-size: 0.75rem; letter-spacing: 0.1em; }
+    .e-lab-a { grid-row: 2; grid-column: 2 / 8; border-top: 0; }
+    .e-lab-b { grid-row: 5; grid-column: 2 / 8; }
+    .e-lab-a { border-top: 1px solid var(--ink); }
+    .e-day:nth-child(1) .e-n { grid-row: 3; grid-column: 2 / span 3; font-size: calc((100cqw - 2 * var(--pad) - var(--gap)) / 2 / var(--k)); }
+    .e-day:nth-child(2) .e-n { grid-row: 3; grid-column: 5 / span 3; font-size: calc((100cqw - 2 * var(--pad) - var(--gap)) / 2 / var(--k)); }
+    .e-day:nth-child(1) .e-cap { grid-row: 4; grid-column: 2 / span 3; }
+    .e-day:nth-child(2) .e-cap { grid-row: 4; grid-column: 5 / span 3; }
+    .e-day:nth-child(n + 3) .e-n { grid-row: 6; font-size: calc((100cqw - 2 * var(--pad) - 2 * var(--gap)) / 3 / var(--k)); }
+    .e-day:nth-child(n + 3) .e-cap { grid-row: 7; }
+    .e-day:nth-child(3) .e-n, .e-day:nth-child(3) .e-cap { grid-column: 2 / span 2; }
+    .e-day:nth-child(4) .e-n, .e-day:nth-child(4) .e-cap { grid-column: 4 / span 2; }
+    .e-day:nth-child(5) .e-n, .e-day:nth-child(5) .e-cap { grid-column: 6 / span 2; }
+    .e-cap { padding: 0.8rem 0 1.4rem; }
+    .e-day:nth-child(n + 3) .e-cap-theme { font-size: 0.9375rem; }
+    .e-cap-meta { font-size: 0.8125rem; }
+  }
+
+  /* Load sequence: the artwork grows, the numerals rise, then the copy. CSS only. */
+  @media (prefers-reduced-motion: no-preference) {
+    .e-art { animation: e-grow 900ms var(--ease) both; }
+    .e-n > span { animation: e-up 420ms var(--ease) calc(360ms + var(--i) * 70ms) both; }
+    .e-in { animation: e-up 420ms var(--ease) calc(640ms + var(--d, 0) * 70ms) both; }
+  }
+  @keyframes e-grow {
+    from { clip-path: inset(100% 0 0 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes e-up {
+    from { clip-path: inset(100% 0 0 0); transform: translateY(18%); }
+    to { clip-path: inset(-10% -5% -10% -5%); transform: none; }
+  }
+
+  /* Scroll: the artwork lags the numerals as the hero leaves. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .e-art :global(img) {
+        animation: e-par linear both;
+        animation-timeline: view(block);
+        animation-range: exit 0% exit 100%;
+      }
+      .e-reveal {
+        animation: e-reveal linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 40%;
+      }
+    }
+  }
+  @keyframes e-par { from { transform: translateY(0); } to { transform: translateY(5.5%); } }
+  @keyframes e-reveal {
+    from { clip-path: inset(100% 0 0 0); transform: translateY(24px); }
+    to { clip-path: inset(-40px); transform: none; }
+  }
+
+  /* ---------- Hard-stop five-colour bar ---------- */
+  .e-bar { background: linear-gradient(90deg, var(--bar)); }
+  .e-bar-10 { height: 10px; }
+
+  /* ---------- Movement ---------- */
+  .e-movement { padding-block: clamp(4.5rem, 10vw, 9rem); background: var(--paper); }
+  .e-grid { display: grid; gap: 2.5rem; }
+  .e-mov-text h2 {
+    font-size: clamp(2.1rem, 1rem + 3.6vw, 3.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    text-wrap: pretty;
+    margin-bottom: 2rem;
+  }
+  .e-mark {
+    padding-bottom: 0.1em;
+    background: linear-gradient(90deg, var(--bar)) left bottom / 100% 6px no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  @media (min-width: 900px) {
+    .e-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 2rem); }
+    .e-mov-text { grid-column: 1 / 10; }
+    .e-mov-text h2 { font-size: clamp(2.8rem, 1rem + 3.3vw, 4.6rem); }
+  }
+
+  /* ---------- Partners ---------- */
+  .e-partners { padding-block: clamp(3rem, 7vw, 6rem); background: var(--paper); border-top: 1px solid var(--line-strong); }
+  .e-par-head { margin-bottom: 2.5rem; }
+  .e-par-head h2 { font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem); text-transform: uppercase; max-width: 18ch; }
+  .e-logos {
+    --cols: 2;
+    list-style: none;
+    margin: 0;
+    padding: 1px 1px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .e-logos li {
+    flex: 0 0 calc(100% / var(--cols) + 1px);
+    box-sizing: border-box;
+    margin: 0 -1px -1px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 104px;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line-strong);
+  }
+  .e-logos img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 44px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: grayscale(1);
+    opacity: 0.85;
+    transition: filter 180ms var(--ease), opacity 180ms var(--ease);
+  }
+  .e-logos li:hover img { filter: none; opacity: 1; }
+  .e-par-foot { margin: 2rem 0 0; max-width: 62ch; font-size: var(--fs-500); }
+  .e-par-foot a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  .e-par-foot a:hover { text-decoration-thickness: 3px; }
+  .e-par-foot a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  @media (min-width: 640px) { .e-logos { --cols: 3; } }
+  @media (min-width: 900px) { .e-logos { --cols: 4; } }
+  @media (min-width: 1200px) { .e-logos { --cols: 6; } }
+
+  /* ---------- Register ---------- */
+  .e-register { background: var(--ink); color: var(--paper); }
+  .e-reg-in { display: flex; flex-direction: column; align-items: flex-start; padding-block: clamp(4rem, 9vw, 8rem); }
+  .e-reg-in .e-eyebrow { color: var(--paper); }
+  .e-reg-in h2 {
+    font-size: clamp(2.8rem, 1rem + 7.5vw, 7.5rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+    color: var(--paper);
+  }
+  .e-reg-body { max-width: 52ch; font-size: var(--fs-500); margin-bottom: 2rem; }
+  .e-btn-yellow { background: var(--c-yellow); color: var(--ink); border-color: var(--c-yellow); }
+  .e-btn-yellow:hover { background: transparent; color: var(--c-yellow); }
+  .e-register .e-btn:focus-visible { outline-color: var(--paper); box-shadow: 0 0 0 3px var(--ink); }
+</style>

@@ -1,7 +1,7 @@
 ---
 /**
  * DESIGN LAB (temporary) — hub for the December 2026 redesign review:
- * three options, each with a homepage and a programme page.
+ * five options, each with a homepage and a programme page.
  * Retire with src/pages/design-lab/redesign/ and src/components/lab/redesign/.
  */
 import BaseLayout from '~/layouts/BaseLayout.astro';
@@ -11,19 +11,21 @@ const options = [
   { key: 'a', color: 'var(--c-green)' },
   { key: 'b', color: 'var(--c-coral)' },
   { key: 'c', color: 'var(--c-lilac)' },
+  { key: 'd', color: 'var(--c-yellow)' },
+  { key: 'e', color: 'var(--c-blue)' },
 ];
 ---
 
 <BaseLayout
   title="Design lab — Homepage and programme redesign"
-  description="Temporary team-review page: three design options for the homepage and the programme page."
+  description="Temporary team-review page: design options for the homepage and the programme page."
   path="design-lab/redesign"
   locale="en"
   noindex
 >
   <section class="section container">
     <p class="eyebrow">Design lab · team review</p>
-    <h1 class="h-bold hub-title">Homepage and programme page: three design options</h1>
+    <h1 class="h-bold hub-title">Homepage and programme page: design options</h1>
     <div class="hub-note">
       <p>
         I was not happy with the current design, so I explored different directions. The more I
@@ -32,7 +34,7 @@ const options = [
         felt that something leaner would look better and more modern.
       </p>
       <p>
-        Please review the three new design options, A, B and C, for both the homepage and the
+        Please review the new design options, A to E, for both the homepage and the
         programme page, and tell me which one you prefer. Happy to discuss this further tomorrow.
       </p>
     </div>
