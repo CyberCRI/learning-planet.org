@@ -30,7 +30,7 @@
  */
 
 /** Shown on the page as "Last updated". Bump it whenever a session changes. */
-export const PROGRAMME_LAST_UPDATED = '2026-12-03';
+export const PROGRAMME_LAST_UPDATED = '2026-12-04';
 
 /**
  * What the pages print for each session (team decision of 2 December 2026).
@@ -433,7 +433,7 @@ export const sessions: ProgrammeSession[] = [
     speakers: [{ name: 'Iliana Grosse-Buening' }, { name: 'Alina Kukarina' }],
     description: [
       'What happens when we bring everyone who has a stake in the future of AI around the same table? In this four-hour online simulation, participants will become delegates at the fictional 2035 AI for Flourishing Assembly, representing technology companies, governments, investors, educators or civil society. They will develop their delegation’s position, negotiate with other groups and build alliances to agree on three commitments for a future in which AI serves people and the planet.',
-      'No AI or policy background is required. Participation is by application; those who complete the simulation will receive a certificate from Deeply Human and the Learning Planet Institute (as UNESCO Category 2 Institute and UN University hub).',
+      'No AI or policy background is required. Participation is by application.',
     ],
     registration: { url: 'https://luma.com/deeply-cbii', note: 'By application' },
   },
