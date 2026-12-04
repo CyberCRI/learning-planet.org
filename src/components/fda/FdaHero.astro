@@ -1,0 +1,96 @@
+---
+/** Hero: generic logo, the page's single h1, and the circle composition (CSS only). */
+import { Image } from 'astro:assets';
+import { fdaPage } from '~/data/festivalApprendre';
+---
+
+<section class="x-band f-hero" id="f-top" aria-labelledby="f-title">
+  <div class="x-wrap f-hero-in">
+    <div class="f-hero-text">
+      <Image
+        class="f-hero-logo"
+        src={fdaPage.logo.black}
+        alt={fdaPage.logo.alt}
+        widths={[360, 540, 720, 1080]}
+        sizes="(min-width: 900px) 540px, 78vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <h1 id="f-title">{fdaPage.headline}</h1>
+    </div>
+    <div class="f-art" aria-hidden="true">
+      <span class="f-art-tint"></span>
+      <span class="f-art-ring"></span>
+      <span class="f-art-core"></span>
+      <span class="f-orbit">
+        <span class="f-d f-d-blue"></span>
+        <span class="f-d f-d-coral"></span>
+        <span class="f-d f-d-yellow"></span>
+        <span class="f-d f-d-green"></span>
+        <span class="f-d f-d-ink"></span>
+      </span>
+    </div>
+  </div>
+  <div class="x-wrap"><hr class="x-rule" /></div>
+</section>
+
+<style>
+  .f-hero { overflow-x: clip; padding-top: clamp(1.5rem, 4vw, 3.5rem); }
+  .f-hero-in {
+    display: grid;
+    gap: clamp(2rem, 6vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 4.5rem);
+  }
+  .f-hero-logo { --lw: clamp(250px, 78vw, 540px); width: var(--lw); margin-left: calc(var(--lw) * -0.024); height: auto; margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem); }
+  #f-title {
+    font-size: clamp(2.1rem, 1.1rem + 4.4vw, 4.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    max-width: 19ch;
+  }
+
+  /* circle composition: 1 unit = 1% of the square */
+  .f-art { position: relative; width: min(100%, 440px); aspect-ratio: 1; justify-self: center; }
+  .f-art > span { position: absolute; border-radius: 50%; }
+  .f-art-tint { inset: 0; background: color-mix(in srgb, var(--c-lilac) 26%, var(--paper)); }
+  .f-art-ring { inset: 12%; border: 1px solid var(--ink); }
+  .f-art-core { left: 31%; top: 31%; width: 38%; height: 38%; background: var(--c-lilac); }
+  .f-orbit { inset: 0; }
+  .f-d { position: absolute; border-radius: 50%; }
+  /* centres sit on the ring (radius 38% of the square) */
+  .f-d-blue { left: 59%; top: 7.1%; width: 20%; height: 20%; background: var(--c-blue); }
+  .f-d-coral { left: 78.2%; top: 55.5%; width: 15%; height: 15%; background: var(--c-coral); }
+  .f-d-yellow { left: 26%; top: 74.7%; width: 22%; height: 22%; background: var(--c-yellow); }
+  .f-d-green { left: 7.8%; top: 30.5%; width: 13%; height: 13%; background: var(--c-green); }
+  .f-d-ink { left: 35%; top: 12.3%; width: 4%; height: 4%; background: var(--ink); }
+
+  @media (min-width: 900px) {
+    .f-hero-in { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; column-gap: clamp(2rem, 5vw, 5rem); }
+    .f-art { width: 100%; justify-self: end; max-width: 500px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes f-orbit { to { transform: rotate(360deg); } }
+    @keyframes f-pop { from { transform: scale(0.55); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes f-ring { from { transform: scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes f-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .f-orbit { animation: f-orbit 120s linear infinite; }
+    .f-art-tint { animation: f-pop 900ms var(--ease) both; }
+    .f-art-ring { animation: f-ring 900ms 120ms var(--ease) both; }
+    .f-art-core { animation: f-pop 900ms 220ms var(--ease) both; }
+    .f-hero-logo, #f-title { animation: f-rise 700ms var(--ease) both; }
+    #f-title { animation-delay: 120ms; }
+    .f-d { animation: f-pop 800ms var(--ease) both; }
+    .f-d-blue { animation-delay: 380ms; }
+    .f-d-coral { animation-delay: 460ms; }
+    .f-d-yellow { animation-delay: 540ms; }
+    .f-d-green { animation-delay: 620ms; }
+    .f-d-ink { animation-delay: 700ms; }
+    @supports (animation-timeline: scroll()) {
+      @keyframes f-drift { to { transform: translateY(-48px); } }
+      .f-art { animation: f-drift linear both; animation-timeline: scroll(root block); animation-range: 0 700px; }
+    }
+  }
+</style>

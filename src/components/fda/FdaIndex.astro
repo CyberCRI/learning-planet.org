@@ -1,0 +1,93 @@
+---
+/** Index of the four festivals: anchor links, city colour per entry. */
+import { festivals, fdaPage } from '~/data/festivalApprendre';
+const { ui } = fdaPage;
+---
+
+<section class="f-index" aria-labelledby="f-index-label">
+  <div class="x-wrap f-index-in">
+    <p class="x-eyebrow" id="f-index-label">{ui.indexLabel}</p>
+    <nav aria-labelledby="f-index-label">
+      <ol class="f-index-list">
+        {festivals.map((f, i) => (
+          <li style={`--city: var(--c-${f.colour})`}>
+            <a class="f-index-row" href={`#${f.slug}`}>
+              <span class="f-index-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="f-index-city">{f.city}</span>
+              <span class="f-index-dates">{f.dates ?? ui.datesMissing}</span>
+              <span class="f-index-arrow" aria-hidden="true">↓</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .f-index { background: var(--paper-2); }
+  .f-index-in { padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+  .f-index-list { list-style: none; border-top: 1px solid var(--ink); }
+  .f-index-list li { border-bottom: 1px solid var(--line-strong); }
+  .f-index-list li:last-child { border-bottom-color: var(--ink); }
+  .f-index-row {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr auto;
+    grid-template-areas: 'num city arrow' 'num dates arrow';
+    align-items: center;
+    column-gap: 1rem;
+    min-height: 44px;
+    padding: 1.1rem 0.5rem;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 220ms var(--ease), padding-inline 220ms var(--ease);
+  }
+  .f-index-num {
+    grid-area: num;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--city);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-400);
+    transition: background-color 220ms var(--ease), color 220ms var(--ease);
+  }
+  .f-index-city {
+    grid-area: city;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 4.5rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .f-index-dates {
+    grid-area: dates;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-400);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.3rem;
+    color: var(--ink);
+  }
+  .f-index-arrow { grid-area: arrow; font-size: 1.75rem; line-height: 1; transition: transform 220ms var(--ease); }
+  .f-index-row:hover { background: var(--city); padding-inline: 1rem; }
+  .f-index-row:hover .f-index-num { background: var(--ink); color: var(--paper); }
+  .f-index-row:hover .f-index-arrow { transform: translateY(4px); }
+  .f-index-row:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: 0; }
+  @media (min-width: 760px) {
+    .f-index-row {
+      grid-template-columns: 3.5rem 1fr auto 2rem;
+      grid-template-areas: 'num city dates arrow';
+      column-gap: 1.5rem;
+      padding-block: 1.25rem;
+    }
+    .f-index-num { width: 3.5rem; font-size: var(--fs-500); }
+    .f-index-dates { margin-top: 0; text-align: right; font-size: var(--fs-500); }
+  }
+</style>

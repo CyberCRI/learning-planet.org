@@ -19,6 +19,8 @@ if (!show.speakers) heldRoutes.push('speakers', 'speaker');
 if (!show.partners) heldRoutes.push('partners');
 // partner kit — shared by direct link, noindexed
 heldRoutes.push('kit');
+// hidden French page — shared by direct link, noindexed
+heldRoutes.push('festival-de-lapprendre');
 // There is no French Programme page: /fr/programme/ only redirects to the
 // English page (src/pages/fr/programme/index.astro). Keep it out of the sitemap.
 heldRoutes.push('fr/programme');

@@ -1,0 +1,27 @@
+---
+/**
+ * Hidden French page: Festival de l'Apprendre 2027. Shared by direct link, noindexed,
+ * kept out of the sitemap (see heldRoutes in astro.config.mjs). Content: src/data/festivalApprendre.ts
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import FdaHero from '~/components/fda/FdaHero.astro';
+import FdaIntro from '~/components/fda/FdaIntro.astro';
+import FdaIndex from '~/components/fda/FdaIndex.astro';
+import FdaFestival from '~/components/fda/FdaFestival.astro';
+import FdaClosing from '~/components/fda/FdaClosing.astro';
+import { fdaPage, festivals } from '~/data/festivalApprendre';
+---
+
+<BaseLayout
+  locale="fr"
+  path="festival-de-lapprendre"
+  title={fdaPage.title}
+  description={fdaPage.description}
+  noindex={true}
+>
+  <FdaHero />
+  <FdaIntro />
+  <FdaIndex />
+  {festivals.map((festival, index) => <FdaFestival festival={festival} index={index} />)}
+  <FdaClosing />
+</BaseLayout>

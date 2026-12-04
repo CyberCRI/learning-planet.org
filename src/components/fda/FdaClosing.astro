@@ -1,0 +1,73 @@
+---
+/** Closing band: link to the international festival (French homepage) + mission line. */
+import { Image } from 'astro:assets';
+import { fdaPage } from '~/data/festivalApprendre';
+import { localizedPath } from '~/i18n/utils';
+const { closing, ui } = fdaPage;
+const home = localizedPath('', 'fr');
+---
+
+<section class="x-ink f-close" aria-label="Learning Planet Festival">
+  <div class="x-bar x-bar-10" aria-hidden="true"></div>
+  <div class="x-wrap f-close-in x-reveal">
+    <Image
+      class="f-close-logo"
+      src={fdaPage.logo.white}
+      alt={fdaPage.logo.alt}
+      widths={[240, 360, 480]}
+      sizes="240px"
+      loading="lazy"
+    />
+    <div class="f-close-text">
+      <a class="f-close-link" href={home}>{closing.label} <span aria-hidden="true">→</span></a>
+      <p class="f-close-mission">{closing.mission}</p>
+    </div>
+    <a class="f-top" href="#f-top"><span aria-hidden="true">↑</span> {ui.backToTop}</a>
+  </div>
+</section>
+
+<style>
+  .f-close-in {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+    align-items: start;
+  }
+  .f-close-logo { width: 240px; height: auto; }
+  .f-close-link {
+    display: inline-block;
+    min-height: 44px;
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 1rem + 3.6vw, 4rem);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+    text-decoration: underline;
+    text-decoration-color: var(--c-yellow);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+    text-wrap: balance;
+    transition: text-decoration-thickness 180ms var(--ease);
+  }
+  .f-close-link:hover { text-decoration-thickness: 8px; }
+  .f-close-link:focus-visible, .f-top:focus-visible { outline: 3px solid var(--paper); outline-offset: 6px; }
+  .f-close-mission { margin: 1.25rem 0 0; max-width: 52ch; text-wrap: balance; font-size: var(--fs-500); color: var(--paper); }
+  .f-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-400);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-underline-offset: 0.3em;
+  }
+  @media (min-width: 900px) {
+    .f-close-in { grid-template-columns: 240px minmax(0, 1fr) auto; column-gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  }
+</style>

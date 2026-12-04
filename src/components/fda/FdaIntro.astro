@@ -1,0 +1,68 @@
+---
+/** Intro: two paragraphs (the first set as a lead) and three facts drawn from the copy. */
+import { fdaPage } from '~/data/festivalApprendre';
+const [lead, second] = fdaPage.intro;
+---
+
+<section class="f-intro" aria-label="Présentation">
+  <div class="x-wrap f-intro-in">
+    <div class="f-intro-text x-reveal">
+      <p class="f-lead">{lead}</p>
+      <p class="f-body">{second}</p>
+    </div>
+    <ul class="f-facts x-reveal" role="list">
+      {fdaPage.facts.map((f) => (
+        <li class="f-fact">
+          <span class="f-fact-big">{f.big}{f.sup && <sup>{f.sup}</sup>}</span>
+          <span class="f-fact-label">{f.label}</span>
+          {f.detail && <span class="f-fact-detail">{f.detail}</span>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .f-intro { background: var(--paper); }
+  .f-intro-in {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4rem);
+    padding-block: clamp(3rem, 7vw, 6.5rem);
+  }
+  .f-intro-text { max-width: 68ch; }
+  .f-lead {
+    margin: 0 0 1.75rem;
+    font-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.55rem);
+    line-height: 1.45;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .f-body { margin: 0; font-size: var(--fs-500); line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
+  .f-facts { list-style: none; border-top: 1px solid var(--ink); align-self: start; }
+  .f-fact {
+    display: grid;
+    gap: 0.15rem;
+    padding: 1.25rem 0 1.35rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .f-fact-big {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.6rem, 2rem + 2.4vw, 4rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .f-fact-big sup { font-size: 0.45em; vertical-align: top; position: relative; top: 0.1em; margin-left: 0.04em; letter-spacing: 0; }
+  .f-fact-label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .f-fact-detail { font-size: var(--fs-300); color: var(--ink-soft); }
+  @media (min-width: 900px) {
+    .f-intro-in { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(3rem, 8vw, 8rem); }
+  }
+</style>

@@ -1,0 +1,155 @@
+/**
+ * Content of the hidden French page /fr/festival-de-lapprendre/.
+ *
+ * HOW TO FILL A GAP LATER
+ * - Dates:       set `dates` to a string (e.g. '23 et 24 janvier 2027'). `null` prints "Dates à venir".
+ * - Description: replace `description: null` with a list of blocks:
+ *                { type: 'p', text } | { type: 'ul', items: [...] }. `null` prints "Programme à venir".
+ * - Link:        set `link` to the full https URL. `null` prints "Lien à venir" and no button.
+ * - Organiser logo: import a PNG/SVG from src/assets/festival-apprendre/ and set
+ *                `organiser.logo` to it (plus `organiser.logoAlt` if the alt must differ from the name).
+ *                The slot already exists in FdaFestival.astro; with no logo only the name shows.
+ * Typography: strings use U+00A0 (non-breaking space) before « » and before ! ? : ;
+ * Write it as   so it stays visible in review. Do not "improve" the wording here.
+ */
+import type { ImageMetadata } from 'astro';
+import festivalBlack from '~/assets/festival-apprendre/festival-apprendre-black.png';
+import festivalWhite from '~/assets/festival-apprendre/festival-apprendre-white.png';
+import brestBlack from '~/assets/festival-apprendre/brest-black.png';
+import lyonBlack from '~/assets/festival-apprendre/lyon-black.png';
+import naBlack from '~/assets/festival-apprendre/nouvelle-aquitaine-black.png';
+import stetBlack from '~/assets/festival-apprendre/saint-etienne-black.png';
+
+export type DescriptionBlock =
+  | { type: 'p'; text: string }
+  | { type: 'ul'; items: string[] };
+
+export type CityColour = 'blue' | 'coral' | 'yellow' | 'green';
+
+export interface FdaFestival {
+  slug: string;
+  /** City name as printed in the h2 and the index. */
+  city: string;
+  colour: CityColour;
+  logo: ImageMetadata;
+  logoAlt: string;
+  organiser: { name: string; logo?: ImageMetadata; logoAlt?: string };
+  /** null = not known yet */
+  dates: string | null;
+  /** null = not supplied yet */
+  description: DescriptionBlock[] | null;
+  /** null = not supplied yet */
+  link: string | null;
+}
+
+export const fdaPage = {
+  title: 'Festival de l’Apprendre 2027',
+  headline: 'Découvrez la programmation des Festivals de l’Apprendre en France en janvier 2027 !',
+  logo: { black: festivalBlack, white: festivalWhite, alt: 'Festival de l’Apprendre' },
+  intro: [
+    'Initié en janvier 2020 par la Maison de l’Apprendre de Lyon, le Festival de l’Apprendre s’est développé au fil des ans comme la version française du Learning Planet Festival initié la même année par le Learning Planet Institute et l’UNESCO afin de célébrer la Journée internationale de l’éducation (24 janvier). Chaque année, les festivals s’articulent autour du thème « Apprendre à prendre soin de soi, des autres et de la planète ».',
+    'Fort de son ancrage territorial, le Festival de l’Apprendre réunit les acteurs engagés des communautés éducatives locales autour de priorités partagées. Pour sa 8e édition en janvier 2027, le Festival de l’Apprendre propose une programmation variée en Aquitaine, à Brest, Lyon et Saint-Étienne.',
+  ],
+  /** Meta description: second sentence of the second intro paragraph, verbatim. */
+  description:
+    'Pour sa 8e édition en janvier 2027, le Festival de l’Apprendre propose une programmation variée en Aquitaine, à Brest, Lyon et Saint-Étienne.',
+  facts: [
+    { big: '8', sup: 'e', label: 'édition' },
+    { big: '24 janvier', label: 'Journée internationale de l’éducation' },
+    { big: '4', label: 'territoires', detail: 'Aquitaine, Brest, Lyon, Saint-Étienne' },
+  ] as { big: string; sup?: string; label: string; detail?: string }[],
+  closing: {
+    label: 'Learning Planet Festival\u00A0— 25–29 janvier 2027',
+    mission: 'Apprendre à prendre soin de soi, des autres et de la planète',
+  },
+  ui: {
+    indexLabel: 'Les festivals',
+    organisedBy: 'Organisé par',
+    dates: 'Dates',
+    moreInfo: 'Plus d’information',
+    datesMissing: 'Dates à venir',
+    descriptionMissing: 'Programme à venir',
+    linkMissing: 'Lien à venir',
+    backToTop: 'Retour en haut',
+  },
+};
+
+export const festivals: FdaFestival[] = [
+  {
+    slug: 'brest',
+    city: 'Brest',
+    colour: 'blue',
+    logo: brestBlack,
+    logoAlt: 'Festival de l’Apprendre Brest',
+    organiser: { name: 'La PAM Brest' },
+    dates: '23 et 24 janvier 2027',
+    description: [
+      { type: 'p', text: 'L’édition 2027 du Festival de l’Apprendre de Brest aura pour thèmes principaux :' },
+      {
+        type: 'ul',
+        items: [
+          'L’adaptation des modes de vie au monde de demain à l’heure du dérèglement climatique. L’accent sera mis sur les pratiques écologiques et économiques du quotidien (gestions des ressources, usages responsables des technologies dont l’IA, etc.).',
+          'L’accessibilité aux arts : musique, peinture, danse, écriture, etc.',
+          'La valorisation du patrimoine culturel local : à l’échelle du Pays de l’Iroise.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Le Festival est une rencontre festive et ouverte à tous·tes pour découvrir et expérimenter à travers plusieurs ateliers, dans la curiosité et le partage pour « apprendre à prendre soin de soi, des autres et de la planète » !',
+      },
+    ],
+    link: 'https://www.lapambrest.fr/festival-de-lapprendre-la-pam-brest',
+  },
+  {
+    slug: 'lyon',
+    city: 'Lyon',
+    colour: 'coral',
+    logo: lyonBlack,
+    logoAlt: 'Festival de l’Apprendre Lyon',
+    organiser: { name: 'La Maison de l’Apprendre' },
+    dates: '20 et 26 janvier 2027',
+    description: [
+      {
+        type: 'p',
+        text: 'En janvier 2027, à quelques mois de l’élection présidentielle et législative, le Festival de l’Apprendre revient avec un format inédit et vous propose de répondre à une question simple : quelles propositions aimerait-on voir sur l’éducation et la jeunesse dans les programmes des candidats ?',
+      },
+      {
+        type: 'p',
+        text: 'Deux journées seront proposées aux acteurs éducatifs du territoire (éducation populaire, éducation nationale, collectivités, petite enfance, insertion, orientation, protection de l’enfance…) pour se rencontrer, prendre du recul sur leurs pratiques et produire des recommandations argumentées, qui seront ensuite transmises aux candidats à la présidentielle et aux décideurs politiques locaux.',
+      },
+    ],
+    link: 'https://www.maisondelapprendre.org/festival-de-l-apprendre',
+  },
+  {
+    slug: 'nouvelle-aquitaine',
+    city: 'Nouvelle-Aquitaine',
+    colour: 'yellow',
+    logo: naBlack,
+    logoAlt: 'Festival de l’Apprendre Nouvelle-Aquitaine',
+    organiser: { name: 'ISFEC François d’Assise' },
+    dates: null,
+    description: [
+      {
+        type: 'p',
+        text: 'La 4ᵉ édition du Festival de l’Apprendre à Bordeaux et en Nouvelle-Aquitaine s’annonce comme un temps fort de coopération, de curiosité et d’inspiration. Partout en Nouvelle-Aquitaine, nous proposerons des événements de qualité GRATUIT (Atelier, conférence, Masterclass…) pour faire rayonner les initiatives locales au sein d’un mouvement mondial.',
+      },
+      { type: 'p', text: 'Célébrons ensemble l’éducation !' },
+      {
+        type: 'p',
+        text: 'Parce qu’apprendre, c’est vivre : partout, tout le temps, et à tout âge. Chacun de nous contribue à la construction d’un écosystème favorable à l’éducation dans notre région pour développer une société apprenante !',
+      },
+    ],
+    link: null,
+  },
+  {
+    slug: 'saint-etienne',
+    city: 'Saint-Étienne',
+    colour: 'green',
+    logo: stetBlack,
+    logoAlt: 'Festival de l’Apprendre Saint-Étienne',
+    organiser: { name: 'Le Centre CREAL' },
+    dates: 'Janvier 2027',
+    description: null,
+    link: null,
+  },
+];
