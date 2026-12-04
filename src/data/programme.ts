@@ -226,11 +226,11 @@ export const sessions: ProgrammeSession[] = [
     start: '17:00',
     end: '19:00',
     kind: 'session',
-    title: 'Building the Peace Ecosystem',
+    title: 'Teaching Peace at Global Scale',
     description: [
       // FLAG: the programme document writes "Love Force Foundation" here and
       // "LoveForce Foundation" in the Nonflict session. Both kept as written.
-      'Peace is possible. It is an active and daily choice at the individual, organisational and societal level that is iterative, intergenerational, and nonlinear. No single organisation can build peace alone. This conviction brings together a global coalition of youth-serving and civil society organisations — World YMCA, IFRC, JA Worldwide, Love Force Foundation, Family Enterprise Foundation, Million Peacemakers, and Learning Planet Institute — with a shared goal of equipping 250 million young people to become peacebuilders by 2035. This session explores how participants from different sectors, organisations, and industries can achieve that goal collaboratively, building on a shared conviction: peace can be taught, coexistence can be learned, and the tipping point for a culture of positive peace may be far smaller than we imagine.',
+      'Peace is possible. It is an active and daily choice at the individual, organisational and societal level that is iterative, intergenerational, and nonlinear. No single organisation can build it alone. This conviction brings together a global coalition of youth-serving and civil society organisations — World YMCA, IFRC, JA Worldwide, Love Force Foundation, Family Enterprise Foundation, Million Peacemakers, and Learning Planet Institute — with a shared goal of equipping 250 million young people to become peacebuilders by 2035. This session explores how this coalition will engage with participants from different sectors, organisations, and industries to achieve that goal collaboratively, building on a shared conviction: peace can be taught, coexistence can be learned, and the tipping point for a culture of positive peace may be far smaller than we imagine.',
     ],
     also: [{ title: 'Launch of the Learning Planet certification platform', description: 'tba' }],
     registration: 'none',
