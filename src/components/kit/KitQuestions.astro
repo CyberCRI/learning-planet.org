@@ -1,0 +1,189 @@
+---
+/**
+ * Step 2: six full-width question rows. Each row floods with its theme colour on hover and
+ * focus-within (clip-path rise, motion only under no-preference). Without hover the colour is a
+ * solid edge block. The text colour per row is picked in kit.ts for WCAG AA.
+ */
+import SectionHead from '~/components/ui/SectionHead.astro';
+import { KIT, questions, postText } from '~/data/kit';
+import { localizedPath } from '~/i18n/utils';
+
+interface Props {
+  baseLink: string;
+}
+const { baseLink } = Astro.props;
+const k = KIT.questions;
+const programme = localizedPath('programme', 'en');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// The link inside the post sits in a span, so the script can replace it as the partner types.
+const post = (q: string) => esc(postText(q, '\u0000')).replace('\u0000', `<span data-k-link>${esc(baseLink)}</span>`);
+---
+
+<section class="k-questions" id="step-2" aria-labelledby="k-step2-title">
+  <div class="x-wrap k-q-head">
+    <SectionHead eyebrow={k.eyebrow} title={k.title} id="k-step2-title" />
+  </div>
+  <ol class="k-q-list" role="list">
+    {questions.map((q) => (
+      <li class={`k-q k-on-${q.on}`} style={`--fill: var(${q.color})`} id={`q-${q.id}`}>
+        <div class="x-wrap k-q-in">
+          <span class="k-q-num" aria-hidden="true">{q.n}</span>
+          <p class="k-q-theme"><span class="visually-hidden">Question {Number(q.n)} of 6. </span>{q.title}</p>
+          <h3 class="k-q-text">{q.question}</h3>
+          <details class="k-post">
+            <summary>{k.read}</summary>
+            <pre id={`post-${q.id}`} set:html={post(q.question)} />
+          </details>
+          <div class="k-q-actions">
+            <button type="button" class="x-btn k-q-btn" data-copy-from={`#post-${q.id}`} data-copy-label={`Question ${Number(q.n)}`} hidden>{k.copy}</button>
+            <a class="x-link k-q-link" href={q.day ? `${programme}#${q.day}` : programme}>{k.sessions} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .k-questions { padding-top: clamp(4rem, 8vw, 7rem); }
+  .k-q-head { padding-bottom: 0.5rem; }
+  .k-q-list { list-style: none; border-top: 1px solid var(--ink); }
+  .k-q {
+    --on: var(--ink);
+    --on-bg: var(--ink);
+    --on-fg: var(--paper);
+    position: relative;
+    isolation: isolate;
+    border-bottom: 1px solid var(--ink);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .k-q.k-on-paper { --on: var(--paper); --on-bg: var(--paper); --on-fg: var(--ink); }
+  /* the flood: a full-row layer of the theme colour, hidden by clip-path until hover or focus */
+  /* solid edge block: the colour shows without hover (touch) */
+  .k-q::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: clamp(10px, 1.6vw, 24px);
+    background: var(--fill);
+  }
+  .k-q::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill);
+    clip-path: inset(100% 0 0 0);
+  }
+  .k-q-in {
+    display: grid;
+    gap: 0.9rem 1.5rem;
+    padding-block: clamp(1.75rem, 3.6vw, 3.25rem);
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'num theme' 'text text' 'post post' 'act act';
+    align-items: end;
+  }
+  .k-q-num {
+    grid-area: num;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(4.75rem, 18vw, 5.5rem);
+    line-height: 0.78;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .k-q-theme {
+    grid-area: theme;
+    margin: 0 0 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    max-width: 34ch;
+  }
+  .k-q-text {
+    grid-area: text;
+    font-size: clamp(1.7rem, 1rem + 2.7vw, 3.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+    max-width: 24ch;
+    text-wrap: pretty;
+  }
+  .k-q-actions { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 0.75rem; }
+  .k-q-btn { min-height: 52px; }
+  .k-q-btn[hidden] { display: none; }
+  .k-q-link { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+
+  .k-post { grid-area: post; margin-top: 0.25rem; max-width: 62ch; }
+  .k-post summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .k-post pre {
+    margin: 0.5rem 0 0;
+    padding: 1rem 1.15rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-body);
+    font-size: var(--fs-300);
+    line-height: 1.6;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    user-select: text;
+  }
+
+  .k-q :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .k-q.k-on-paper:hover :focus-visible, .k-q.k-on-paper:focus-within :focus-visible { outline-color: var(--paper); }
+  .k-q.k-on-paper .k-post pre :focus-visible { outline-color: var(--ink); }
+
+  /* flooded state: hover (pointer devices) and focus-within (keyboard, and tap on touch) */
+  .k-q:focus-within::before { clip-path: inset(0); }
+  .k-q:focus-within { color: var(--on); }
+  .k-q:focus-within .k-q-btn { background: var(--on-bg); color: var(--on-fg); border-color: var(--on-bg); }
+  .k-q:focus-within .k-q-btn:hover { background: transparent; color: var(--on); }
+  @media (hover: hover) {
+    .k-q:hover::before { clip-path: inset(0); }
+    .k-q:hover { color: var(--on); }
+    .k-q:hover .k-q-btn { background: var(--on-bg); color: var(--on-fg); border-color: var(--on-bg); }
+    .k-q:hover .k-q-btn:hover { background: transparent; color: var(--on); }
+  }
+  .k-q.k-on-paper:focus-within .k-post pre, .k-q.k-on-paper:hover .k-post pre { color: var(--ink); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .k-q::before { transition: clip-path 520ms var(--ease); }
+    .k-q { transition: color 260ms var(--ease) 80ms; }
+    .k-q-num { transition: transform 520ms var(--ease); transform-origin: left bottom; }
+    .k-q:hover .k-q-num, .k-q:focus-within .k-q-num { transform: translateX(0.04em) scale(1.04); }
+  }
+
+  @media (min-width: 900px) {
+    .k-q-in {
+      grid-template-columns: clamp(7rem, 15vw, 13rem) minmax(0, 1fr) auto;
+      grid-template-areas: 'num theme act' 'num text act' 'num post act';
+      grid-template-rows: auto auto auto;
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+      align-content: center;
+    }
+    .k-q-num { font-size: clamp(6rem, 13vw, 12rem); align-self: start; line-height: 0.8; }
+    .k-q-actions { align-self: center; }
+    .k-q-theme { margin: 0.4rem 0 0.9rem; align-self: end; }
+    .k-q-actions { flex-direction: column; align-items: stretch; margin-top: 0; min-width: 15rem; }
+    .k-q-btn { justify-content: center; }
+    .k-q-link { justify-content: flex-start; }
+  }
+</style>

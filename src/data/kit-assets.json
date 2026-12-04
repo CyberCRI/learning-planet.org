@@ -1,0 +1,118 @@
+{
+  "posters": [
+    {
+      "file": "kit/posters/lpf27-poster-4x5-fr.png",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 2135064,
+      "preview": "kit/previews/lpf27-poster-4x5-fr.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-4x5.png",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 2137120,
+      "preview": "kit/previews/lpf27-poster-4x5.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-landscape-fr.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 4293502,
+      "preview": "kit/previews/lpf27-poster-landscape-fr.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-landscape.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 4300935,
+      "preview": "kit/previews/lpf27-poster-landscape.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-square-fr.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 2450217,
+      "preview": "kit/previews/lpf27-poster-square-fr.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-square.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 2458328,
+      "preview": "kit/previews/lpf27-poster-square.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-vertical-1-fr.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4547442,
+      "preview": "kit/previews/lpf27-poster-vertical-1-fr.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-vertical-1.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4552691,
+      "preview": "kit/previews/lpf27-poster-vertical-1.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-vertical-2-fr.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4271455,
+      "preview": "kit/previews/lpf27-poster-vertical-2-fr.webp"
+    },
+    {
+      "file": "kit/posters/lpf27-poster-vertical-2.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4278025,
+      "preview": "kit/previews/lpf27-poster-vertical-2.webp"
+    }
+  ],
+  "logos": [
+    {
+      "file": "kit/logos/learning-planet-festival-logo-colour.png",
+      "width": 2599,
+      "height": 1300,
+      "bytes": 70759,
+      "preview": "kit/logos/learning-planet-festival-logo-colour.webp"
+    },
+    {
+      "file": "kit/logos/learning-planet-festival-logo-black.png",
+      "width": 2599,
+      "height": 1300,
+      "bytes": 60224,
+      "preview": "kit/logos/learning-planet-festival-logo-black.webp"
+    },
+    {
+      "file": "kit/logos/learning-planet-festival-logo-colour-for-dark-backgrounds.png",
+      "width": 2599,
+      "height": 1300,
+      "bytes": 69901,
+      "preview": "kit/logos/learning-planet-festival-logo-colour-for-dark-backgrounds.webp"
+    },
+    {
+      "file": "kit/logos/learning-planet-festival-logo-white.png",
+      "width": 2599,
+      "height": 1300,
+      "bytes": 56381,
+      "preview": "kit/logos/learning-planet-festival-logo-white.webp"
+    }
+  ],
+  "film": [
+    {
+      "file": "kit/film/learning-planet-festival-2027-teaser.mp4",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 7384869
+    },
+    {
+      "file": "kit/film/teaser-poster.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 414003
+    }
+  ]
+}

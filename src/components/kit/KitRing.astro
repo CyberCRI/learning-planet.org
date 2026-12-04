@@ -1,0 +1,121 @@
+---
+/**
+ * Part 1 of "Speaking or hosting?": the profile-photo ring. Markup and styles only; the canvas
+ * drawing is in src/scripts/kit-generator.ts (see its header for the geometry).
+ * Without JavaScript the controls stay hidden: the guidance, the ring overlay file and a picture of it remain.
+ */
+import { KIT } from '~/data/kit';
+import { withBase } from '~/lib/paths';
+
+const r = KIT.badges.ring;
+const overlay = withBase('kit/ring/learning-planet-festival-2027-ring-overlay.png');
+---
+
+<div class="k-ring">
+  <h3 class="k-h3">{r.title}</h3>
+  <div class="k-r-grid">
+    <div class="k-r-stage">
+      <div class="k-r-drop">
+        <canvas
+          class="k-r-canvas"
+          width="840"
+          height="840"
+          data-ring-canvas
+          tabindex="0"
+          role="img"
+          aria-label={r.previewLabel}
+          hidden
+          data-gen-js></canvas>
+        <img class="k-r-static" src={overlay} width="420" height="420" alt={r.overlayAlt} data-gen-nojs loading="lazy" />
+      </div>
+      <div class="k-r-small" data-gen-js hidden>
+        <figure><canvas width="192" height="192" data-ring-small="96" aria-hidden="true"></canvas><figcaption>{r.profile}</figcaption></figure>
+        <figure><canvas width="96" height="96" data-ring-small="48" aria-hidden="true"></canvas><figcaption>{r.feed}</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="k-r-side">
+      <div class="k-r-tools" data-gen-js hidden>
+        <div class="k-r-file">
+          <input id="k-r-file" class="k-r-fileinput" type="file" accept="image/*" data-ring-file />
+          <label class="x-btn k-r-choose" for="k-r-file" data-ring-file-label data-choose={r.choose} data-change={r.change}>{r.choose}</label>
+          <p class="k-r-hint">{r.dropHint}</p>
+        </div>
+        <div class="k-r-zoom">
+          <label class="k-label" for="k-r-zoom">{r.zoom} <output data-ring-zoom-out for="k-r-zoom">1.0×</output></label>
+          <input id="k-r-zoom" class="k-range" type="range" min="1" max="3" step="0.01" value="1" disabled data-ring-zoom />
+        </div>
+        <div class="k-r-actions">
+          <button type="button" class="x-btn k-r-dl" disabled data-ring-download>{r.download}</button>
+          <button type="button" class="k-ghost" disabled data-ring-reset>{r.reset}</button>
+        </div>
+      </div>
+      <ol class="k-r-steps">
+        {r.steps.map((s) => <li>{s}</li>)}
+      </ol>
+      <p class="k-r-privacy">{KIT.badges.privacy}</p>
+      <p><a class="x-link k-r-overlay" href={overlay} download>{r.overlay} <span aria-hidden="true">↓</span></a></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .k-ring { margin-top: clamp(2rem, 4vw, 3rem); }
+  .k-h3 { font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); text-transform: uppercase; letter-spacing: -0.005em; padding-top: 1rem; border-top: 1px solid var(--ink); margin: 0 0 1.75rem; }
+  .k-r-grid { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .k-r-stage { display: grid; gap: 1.25rem; }
+  .k-r-drop { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; border-radius: 50%; }
+  .k-r-drop.is-drop::after { content: ''; position: absolute; inset: -8px; border: 3px dashed var(--ink); border-radius: 50%; pointer-events: none; }
+  .k-r-canvas, .k-r-static { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; background: var(--paper); }
+  .k-r-canvas { cursor: default; outline: none; }
+  .k-r-canvas.is-active { cursor: grab; touch-action: none; }
+  .k-r-canvas.is-dragging { cursor: grabbing; }
+  .k-r-canvas:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+  .k-r-small { display: flex; align-items: flex-end; gap: 1.75rem; }
+  .k-r-small figure { margin: 0; display: grid; gap: 0.4rem; justify-items: start; }
+  .k-r-small canvas { display: block; border-radius: 50%; }
+  .k-r-small canvas[data-ring-small='96'] { width: 96px; height: 96px; }
+  .k-r-small canvas[data-ring-small='48'] { width: 48px; height: 48px; }
+  .k-r-small figcaption { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-300); text-transform: uppercase; letter-spacing: 0.14em; }
+
+  .k-r-side { display: grid; gap: 1.5rem; max-width: 34rem; }
+  .k-r-tools { display: grid; gap: 1.75rem; }
+  .k-r-fileinput { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+  .k-r-choose { cursor: pointer; justify-content: center; }
+  .k-r-fileinput:focus-visible + .k-r-choose { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+  .k-r-hint { margin: 0.6rem 0 0; font-size: var(--fs-300); color: var(--ink-soft); }
+  .k-label { display: flex; justify-content: space-between; margin: 0 0 0.4rem; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-300); text-transform: uppercase; letter-spacing: 0.16em; }
+  .k-label output { letter-spacing: 0.04em; }
+  .k-r-actions { display: flex; flex-wrap: wrap; gap: 0.9rem 1.25rem; align-items: center; }
+  .k-r-dl { min-width: 12rem; justify-content: center; }
+  .k-r-dl:disabled, .k-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+  .k-r-dl:disabled:hover { background: var(--ink); color: var(--paper); }
+  .k-ghost { min-height: 48px; padding: 0 1.1rem; background: transparent; color: var(--ink); border: 2px solid var(--ink); font-family: var(--font-display); font-weight: 600; font-size: var(--fs-400); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; }
+  .k-ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .k-ghost:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .k-r-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.35rem; font-size: var(--fs-500); line-height: 1.45; }
+  .k-r-steps li::marker { font-family: var(--font-display); font-weight: 700; }
+  .k-r-privacy { margin: 0; font-size: var(--fs-400); font-weight: 500; }
+  .k-r-overlay { display: inline-block; padding-block: 0.7rem; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 799px) {
+    .k-r-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-r-drop { margin-inline: auto; }
+    .k-r-small { justify-content: center; }
+    .k-r-dl, .k-r-choose { width: 100%; }
+    .k-r-actions .k-ghost { flex: 1 1 8rem; }
+  }
+</style>
+
+<style is:global>
+  /* range input: 44px touch area, ink track, square thumb */
+  .k-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+  .k-range:disabled { opacity: 0.4; cursor: not-allowed; }
+  .k-range::-webkit-slider-runnable-track { height: 4px; background: var(--ink); }
+  .k-range::-moz-range-track { height: 4px; background: var(--ink); }
+  .k-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; background: var(--paper); border: 3px solid var(--ink); border-radius: 50%; }
+  .k-range::-moz-range-thumb { width: 22px; height: 22px; background: var(--paper); border: 3px solid var(--ink); border-radius: 50%; }
+  .k-range:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+</style>

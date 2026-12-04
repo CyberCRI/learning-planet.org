@@ -1,0 +1,197 @@
+---
+/** Step 3: posters (English / French), the teaser film, the logos, and two small links. */
+import SectionHead from '~/components/ui/SectionHead.astro';
+import { KIT, posters, logos, film } from '~/data/kit';
+import { withBase } from '~/lib/paths';
+
+const v = KIT.visual;
+const langs = [
+  { id: 'en', name: 'English', lang: 'en' },
+  { id: 'fr', name: 'Français', lang: 'fr' },
+] as const;
+const rows = [1, 2];
+---
+
+<section class="k-visual" id="step-3" aria-labelledby="k-step3-title">
+  <div class="x-wrap">
+    <SectionHead eyebrow={v.eyebrow} title={v.title} id="k-step3-title" />
+
+    <!-- Posters -->
+    <div class="k-sub k-posters" data-k-posters>
+      <div class="k-sub-head">
+        <h3 class="k-h3" id="k-posters-h">{v.posters}</h3>
+        <div class="k-toggle" role="group" aria-label={v.langLabel} data-k-lang hidden>
+          {langs.map((l, i) => (
+            <button type="button" class="k-toggle-btn" data-lang={l.id} lang={l.lang} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button>
+          ))}
+        </div>
+      </div>
+      {langs.map((l, li) => (
+        <div class="k-pset" data-set={l.id} aria-labelledby="k-posters-h">
+          <p class="k-pset-title" lang={l.lang}>{l.name}</p>
+          {rows.map((r) => (
+            <div class={`k-prow k-prow-${r}`}>
+              {posters.filter((p) => p.row === r).map((p) => {
+                const a = p[l.id];
+                return (
+                  <figure class="k-poster" style={`--r: ${p.ratio.toFixed(4)}`}>
+                    <img
+                      src={withBase(a.preview!)}
+                      alt={a.alt}
+                      width="900"
+                      height={Math.round(900 / p.ratio)}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      <span class="k-poster-name">{p.label}</span>
+                      <span class="k-meta">{a.dims} · PNG · {a.size}</span>
+                      <a class="x-link k-dl" href={withBase(a.file)} download>{v.download}<span class="visually-hidden">, {p.label}, {l.name}</span> <span aria-hidden="true">↓</span></a>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    <!-- Film -->
+    <div class="k-sub k-film">
+      <h3 class="k-h3">{v.film}</h3>
+      <div class="k-film-grid">
+        <video
+          controls
+          preload="none"
+          playsinline
+          width={film.video.width}
+          height={film.video.height}
+          poster={withBase(film.poster.file)}
+          src={withBase(film.video.file)}
+        >
+          <a href={withBase(film.video.file)} download>{v.filmDownload}</a>
+        </video>
+        <div class="k-film-side">
+          <p class="k-film-cap">{v.filmCaption}</p>
+          <p class="k-meta">{film.video.width} × {film.video.height} px · MP4 · {film.video.size}</p>
+          <a class="x-btn k-film-dl" href={withBase(film.video.file)} download>{v.filmDownload} ({film.video.size}) <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logo -->
+    <div class="k-sub k-logos">
+      <h3 class="k-h3">{v.logo}</h3>
+      <ul class="k-logo-grid" role="list">
+        {logos.map((l) => (
+          <li class={`k-logo k-ground-${l.ground}`}>
+            <div class="k-logo-stage">
+              <img src={withBase(l.preview!)} alt={l.alt} width="600" height="300" loading="lazy" decoding="async" />
+            </div>
+            <div class="k-logo-cap">
+              <span class="k-poster-name">{l.label}</span>
+              <span class="k-meta">{l.note}</span>
+              <span class="k-meta">{l.dims} · PNG · {l.size}</span>
+              <a class="x-link k-dl" href={withBase(l.file)} download>{v.download}<span class="visually-hidden">, {l.label}</span> <span aria-hidden="true">↓</span></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="k-guidance">{v.logoGuidance}</p>
+    </div>
+
+    <p class="k-small-links">
+      <a class="x-link" href={withBase('lpf-2027.ics')} download>{v.ics}</a>
+      <a class="x-link" href={withBase('og-card.jpg')} download>{v.card}</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .k-visual { padding-block: clamp(4rem, 8vw, 7rem); border-top: 1px solid var(--ink); }
+  .k-sub { margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .k-sub:first-of-type { margin-top: 0; }
+  .k-sub-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .k-h3 {
+    font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem);
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+    flex: 1 1 100%;
+    margin-bottom: 1.5rem;
+  }
+  .k-sub-head .k-h3 { flex: 1 1 auto; margin-bottom: 0; }
+  .k-sub-head { border-top: 1px solid var(--ink); margin-bottom: 1.75rem; }
+  .k-sub-head .k-h3 { border-top: 0; padding-top: 0; }
+  .k-sub-head { padding-top: 1rem; }
+  .k-meta { display: block; font-size: var(--fs-300); color: var(--ink-soft); line-height: 1.5; }
+
+  /* language toggle */
+  .k-toggle { display: inline-flex; border: 2px solid var(--ink); }
+  .k-toggle[hidden] { display: none; }
+  .k-toggle-btn {
+    min-height: 44px;
+    min-width: 7rem;
+    padding: 0.4rem 1.25rem;
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-400);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .k-toggle-btn + .k-toggle-btn { border-left: 2px solid var(--ink); }
+  .k-toggle-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .k-toggle-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; z-index: 1; position: relative; }
+  .k-pset-title { margin: 0 0 1rem; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; font-size: var(--fs-300); }
+  .k-pset[hidden] { display: none; }
+  :global(.k-js) .k-pset-title { display: none; }
+
+  /* posters: rows justified at equal height, so mixed ratios are never cropped */
+  .k-prow { display: flex; gap: clamp(1rem, 2vw, 2rem); align-items: flex-start; }
+  .k-prow + .k-prow { margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .k-poster { margin: 0; flex: var(--r) 1 0; min-width: 0; }
+  .k-poster img { width: 100%; height: auto; aspect-ratio: var(--r); background: var(--paper-2); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+  .k-poster figcaption { display: grid; gap: 0.1rem; padding-top: 0.9rem; }
+  .k-poster-name { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-500); text-transform: uppercase; letter-spacing: 0.04em; }
+  .k-dl { display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; font-size: var(--fs-400); justify-self: start; }
+
+  /* film */
+  .k-film-grid { display: grid; gap: 1.5rem 3rem; align-items: end; }
+  .k-film-grid video { width: 100%; aspect-ratio: 16 / 9; background: var(--ink); border: 1px solid var(--ink); }
+  .k-film-cap { margin: 0 0 0.35rem; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-600); line-height: 1.15; }
+  .k-film-side .k-meta { margin-bottom: 1.25rem; }
+  @media (min-width: 900px) { .k-film-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+
+  /* logos */
+  .k-logo-grid { list-style: none; display: grid; gap: clamp(1rem, 2vw, 2rem); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .k-logo-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1200px) { .k-logo-grid { grid-template-columns: repeat(4, 1fr); } }
+  .k-logo-stage { display: grid; place-items: center; padding: clamp(1.5rem, 3vw, 2.5rem); aspect-ratio: 3 / 2; outline: 1px solid var(--ink); outline-offset: -1px; }
+  .k-logo-stage img { width: min(100%, 300px); }
+  .k-ground-paper .k-logo-stage { background: var(--paper); }
+  .k-ground-cream .k-logo-stage { background: var(--ground); }
+  .k-ground-ink .k-logo-stage { background: var(--ink); }
+  .k-ground-teal .k-logo-stage { background: var(--c-deep-teal); outline-color: var(--c-deep-teal); }
+  .k-logo-cap { display: grid; gap: 0.1rem; padding-top: 0.9rem; }
+  .k-guidance { margin: 2rem 0 0; max-width: 52ch; font-size: var(--fs-500); line-height: 1.5; }
+
+  .k-small-links { display: flex; flex-wrap: wrap; gap: 0.25rem 2.5rem; margin: clamp(3.5rem, 7vw, 6rem) 0 0; padding-top: 1.25rem; border-top: 1px solid var(--ink); }
+  .k-small-links .x-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* mobile: landscape, square and 4:5 each take the row; the two verticals sit side by side */
+  @media (max-width: 719px) {
+    .k-prow { flex-wrap: wrap; }
+    .k-prow-1 .k-poster { flex: 1 1 100%; }
+    .k-prow-1 { flex-direction: column; gap: 2rem; }
+    .k-prow-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
+    .k-prow-2 .k-poster:first-child { grid-column: 1 / -1; }
+    .k-prow + .k-prow { margin-top: 2rem; }
+  }
+</style>

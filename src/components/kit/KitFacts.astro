@@ -1,0 +1,113 @@
+---
+/** The facts partners can quote. Every value comes from site.ts, programme.ts, en.json or whoWeAre.ts (via kit.ts). */
+import SectionHead from '~/components/ui/SectionHead.astro';
+import { KIT, facts, factDays, numbers } from '~/data/kit';
+import { EDITION } from '~/site';
+import { FORMAT_IN_PERSON, FORMAT_ONLINE } from '~/data/kit';
+
+const f = KIT.facts;
+const blocks = [
+  { id: 'dates', title: 'Dates and format', copy: facts.dates.lines.join('\n') },
+  { id: 'days', title: 'The five days', copy: facts.days.lines.join('\n') },
+  { id: 'numbers', title: 'Numbers', copy: facts.numbers.lines.join('\n') },
+  { id: 'about', title: 'About the festival', copy: facts.about.text },
+  { id: 'contact', title: 'Contact', copy: facts.contact.lines.join('\n') },
+  { id: 'replays', title: 'Replays', copy: facts.replays.url },
+];
+const copyOf = (id: string) => blocks.find((b) => b.id === id)!.copy;
+---
+
+<section class="x-band k-facts" id="facts" aria-labelledby="k-facts-title">
+  <div class="x-wrap k-facts-in">
+    <SectionHead eyebrow={f.eyebrow} title={f.title} id="k-facts-title" />
+    <div class="k-fact-grid">
+      <article class="k-fact" aria-labelledby="kf-dates">
+        <h3 id="kf-dates" class="k-fact-h">Dates and format</h3>
+        <p class="k-fact-big">{EDITION.when}</p>
+        <p>{FORMAT_IN_PERSON}</p>
+        <p>{FORMAT_ONLINE}</p>
+        <button type="button" class="k-fact-copy" data-copy={copyOf('dates')} hidden>{f.copy}<span class="visually-hidden"> dates and format</span></button>
+      </article>
+
+      <article class="k-fact" aria-labelledby="kf-days">
+        <h3 id="kf-days" class="k-fact-h">The five days</h3>
+        <ol class="k-days" role="list">
+          {factDays.map((d) => (
+            <li><span class="k-day-name">{d.name}</span><span>{d.title}</span></li>
+          ))}
+        </ol>
+        <button type="button" class="k-fact-copy" data-copy={copyOf('days')} hidden>{f.copy}<span class="visually-hidden"> the five days</span></button>
+      </article>
+
+      <article class="k-fact k-fact-wide" aria-labelledby="kf-numbers">
+        <h3 id="kf-numbers" class="k-fact-h">Numbers</h3>
+        <dl class="k-numbers">
+          {numbers.map((n) => (
+            <div><dt>{n.value}</dt><dd>{n.label}</dd></div>
+          ))}
+        </dl>
+        <button type="button" class="k-fact-copy" data-copy={copyOf('numbers')} hidden>{f.copy}<span class="visually-hidden"> numbers</span></button>
+      </article>
+
+      <article class="k-fact k-fact-wide" aria-labelledby="kf-about">
+        <h3 id="kf-about" class="k-fact-h">About the festival</h3>
+        <p class="k-about">{facts.about.text}</p>
+        <button type="button" class="k-fact-copy" data-copy={copyOf('about')} hidden>{f.copy}<span class="visually-hidden"> about the festival</span></button>
+      </article>
+
+      <article class="k-fact" aria-labelledby="kf-contact">
+        <h3 id="kf-contact" class="k-fact-h">Contact</h3>
+        <p><span class="k-who">Media</span><a href={`mailto:${facts.contact.media}`}>{facts.contact.media}</a></p>
+        <p><span class="k-who">Festival team</span><a href={`mailto:${facts.contact.festival}`}>{facts.contact.festival}</a></p>
+        <button type="button" class="k-fact-copy" data-copy={copyOf('contact')} hidden>{f.copy}<span class="visually-hidden"> contact</span></button>
+      </article>
+
+      <article class="k-fact" aria-labelledby="kf-replays">
+        <h3 id="kf-replays" class="k-fact-h">Replays</h3>
+        <p><a class="x-link" href={facts.replays.url} rel="noopener">{f.replays} <span aria-hidden="true">→</span></a></p>
+        <button type="button" class="k-fact-copy" data-copy={copyOf('replays')} hidden>{f.copy}<span class="visually-hidden"> replays link</span></button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .k-facts-in { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .k-fact-grid { display: grid; gap: 0 clamp(2rem, 5vw, 5rem); border-top: 1px solid var(--ink); }
+  @media (min-width: 900px) { .k-fact-grid { grid-template-columns: 1fr 1fr; } .k-fact-wide { grid-column: 1 / -1; } }
+  .k-fact { padding-block: 1.5rem 1.75rem; border-bottom: 1px solid var(--ink); display: flex; flex-direction: column; align-items: flex-start; }
+  .k-fact p { margin: 0 0 0.35rem; }
+  .k-fact-h { font-size: var(--fs-300); font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; margin-bottom: 1rem; }
+  .k-fact-big { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem); line-height: 1; margin-bottom: 0.75rem !important; }
+  .k-fact a { color: var(--ink); overflow-wrap: anywhere; }
+  .k-fact p > a:not(.x-link) { display: inline-block; padding-block: 0.6rem; }
+  .k-who { display: block; font-size: var(--fs-300); color: var(--ink-soft); }
+  .k-days { list-style: none; width: 100%; max-width: 40rem; }
+  .k-days li { display: grid; grid-template-columns: 11.5rem 1fr; gap: 1rem; padding-block: 0.55rem; border-top: 1px solid var(--line-strong); }
+  .k-days li:first-child { border-top: 0; padding-top: 0; }
+  .k-day-name { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  @media (max-width: 479px) { .k-days li { grid-template-columns: 1fr; gap: 0; } }
+  .k-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.5rem; margin: 0 0 0.5rem; width: 100%; }
+  @media (min-width: 900px) { .k-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .k-numbers dt { font-family: var(--font-display); font-weight: 700; font-size: clamp(3rem, 1.5rem + 5vw, 5.5rem); line-height: 0.9; letter-spacing: -0.03em; }
+  .k-numbers dd { margin: 0.5rem 0 0; font-size: var(--fs-300); line-height: 1.45; max-width: 24ch; }
+  .k-about { max-width: 72ch; font-size: var(--fs-500); line-height: 1.6; }
+  .k-fact-copy {
+    margin-top: 1rem;
+    min-height: 44px;
+    padding: 0.4rem 1.1rem;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .k-fact-copy[hidden] { display: none; }
+  .k-fact-copy:hover { background: var(--ink); color: var(--paper); }
+  .k-fact-copy:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+</style>

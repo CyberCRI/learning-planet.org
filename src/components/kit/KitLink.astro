@@ -1,0 +1,77 @@
+---
+/** Step 1: the organisation name field and the personalised link. The script (KitScript) updates every [data-k-link]. */
+import SectionHead from '~/components/ui/SectionHead.astro';
+import { KIT, CAMPAIGN } from '~/data/kit';
+
+interface Props {
+  /** Link with the campaign only (the no-JS value). */
+  baseLink: string;
+}
+const { baseLink } = Astro.props;
+const k = KIT.link;
+---
+
+<section class="x-ink k-link" id="step-1" aria-labelledby="k-step1-title" data-k-base={baseLink} data-k-campaign={CAMPAIGN}>
+  <div class="x-wrap k-link-in">
+    <div class="x-reveal"><SectionHead eyebrow={k.eyebrow} title={k.title} id="k-step1-title" /></div>
+    <div class="k-link-grid">
+      <div class="k-field">
+        <label for="k-org" class="k-label">{k.label}</label>
+        <input id="k-org" class="k-input" type="text" name="organisation" autocomplete="organization" maxlength="80" placeholder={k.placeholder} />
+        <p class="k-helper">{k.helper}</p>
+      </div>
+      <div class="k-out">
+        <p class="k-label" id="k-out-label">{k.outputLabel}</p>
+        <output id="k-link-out" class="k-linkout" for="k-org" aria-labelledby="k-out-label" data-k-link>{baseLink}</output>
+        <button type="button" class="x-btn x-btn-yellow k-copy" data-copy-from="#k-link-out" data-copy-link hidden>{k.copy}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .k-link-in { padding-block: clamp(3.5rem, 8vw, 7rem); }
+  .k-link-grid { display: grid; gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  @media (min-width: 900px) { .k-link-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(3rem, 6vw, 6rem); } }
+  .k-label {
+    display: block;
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .k-input {
+    width: 100%;
+    min-height: 64px;
+    padding: 0.5rem 0;
+    background: transparent;
+    color: var(--paper);
+    border: 0;
+    border-bottom: 3px solid var(--paper);
+    border-radius: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.7rem, 1rem + 2.4vw, 3rem);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .k-input::placeholder { color: color-mix(in srgb, var(--paper) 55%, var(--ink)); opacity: 1; }
+  .k-input:focus-visible { outline: 3px solid var(--c-yellow); outline-offset: 6px; border-radius: 0; }
+  .k-helper { margin: 1.25rem 0 0; max-width: 46ch; font-size: var(--fs-300); line-height: 1.55; color: color-mix(in srgb, var(--paper) 82%, var(--ink)); }
+  .k-linkout {
+    display: block;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--paper) 45%, var(--ink));
+    background: color-mix(in srgb, var(--paper) 6%, var(--ink));
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .k-copy[hidden] { display: none; }
+  .k-copy { min-width: 11rem; justify-content: center; }
+</style>

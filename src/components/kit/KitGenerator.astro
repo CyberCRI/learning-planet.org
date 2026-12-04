@@ -1,0 +1,10 @@
+---
+/** Loads the ring and post-image generators (src/scripts/kit-generator.ts) and gives them the card data. */
+import { cardSessions, CARD_TEXT } from '~/data/kit';
+const data = JSON.stringify({ sessions: cardSessions, text: CARD_TEXT }).replace(/</g, '\\u003c');
+---
+
+<script type="application/json" id="k-card-data" set:html={data} />
+<script>
+  import '~/scripts/kit-generator';
+</script>

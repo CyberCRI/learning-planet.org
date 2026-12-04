@@ -1,0 +1,149 @@
+---
+/**
+ * Part 2 of "Speaking or hosting?": the personalised post image and the ready post. The role,
+ * language and session controls here are the ones KitScript already drives (data-k-role,
+ * data-k-blang, #k-b-session); the canvas drawing is in src/scripts/kit-generator.ts.
+ * Without JavaScript the generator is hidden and both generic posts stay readable.
+ */
+import { KIT, sessionGroups, badgePosts } from '~/data/kit';
+
+interface Props {
+  baseLink: string;
+}
+const { baseLink } = Astro.props;
+const c = KIT.badges.card;
+const b = KIT.badges;
+const roles = [
+  { id: 'speaker', name: c.speaker },
+  { id: 'host', name: c.host },
+] as const;
+const langs = [
+  { id: 'en', name: 'English', lang: 'en' },
+  { id: 'fr', name: 'Français', lang: 'fr' },
+] as const;
+const formats = [
+  { id: 'square', name: c.square, dims: '1200 × 1200' },
+  { id: 'portrait', name: c.portrait, dims: '1080 × 1350' },
+] as const;
+const generic = (role: 'speaker' | 'host') => badgePosts[role][''].replace('{link}', baseLink);
+---
+
+<div class="k-card">
+  <h3 class="k-h3">{c.title}</h3>
+
+  <div class="k-c-grid">
+    <div class="k-c-controls" data-gen-js hidden>
+      <div class="k-c-ctl">
+        <p class="k-b-label" id="k-b-role-l">{c.roleLabel}</p>
+        <div class="k-toggle" role="group" aria-labelledby="k-b-role-l" data-k-role hidden>
+          {roles.map((r, i) => (
+            <button type="button" class="k-toggle-btn" data-role={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button>
+          ))}
+        </div>
+      </div>
+      <div class="k-c-ctl">
+        <p class="k-b-label" id="k-b-lang-l">{c.langLabel}</p>
+        <div class="k-toggle" role="group" aria-labelledby="k-b-lang-l" data-k-blang hidden>
+          {langs.map((l, i) => (
+            <button type="button" class="k-toggle-btn" data-lang={l.id} lang={l.lang} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button>
+          ))}
+        </div>
+      </div>
+      <div class="k-c-ctl k-c-wide" data-k-session-wrap hidden>
+        <label class="k-b-label" for="k-b-session">{c.sessionLabel}</label>
+        <select id="k-b-session" class="k-select" data-k-session>
+          <option value="">{c.noSession}</option>
+          {sessionGroups.map((g) => (
+            <optgroup label={g.label}>
+              {g.options.map((o) => <option value={o.id}>{o.text}</option>)}
+            </optgroup>
+          ))}
+        </select>
+        <p class="k-b-helper">{c.sessionHelper}</p>
+      </div>
+      <div class="k-c-ctl k-c-wide">
+        <label class="k-b-label" for="k-c-name" data-card-name-label data-speaker={c.nameLabel} data-host={c.orgLabel}>{c.nameLabel}</label>
+        <input id="k-c-name" class="k-input" type="text" maxlength="60" autocomplete="off" data-card-name />
+      </div>
+      <div class="k-c-ctl k-c-wide">
+        <label class="k-b-label" for="k-c-org">{c.roleOrgLabel} <span class="k-opt">({c.optional})</span></label>
+        <input id="k-c-org" class="k-input" type="text" maxlength="90" autocomplete="off" data-card-org />
+      </div>
+      <div class="k-c-ctl">
+        <p class="k-b-label" id="k-c-fmt-l">{c.formatLabel}</p>
+        <div class="k-toggle" role="group" aria-labelledby="k-c-fmt-l">
+          {formats.map((f, i) => (
+            <button type="button" class="k-toggle-btn" data-fmt={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.name}</button>
+          ))}
+        </div>
+      </div>
+      <p class="k-b-helper k-c-wide k-c-note">{c.photoNote}</p>
+    </div>
+
+    <div class="k-c-stage" data-gen-js hidden>
+      <canvas class="k-c-canvas" width="1200" height="1200" data-card-canvas role="img" aria-label={c.previewAlt}></canvas>
+      <button type="button" class="x-btn k-c-dl" data-card-download>{c.download}</button>
+    </div>
+  </div>
+
+  <h3 class="k-h3 k-c-post-h">{b.postTitle}</h3>
+  <div class="k-b-post">
+    <details class="k-bpost" open>
+      <summary>{b.read}</summary>
+      <pre id="post-badge" data-role="speaker">{generic('speaker')}</pre>
+      <pre id="post-badge-host" data-nojs-only>{generic('host')}</pre>
+    </details>
+    <button type="button" class="x-btn k-b-copy" data-copy-from="#post-badge" data-copy-label="Speaker and host post" hidden>{b.copy}</button>
+  </div>
+</div>
+
+<style>
+  .k-card { margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .k-h3 { font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); text-transform: uppercase; letter-spacing: -0.005em; padding-top: 1rem; border-top: 1px solid var(--ink); margin: 0 0 1.75rem; }
+  .k-c-post-h { margin-top: clamp(3rem, 6vw, 5rem); }
+  .k-c-grid { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .k-c-grid:has(> [hidden]) { display: block; }
+  .k-c-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; }
+  .k-c-ctl { min-width: 0; }
+  .k-c-wide { flex: 1 1 100%; }
+  .k-b-label { display: block; margin: 0 0 0.6rem; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-300); text-transform: uppercase; letter-spacing: 0.16em; }
+  .k-opt { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-body); font-weight: 400; color: var(--ink-soft); }
+  .k-b-helper { margin: 0.5rem 0 0; font-size: var(--fs-300); color: var(--ink-soft); }
+  .k-input {
+    display: block; width: 100%; min-height: 48px; padding: 0.5rem 0.9rem; background: var(--paper); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 0; font-family: var(--font-body, inherit); font-size: 1rem;
+  }
+  .k-input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .k-toggle { display: inline-flex; border: 2px solid var(--ink); max-width: 100%; }
+  .k-toggle-btn { min-height: 44px; min-width: 0; padding: 0.4rem 1.1rem; white-space: nowrap; background: transparent; color: var(--ink); border: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-400); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+  .k-toggle-btn + .k-toggle-btn { border-left: 2px solid var(--ink); }
+  .k-toggle-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .k-toggle-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; z-index: 1; position: relative; }
+  .k-select {
+    display: block; width: 100%; max-width: 100%; min-height: 48px; padding: 0.5rem 2.75rem 0.5rem 0.9rem;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230b2b33' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center;
+    color: var(--ink); border: 2px solid var(--ink); border-radius: 0; appearance: none;
+    font-family: var(--font-body, inherit); font-size: 1rem; text-overflow: ellipsis; cursor: pointer;
+  }
+  .k-select:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  .k-c-stage { display: grid; gap: 1.25rem; justify-items: start; min-width: 0; }
+  .k-c-canvas { display: block; width: 100%; height: auto; max-width: 680px; background: var(--paper); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+  .k-c-note { margin: 0; }
+  .k-c-dl { min-width: 12rem; justify-content: center; }
+
+  .k-b-post { display: grid; gap: 1.25rem; justify-items: start; max-width: 46rem; }
+  .k-bpost { width: 100%; border: 1px solid var(--ink); }
+  .k-bpost summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 1rem; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .k-bpost summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .k-bpost pre { margin: 0; padding: 1rem 1.25rem 1.25rem; border-top: 1px solid var(--line-strong); white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: var(--fs-400); line-height: 1.55; }
+  .k-b-copy { min-width: 11rem; justify-content: center; min-height: 48px; }
+
+  @media (max-width: 899px) {
+    .k-c-grid { grid-template-columns: minmax(0, 1fr); }
+    .k-c-ctl { max-width: 100%; }
+    .k-toggle-btn { min-width: 0; padding-inline: 0.8rem; letter-spacing: 0.04em; font-size: var(--fs-300); }
+    .k-c-dl { width: 100%; }
+  }
+</style>

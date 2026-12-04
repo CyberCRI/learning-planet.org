@@ -1,0 +1,156 @@
+---
+/** The kit's only script: personalised link, copy buttons, poster and badge language, badge role and session. No dependencies, no tracking. */
+---
+
+<script>
+  const KEY = 'lpf27-kit-organisation';
+  const root = document.documentElement;
+  root.classList.add('k-js');
+
+  const sec = document.querySelector<HTMLElement>('[data-k-base]');
+  const input = document.getElementById('k-org') as HTMLInputElement | null;
+  const live = document.getElementById('k-live');
+
+  const slug = (name: string) =>
+    name
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60)
+      .replace(/-+$/g, '');
+
+  const linkFor = (name: string) => {
+    const base = sec?.dataset.kBase ?? '';
+    const s = slug(name);
+    return s ? `${base}&mtm_source=${s}` : base;
+  };
+
+  let renderBadges = () => {};
+  const render = () => {
+    const link = linkFor(input?.value ?? '');
+    document.querySelectorAll('[data-k-link]').forEach((el) => (el.textContent = link));
+    renderBadges();
+  };
+
+  if (input) {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) input.value = saved;
+    } catch {}
+    input.addEventListener('input', () => {
+      render();
+      try {
+        localStorage.setItem(KEY, input.value);
+      } catch {}
+    });
+    render();
+  }
+
+  /* copy */
+  const fallbackCopy = (text: string) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {}
+    ta.remove();
+    return ok;
+  };
+  const copyText = async (text: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    return fallbackCopy(text);
+  };
+
+  const timers = new WeakMap<HTMLElement, number>();
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy], button[data-copy-from]').forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      const from = btn.dataset.copyFrom;
+      const text = from ? (document.querySelector(from)?.textContent ?? '') : (btn.dataset.copy ?? '');
+      const ok = await copyText(text.trim());
+      if (!ok) return;
+      const label = btn.firstChild as Text;
+      const original = btn.dataset.label ?? (btn.dataset.label = label.textContent ?? '');
+      label.textContent = 'Copied';
+      if (live) {
+        live.textContent = '';
+        window.setTimeout(() => (live.textContent = `Copied${btn.dataset.copyLabel ? ': ' + btn.dataset.copyLabel : ''}`), 30);
+      }
+      clearTimeout(timers.get(btn));
+      timers.set(
+        btn,
+        window.setTimeout(() => {
+          label.textContent = original;
+          if (live) live.textContent = '';
+        }, 2000),
+      );
+    });
+  });
+
+  /* poster and badge language: one shared state */
+  const toggles = Array.from(document.querySelectorAll<HTMLElement>('[data-k-lang], [data-k-blang]'));
+  const pSets = document.querySelectorAll<HTMLElement>('.k-pset');
+  const bSets = document.querySelectorAll<HTMLElement>('.k-bset');
+  let lang = 'en';
+  let role = 'speaker';
+  const press = (group: Element | null, attr: 'lang' | 'role', value: string) =>
+    group?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
+  const showLang = (next: string) => {
+    lang = next;
+    pSets.forEach((s) => (s.hidden = s.dataset.set !== lang));
+    bSets.forEach((s) => (s.hidden = s.dataset.lang !== lang || s.dataset.role !== role));
+    toggles.forEach((t) => press(t, 'lang', lang));
+  };
+  toggles.forEach((t) => {
+    t.hidden = false;
+    t.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (b?.dataset.lang) showLang(b.dataset.lang);
+    });
+  });
+
+  /* badges: role, session, post */
+  const roleToggle = document.querySelector<HTMLElement>('[data-k-role]');
+  const select = document.getElementById('k-b-session') as HTMLSelectElement | null;
+  const postEl = document.getElementById('post-badge');
+  const dataEl = document.getElementById('k-badge-data');
+  if (roleToggle && select && postEl && dataEl) {
+    const posts = JSON.parse(dataEl.textContent ?? '{}').posts as Record<string, Record<string, string>>;
+    document.querySelectorAll('[data-nojs-only]').forEach((el) => el.remove());
+    roleToggle.hidden = false;
+    document.querySelector<HTMLElement>('[data-k-session-wrap]')!.hidden = false;
+    renderBadges = () => {
+      const id = select.value;
+      let link = `${linkFor(input?.value ?? '')}&mtm_content=${role}`;
+      if (id) link += `#${id}`;
+      const tpl = posts[role][id] ?? posts[role][''];
+      postEl.textContent = tpl.replace('{link}', link);
+    };
+    const showRole = (next: string) => {
+      role = next;
+      press(roleToggle, 'role', role);
+      showLang(lang);
+      renderBadges();
+    };
+    roleToggle.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button');
+      if (b?.dataset.role) showRole(b.dataset.role);
+    });
+    select.addEventListener('change', renderBadges);
+    showRole('speaker');
+  } else {
+    showLang('en');
+  }
+</script>
