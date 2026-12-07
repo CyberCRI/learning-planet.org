@@ -17,9 +17,6 @@ const heldRoutes = [];
 if (!show.programme) heldRoutes.push('programme', 'event');
 if (!show.speakers) heldRoutes.push('speakers', 'speaker');
 if (!show.partners) heldRoutes.push('partners');
-// Temporary team-review previews — always out of the sitemap (pages are also
-// noindexed). Remove together with src/pages/design-lab/.
-heldRoutes.push('design-lab');
 // partner kit — shared by direct link, noindexed
 heldRoutes.push('kit');
 // There is no French Programme page: /fr/programme/ only redirects to the
