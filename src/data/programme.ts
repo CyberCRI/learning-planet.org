@@ -433,7 +433,7 @@ export const sessions: ProgrammeSession[] = [
     speakers: [{ name: 'Iliana Grosse-Buening' }, { name: 'Alina Kukarina' }],
     description: [
       'What happens when we bring everyone who has a stake in the future of AI around the same table? In this four-hour online simulation, participants will become delegates at the fictional 2035 AI for Flourishing Assembly, representing technology companies, governments, investors, educators or civil society. They will develop their delegation’s position, negotiate with other groups and build alliances to agree on three commitments for a future in which AI serves people and the planet.',
-      'No AI or policy background is required. Participation is by application.',
+      'No AI or policy background is required. Participation is by application; those who complete the simulation will receive a certificate of completion.',
     ],
     registration: { url: 'https://luma.com/deeply-cbii', note: 'By application' },
   },
