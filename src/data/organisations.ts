@@ -92,6 +92,11 @@ export const organisations: Organisation[] = [
     logo: { src: 'partners/hosts/ja-worldwide.webp', width: 281, height: 96 },
   },
   {
+    id: 'janai',
+    name: 'JanAI',
+    logo: { src: 'partners/hosts/janai.webp', width: 88, height: 96 },
+  },
+  {
     id: 'learning-planet-institute',
     name: 'Learning Planet Institute',
     logo: { src: 'partners/hosts/learning-planet-institute.webp', width: 104, height: 96 },

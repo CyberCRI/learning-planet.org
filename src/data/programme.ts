@@ -30,7 +30,7 @@
  */
 
 /** Shown on the page as "Last updated". Bump it whenever a session changes. */
-export const PROGRAMME_LAST_UPDATED = '2026-12-04';
+export const PROGRAMME_LAST_UPDATED = '2026-12-07';
 
 /**
  * What the pages print for each session (team decision of 2 December 2026).
@@ -344,7 +344,7 @@ export const sessions: ProgrammeSession[] = [
     kind: 'session',
     title: 'Strong Foundations or Flourishing Lives? Why Education Doesn’t Have to Choose',
     hostedBy:
-      'members of the OECD Education for Human Flourishing coalition, including Cambridge, HundrED, the International Baccalaureate, the Learning Planet Institute, the OECD, Salzburg Global Seminar and Teach For All',
+      'members of the OECD Education for Human Flourishing coalition, including Cambridge, HundrED, the International Baccalaureate, the Learning Planet Institute, the OECD, Salzburg Global and Teach For All',
     hosts: [
       'cambridge',
       'hundred',
@@ -370,7 +370,7 @@ export const sessions: ProgrammeSession[] = [
     kind: 'session',
     title: 'Flourishing in Adversity: Reimagining Learning Ecosystems in the Age of AI',
     hostedBy: 'Dream a Dream and the Learning Planet Institute, with Deeply Human and JanAI',
-    hosts: ['dream-a-dream', 'learning-planet-institute', 'deeply-human'],
+    hosts: ['dream-a-dream', 'learning-planet-institute', 'deeply-human', 'janai'],
     speakers: [
       { name: 'Sreehari Ravindranath' },
       { name: 'Madan Padaki' },

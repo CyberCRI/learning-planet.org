@@ -39,6 +39,7 @@ const FILES = {
   ifrc: 'IFRC.png',
   'international-baccalaureate': 'International Baccalaureate (in cooperation with).png',
   'ja-worldwide': 'JA Worldwide.png',
+  janai: 'JanAI.png',
   'learning-planet-institute': 'Learning Planet Institute.png',
   'loveforce-foundation': 'LoveForce Foundation.png',
   'million-peacemakers': 'Million Peacemakers.png',
