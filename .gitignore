@@ -44,7 +44,8 @@ src/assets/brand/main-hero.webp
 # poster generation — the script (scripts/generate-posters.mjs) IS tracked,
 # but its source artwork and rendered outputs are heavy and regenerable.
 poster-art/
-posters/
+# Root folder only: public/kit/posters/ holds the kit downloads and must be tracked.
+/posters/
 
 # local source material & internal working docs — NOT for the public repo
 # (contain unpublished/draft festival content; keep on disk only)
