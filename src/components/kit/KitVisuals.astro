@@ -1,5 +1,5 @@
 ---
-/** Step 3: posters (English / French), the teaser film, the logos, and two small links. */
+/** Visuals: posters (English / French), the teaser film, the logos, and two small links. */
 import SectionHead from '~/components/ui/SectionHead.astro';
 import { KIT, posters, logos, film } from '~/data/kit';
 import { withBase } from '~/lib/paths';
@@ -12,9 +12,9 @@ const langs = [
 const rows = [1, 2];
 ---
 
-<section class="k-visual" id="step-3" aria-labelledby="k-step3-title">
+<section class="k-visual" id="visuals" aria-labelledby="k-visuals-title">
   <div class="x-wrap">
-    <SectionHead eyebrow={v.eyebrow} title={v.title} id="k-step3-title" />
+    <SectionHead eyebrow={v.eyebrow} title={v.title} id="k-visuals-title" />
 
     <!-- Posters -->
     <div class="k-sub k-posters" data-k-posters>
@@ -109,7 +109,8 @@ const rows = [1, 2];
 </section>
 
 <style>
-  .k-visual { padding-block: clamp(4rem, 8vw, 7rem); border-top: 1px solid var(--ink); }
+  /* first section after the page head: no top border, the page-head rule already separates them */
+  .k-visual { padding-block: clamp(4rem, 8vw, 7rem); }
   .k-sub { margin-top: clamp(3.5rem, 7vw, 6rem); }
   .k-sub:first-of-type { margin-top: 0; }
   .k-sub-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }

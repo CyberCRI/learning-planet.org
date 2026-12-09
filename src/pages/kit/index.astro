@@ -6,12 +6,8 @@
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHead from '~/components/ui/PageHead.astro';
 import RegisterBand from '~/components/ui/RegisterBand.astro';
-import KitLink from '~/components/kit/KitLink.astro';
-import KitQuestions from '~/components/kit/KitQuestions.astro';
 import KitVisuals from '~/components/kit/KitVisuals.astro';
 import KitBadges from '~/components/kit/KitBadges.astro';
-import KitFacts from '~/components/kit/KitFacts.astro';
-import KitTimeline from '~/components/kit/KitTimeline.astro';
 import KitScript from '~/components/kit/KitScript.astro';
 import { KIT, CAMPAIGN, FORMAT_IN_PERSON, FORMAT_ONLINE } from '~/data/kit';
 import { EDITION } from '~/site';
@@ -19,7 +15,7 @@ import { localizedPath } from '~/i18n/utils';
 
 const locale = 'en';
 const origin = (Astro.site ?? new URL('https://learning-planet.org')).origin;
-// Link with the campaign only; the script appends &mtm_source=<slug> as the partner types.
+// Link with the campaign only; KitScript appends &mtm_content=<role> and the session anchor.
 const baseLink = `${origin}${localizedPath('programme', locale)}?mtm_campaign=${CAMPAIGN}`;
 ---
 
@@ -29,12 +25,8 @@ const baseLink = `${origin}${localizedPath('programme', locale)}?mtm_campaign=${
     <p>{FORMAT_IN_PERSON}</p>
     <p>{FORMAT_ONLINE}</p>
   </PageHead>
-  <KitLink baseLink={baseLink} />
-  <KitQuestions baseLink={baseLink} />
   <KitVisuals />
   <KitBadges baseLink={baseLink} />
-  <KitFacts />
-  <KitTimeline />
   <RegisterBand locale={locale} />
   <p class="visually-hidden" id="k-live" role="status" aria-live="polite"></p>
   <KitScript />

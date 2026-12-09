@@ -254,12 +254,12 @@ export const facts = {
 export const KIT = {
   title: 'Communication kit',
   metaDescription:
-    'Six questions guide the Learning Planet Festival 2027. Choose one, share it with your community, and invite them to the online sessions on 27–29 January.',
+    'Posters, the teaser film and the logos of the Learning Planet Festival 2027, with a profile-photo ring and a post image for speakers and hosts.',
   head: {
-    eyebrow: 'Communication kit',
-    title: 'One question each',
+    eyebrow: EDITION.label,
+    title: 'Communication kit',
     intro:
-      'Six questions guide the Learning Planet Festival 2027. Choose one, share it with your community, and invite them to the online sessions on 27–29 January. They are free and open to all.',
+      'Posters, the teaser film and the festival logos, ready to download. Speakers and hosts can also make a profile-photo ring and a post image.',
   },
   link: {
     eyebrow: 'Step 1',
@@ -279,8 +279,8 @@ export const KIT = {
     read: 'Read the post',
   },
   visual: {
-    eyebrow: 'Step 3',
-    title: 'Add a visual',
+    eyebrow: 'Downloads',
+    title: 'Visuals and logos',
     posters: 'Posters',
     langLabel: 'Poster language',
     download: 'Download PNG',

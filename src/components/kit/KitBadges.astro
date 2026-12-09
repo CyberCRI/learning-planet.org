@@ -19,7 +19,7 @@ const b = KIT.badges;
 const data = JSON.stringify({ posts: badgePosts }).replace(/</g, '\\u003c');
 ---
 
-<section class="k-badges" id="badges" aria-labelledby="k-badges-title" data-k-badges>
+<section class="k-badges" id="badges" aria-labelledby="k-badges-title" data-k-badges data-k-base={baseLink}>
   <div class="x-wrap" data-k-gen data-icon={withBase('icon-512.png')} data-wordmark={withBase('kit/card/wordmark.png')} data-loaded={b.ring.loaded} data-not-image={b.ring.notImage}>
     <SectionHead eyebrow={b.eyebrow} title={b.title} id="k-badges-title" />
     <p class="k-b-intro">{b.intro}</p>
