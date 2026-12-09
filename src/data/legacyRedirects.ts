@@ -36,7 +36,8 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
 
   // FR regional "festival de l'apprendre" pages → French home
   'festival-de-lapprendre': '/fr/',
-  'fr/festival-de-lapprendre': '/fr/',
+  // No 'fr/festival-de-lapprendre' entry: a real page lives at that address
+  // (src/pages/fr/festival-de-lapprendre/index.astro). A stub here would write the same file.
   'festival-de-lapprendre-brest': '/fr/',
   'fr/festival-de-lapprendre-brest': '/fr/',
   'festival-de-lapprendre-lyon-2': '/fr/',
