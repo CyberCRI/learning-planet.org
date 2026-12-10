@@ -1,18 +1,13 @@
 ---
 /**
- * Part 2 of "Speaking or hosting?": the personalised post image and the ready post. The role,
- * language and session controls here are the ones KitScript already drives (data-k-role,
- * data-k-blang, #k-b-session); the canvas drawing is in src/scripts/kit-generator.ts.
- * Without JavaScript the generator is hidden and both generic posts stay readable.
+ * Part 2 of "Speaking or hosting?": the personalised post image. The role, language and
+ * session controls here are the ones KitScript already drives (data-k-role, data-k-blang,
+ * #k-b-session); the canvas drawing is in src/scripts/kit-generator.ts.
+ * Without JavaScript the generator is hidden.
  */
-import { KIT, sessionGroups, badgePosts } from '~/data/kit';
+import { KIT, sessionGroups } from '~/data/kit';
 
-interface Props {
-  baseLink: string;
-}
-const { baseLink } = Astro.props;
 const c = KIT.badges.card;
-const b = KIT.badges;
 const roles = [
   { id: 'speaker', name: c.speaker },
   { id: 'host', name: c.host },
@@ -25,7 +20,6 @@ const formats = [
   { id: 'square', name: c.square, dims: '1200 × 1200' },
   { id: 'portrait', name: c.portrait, dims: '1080 × 1350' },
 ] as const;
-const generic = (role: 'speaker' | 'host') => badgePosts[role][''].replace('{link}', baseLink);
 ---
 
 <div class="k-card">
@@ -85,22 +79,11 @@ const generic = (role: 'speaker' | 'host') => badgePosts[role][''].replace('{lin
       <button type="button" class="x-btn k-c-dl" data-card-download>{c.download}</button>
     </div>
   </div>
-
-  <h3 class="k-h3 k-c-post-h">{b.postTitle}</h3>
-  <div class="k-b-post">
-    <details class="k-bpost" open>
-      <summary>{b.read}</summary>
-      <pre id="post-badge" data-role="speaker">{generic('speaker')}</pre>
-      <pre id="post-badge-host" data-nojs-only>{generic('host')}</pre>
-    </details>
-    <button type="button" class="x-btn k-b-copy" data-copy-from="#post-badge" data-copy-label="Speaker and host post" hidden>{b.copy}</button>
-  </div>
 </div>
 
 <style>
   .k-card { margin-top: clamp(3.5rem, 7vw, 6rem); }
   .k-h3 { font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); text-transform: uppercase; letter-spacing: -0.005em; padding-top: 1rem; border-top: 1px solid var(--ink); margin: 0 0 1.75rem; }
-  .k-c-post-h { margin-top: clamp(3rem, 6vw, 5rem); }
   .k-c-grid { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
   .k-c-grid:has(> [hidden]) { display: block; }
   .k-c-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; }
@@ -132,13 +115,6 @@ const generic = (role: 'speaker' | 'host') => badgePosts[role][''].replace('{lin
   .k-c-canvas { display: block; width: 100%; height: auto; max-width: 680px; background: var(--paper); outline: 1px solid var(--line-strong); outline-offset: -1px; }
   .k-c-note { margin: 0; }
   .k-c-dl { min-width: 12rem; justify-content: center; }
-
-  .k-b-post { display: grid; gap: 1.25rem; justify-items: start; max-width: 46rem; }
-  .k-bpost { width: 100%; border: 1px solid var(--ink); }
-  .k-bpost summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 1rem; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
-  .k-bpost summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .k-bpost pre { margin: 0; padding: 1rem 1.25rem 1.25rem; border-top: 1px solid var(--line-strong); white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: var(--fs-400); line-height: 1.55; }
-  .k-b-copy { min-width: 11rem; justify-content: center; min-height: 48px; }
 
   @media (max-width: 899px) {
     .k-c-grid { grid-template-columns: minmax(0, 1fr); }

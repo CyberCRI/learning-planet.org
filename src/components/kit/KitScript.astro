@@ -27,11 +27,9 @@
     return s ? `${base}&mtm_source=${s}` : base;
   };
 
-  let renderBadges = () => {};
   const render = () => {
     const link = linkFor(input?.value ?? '');
     document.querySelectorAll('[data-k-link]').forEach((el) => (el.textContent = link));
-    renderBadges();
   };
 
   if (input) {
@@ -121,34 +119,21 @@
     });
   });
 
-  /* badges: role, session, post */
+  /* badges: role and session; the post image reads both from the DOM (src/scripts/kit-generator.ts) */
   const roleToggle = document.querySelector<HTMLElement>('[data-k-role]');
   const select = document.getElementById('k-b-session') as HTMLSelectElement | null;
-  const postEl = document.getElementById('post-badge');
-  const dataEl = document.getElementById('k-badge-data');
-  if (roleToggle && select && postEl && dataEl) {
-    const posts = JSON.parse(dataEl.textContent ?? '{}').posts as Record<string, Record<string, string>>;
-    document.querySelectorAll('[data-nojs-only]').forEach((el) => el.remove());
+  if (roleToggle && select) {
     roleToggle.hidden = false;
     document.querySelector<HTMLElement>('[data-k-session-wrap]')!.hidden = false;
-    renderBadges = () => {
-      const id = select.value;
-      let link = `${linkFor(input?.value ?? '')}&mtm_content=${role}`;
-      if (id) link += `#${id}`;
-      const tpl = posts[role][id] ?? posts[role][''];
-      postEl.textContent = tpl.replace('{link}', link);
-    };
     const showRole = (next: string) => {
       role = next;
       press(roleToggle, 'role', role);
       showLang(lang);
-      renderBadges();
     };
     roleToggle.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
       if (b?.dataset.role) showRole(b.dataset.role);
     });
-    select.addEventListener('change', renderBadges);
     showRole('speaker');
   } else {
     showLang('en');

@@ -1,14 +1,14 @@
 ---
 /**
  * Speakers and hosts: two in-browser generators, a profile-photo ring (KitRing) and a personalised
- * post image (KitCard), plus the ready post. Copy and data: src/data/kit.ts. The photo never
- * leaves the browser. Script: KitScript (role, language, session, copy) and KitGenerator (canvas).
+ * post image (KitCard). Copy and data: src/data/kit.ts. The photo never leaves the browser.
+ * Script: KitScript (role, language, session) and KitGenerator (canvas).
  */
 import SectionHead from '~/components/ui/SectionHead.astro';
 import KitRing from '~/components/kit/KitRing.astro';
 import KitCard from '~/components/kit/KitCard.astro';
 import KitGenerator from '~/components/kit/KitGenerator.astro';
-import { KIT, badgePosts } from '~/data/kit';
+import { KIT } from '~/data/kit';
 import { withBase } from '~/lib/paths';
 
 interface Props {
@@ -16,7 +16,6 @@ interface Props {
 }
 const { baseLink } = Astro.props;
 const b = KIT.badges;
-const data = JSON.stringify({ posts: badgePosts }).replace(/</g, '\\u003c');
 ---
 
 <section class="k-badges" id="badges" aria-labelledby="k-badges-title" data-k-badges data-k-base={baseLink}>
@@ -25,13 +24,13 @@ const data = JSON.stringify({ posts: badgePosts }).replace(/</g, '\\u003c');
     <p class="k-b-intro">{b.intro}</p>
     <p class="visually-hidden" role="status" aria-live="polite" data-gen-status></p>
     <KitRing />
-    <KitCard baseLink={baseLink} />
-    <script type="application/json" id="k-badge-data" set:html={data} />
+    <KitCard />
   </div>
   <KitGenerator />
 </section>
 
 <style>
-  .k-badges { padding-block: clamp(4rem, 8vw, 7rem); border-top: 1px solid var(--ink); }
+  /* first section after the page head: no top border, the page-head rule already separates them */
+  .k-badges { padding-block: clamp(4rem, 8vw, 7rem); }
   .k-b-intro { margin: 0 0 1rem; max-width: 52ch; font-size: var(--fs-500); line-height: 1.5; }
 </style>

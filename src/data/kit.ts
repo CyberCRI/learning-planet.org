@@ -324,7 +324,7 @@ export const KIT = {
       langLabel: 'Language',
       sessionLabel: 'Your session',
       noSession: 'Choose your session',
-      sessionHelper: 'Your session’s title, day and time go on the image and into the post below.',
+      sessionHelper: 'Your session’s title, day and time go on the image.',
       nameLabel: 'Your name',
       orgLabel: 'Your organisation',
       roleOrgLabel: 'Role and organisation',

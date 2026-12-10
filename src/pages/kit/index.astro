@@ -15,7 +15,7 @@ import { localizedPath } from '~/i18n/utils';
 
 const locale = 'en';
 const origin = (Astro.site ?? new URL('https://learning-planet.org')).origin;
-// Link with the campaign only; KitScript appends &mtm_content=<role> and the session anchor.
+// Link with the campaign only. Nothing on the page shows it since the ready post was removed; KitScript still reads it from data-k-base.
 const baseLink = `${origin}${localizedPath('programme', locale)}?mtm_campaign=${CAMPAIGN}`;
 ---
 
@@ -25,8 +25,8 @@ const baseLink = `${origin}${localizedPath('programme', locale)}?mtm_campaign=${
     <p>{FORMAT_IN_PERSON}</p>
     <p>{FORMAT_ONLINE}</p>
   </PageHead>
-  <KitVisuals />
   <KitBadges baseLink={baseLink} />
+  <KitVisuals />
   <RegisterBand locale={locale} />
   <p class="visually-hidden" id="k-live" role="status" aria-live="polite"></p>
   <KitScript />
