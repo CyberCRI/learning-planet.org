@@ -259,7 +259,7 @@ export const KIT = {
     eyebrow: EDITION.label,
     title: 'Communication kit',
     intro:
-      'Posters, the teaser film and the festival logos, ready to download. Speakers and hosts can also make a profile-photo ring and a post image.',
+      'Speakers and hosts can also make a profile-photo ring and a post image. You will also find below posters, the teaser film and the festival logos, ready to download.',
   },
   link: {
     eyebrow: 'Step 1',
