@@ -281,6 +281,8 @@ export const KIT = {
   visual: {
     eyebrow: 'Downloads',
     title: 'Visuals and logos',
+    aiNote: 'The posters and the teaser were created by the Learning Planet Institute with the help of AI.',
+    aiNoteLink: 'See the legal notice',
     posters: 'Posters',
     langLabel: 'Poster language',
     download: 'Download PNG',

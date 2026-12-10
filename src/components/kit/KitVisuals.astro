@@ -3,6 +3,7 @@
 import SectionHead from '~/components/ui/SectionHead.astro';
 import { KIT, posters, logos, film } from '~/data/kit';
 import { withBase } from '~/lib/paths';
+import { localizedPath } from '~/i18n/utils';
 
 const v = KIT.visual;
 const langs = [
@@ -15,6 +16,7 @@ const rows = [1, 2];
 <section class="k-visual" id="visuals" aria-labelledby="k-visuals-title">
   <div class="x-wrap">
     <SectionHead eyebrow={v.eyebrow} title={v.title} id="k-visuals-title" />
+    <p class="k-ai-note">{v.aiNote} <a href={localizedPath('legal-notice', 'en')}>{v.aiNoteLink}</a>.</p>
 
     <!-- Posters -->
     <div class="k-sub k-posters" data-k-posters>
@@ -128,6 +130,9 @@ const rows = [1, 2];
   .k-sub-head .k-h3 { border-top: 0; padding-top: 0; }
   .k-sub-head { padding-top: 1rem; }
   .k-meta { display: block; font-size: var(--fs-300); color: var(--ink-soft); line-height: 1.5; }
+  /* AI note: one quiet sentence under the section title */
+  .k-ai-note { margin: -1rem 0 0; max-width: 60ch; font-size: var(--fs-400); line-height: 1.5; color: var(--ink-soft); }
+  .k-ai-note a { color: inherit; text-underline-offset: 0.2em; }
 
   /* language toggle */
   .k-toggle { display: inline-flex; border: 2px solid var(--ink); }
