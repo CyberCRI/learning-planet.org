@@ -8,7 +8,7 @@ import { Image } from 'astro:assets';
 import PageHead from '~/components/ui/PageHead.astro';
 import RegisterBand from '~/components/ui/RegisterBand.astro';
 import lpiColour from '~/assets/brand/lpi-colour.png';
-import unesco from '~/assets/brand/unesco.svg';
+import unesco from '~/assets/brand/unesco-blue.svg';
 import { intro, organisers, sharedGoals } from '~/data/whoWeAre';
 import { timeline } from '~/data/timeline';
 import { team } from '~/data/team';
@@ -183,9 +183,6 @@ const orgs = [
   .w-logo :global(img) { height: 100%; width: auto; object-fit: contain; }
   .w-logo-unesco { height: 96px; }
   .w-logo-unesco :global(img) { height: 48px; }
-  .w-logo-unesco :global(img) {
-    filter: brightness(0);
-  }
   .w-logo:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   .w-org-name {
     font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem);

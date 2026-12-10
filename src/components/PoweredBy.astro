@@ -4,17 +4,18 @@
  * BRANDING RULE: LPI always first, UNESCO immediately next, in that order.
  *
  * Uses the OFFICIAL LPI logo (bubble emblem with "LEARNING PLANET INSTITUTE"
- * typeset across it, fully legible): the full-colour version on light grounds,
- * the monochrome-white version on dark grounds. UNESCO is the official wordmark
- * (tinted to ink on light, knocked to white on dark).
+ * typeset across it, fully legible) in full colour on both grounds: black
+ * lettering on light grounds, white lettering on dark grounds. UNESCO is the
+ * official logo in its blue version (#009EDB on a white backing) on both
+ * grounds, with no tint.
  *
  * `variant`: "light" (on light ground) | "dark" (on dark ground)
  * `size`: "sm" (footer) | "lg" (in-page feature) | "xl" (hero)
  */
 import { Image } from 'astro:assets';
 import lpiColour from '~/assets/brand/lpi-colour.png';
-import lpiWhite from '~/assets/brand/lpi-white.png';
-import unesco from '~/assets/brand/unesco.svg';
+import lpiColourOnDark from '~/assets/brand/lpi-colour-on-dark.png';
+import unesco from '~/assets/brand/unesco-blue.svg';
 import { LINKS } from '~/site';
 
 interface Props {
@@ -23,7 +24,7 @@ interface Props {
   size?: 'sm' | 'lg' | 'xl';
 }
 const { label, variant = 'light', size = 'sm' } = Astro.props;
-const lpi = variant === 'dark' ? lpiWhite : lpiColour;
+const lpi = variant === 'dark' ? lpiColourOnDark : lpiColour;
 ---
 
 <div class:list={['powered-by', variant, size]}>
@@ -97,23 +98,11 @@ const lpi = variant === 'dark' ? lpiWhite : lpiColour;
     font-size: var(--fs-500);
   }
 
-  /* Light grounds: LPI shows in full colour as-is; tint only UNESCO
-     (its source fill is white) to a dark ink so it's visible. */
-  .light .pb-unesco :global(img) {
-    filter: brightness(0) saturate(100%) invert(13%) sepia(28%) saturate(1100%) hue-rotate(150deg)
-      brightness(95%);
-    opacity: 0.9;
-  }
-
-  /* Dark grounds: LPI already uses the monochrome-white asset; just lift
-     UNESCO to white. */
+  /* Dark grounds: LPI uses the full-colour asset with white lettering. UNESCO
+     keeps its blue version: the SVG has its own white backing, so it needs no tint. */
   .dark .pb-label,
   .dark .pb-and {
     color: rgba(255, 255, 255, 0.72);
-  }
-  .dark .pb-unesco :global(img) {
-    filter: brightness(0) invert(1);
-    opacity: 0.95;
   }
 
   @media (max-width: 460px) {
