@@ -259,7 +259,7 @@ export const KIT = {
     eyebrow: EDITION.label,
     title: 'Communication kit',
     intro:
-      'Speakers and hosts can make a profile-photo ring and a post image. You will also find below posters, the teaser film and the festival logos, ready to download.',
+      'Speaking or hosting a session at the Learning Planet Festival? Use this kit to create visuals with your session details and share them with your network. You’ll also find the posters, teaser film and festival logos below, ready to download.',
   },
   link: {
     eyebrow: 'Step 1',
@@ -296,8 +296,8 @@ export const KIT = {
   },
   badges: {
     eyebrow: 'Speakers and hosts',
-    title: 'Speaking or hosting?',
-    intro: 'Wear the festival’s colours on your profile, then tell your network which session is yours.',
+    title: 'Create your visuals',
+    intro: 'Add the festival ring to your profile photo, then create a post image to announce your session to your network.',
     privacy: 'Your photo stays on your device. Nothing is uploaded.',
     ring: {
       title: 'Your profile photo',
