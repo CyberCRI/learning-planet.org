@@ -157,8 +157,8 @@
       "lineupTba": "Full line-up to be announced"
     },
     "timesNote": "All times are Paris time (CET). On online days, your own time is shown next to it when it differs.",
-    "expandAll": "Expand all",
-    "collapseAll": "Collapse all",
+    "showAll": "Show all descriptions",
+    "hideAll": "Hide all descriptions",
     "jumpToDayCompact": "Jump to day (compact)",
     "glanceTitle": "The online days at a glance",
     "glanceCaption": "Times are Paris time (CET). Your own time is shown in the list below.",

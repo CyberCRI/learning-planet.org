@@ -46,6 +46,12 @@ const rail = days.map((d) => ({
 
 const hasBody = (s: ProgrammeSession) =>
   paragraphs(s).length > 0 || !!s.notes?.length || !!s.links?.length || !!s.also?.length;
+
+/** Sessions of a day that open in place (breaks and rows without a body do not). */
+const openableCount = (dayId: string) =>
+  clustersFor(dayId)
+    .flatMap((c) => c.sessions)
+    .filter((s) => s.kind !== 'break' && hasBody(s)).length;
 ---
 
   <div class="rp-cream">
@@ -60,7 +66,6 @@ const hasBody = (s: ProgrammeSession) =>
             <time datetime={PROGRAMME_LAST_UPDATED}>{fullDate(PROGRAMME_LAST_UPDATED, locale)}</time>
           </p>
           <p>{t('programme.timesNote')}</p>
-          <button type="button" class="rp-toggle" id="rp-toggle" data-expand={t('programme.expandAll')} data-collapse={t('programme.collapseAll')} hidden>{t('programme.expandAll')}</button>
         </div>
       </div>
     </div>
@@ -103,10 +108,27 @@ const hasBody = (s: ProgrammeSession) =>
               <h2 id={`${day.id}-h`}>{day.title}</h2>
               {day.notice && <p class="rp-notice">{day.notice}</p>}
             </div>
-            <p class="rp-format">{online ? t('programme.formatOnline') : t('programme.formatInPerson')}</p>
+            <div class="rp-day-side">
+              <p class="rp-format">{online ? t('programme.formatOnline') : t('programme.formatInPerson')}</p>
+              {openableCount(day.id) >= 2 && (
+                <button
+                  type="button"
+                  class="rp-all"
+                  data-rp-all
+                  aria-expanded="false"
+                  aria-controls={`${day.id}-list`}
+                  data-show={t('programme.showAll')}
+                  data-hide={t('programme.hideAll')}
+                  hidden
+                >
+                  <span class="rp-all-mark" aria-hidden="true"></span>
+                  <span class="rp-all-label">{t('programme.showAll')}</span>
+                </button>
+              )}
+            </div>
           </header>
 
-          <ol class="rp-list e-reveal-tall">
+          <ol class="rp-list e-reveal-tall" id={`${day.id}-list`}>
             {clustersFor(day.id).map((c) => {
               const rows = c.sessions.map((s) => {
                 if (s.kind === 'break') {
@@ -244,23 +266,36 @@ const hasBody = (s: ProgrammeSession) =>
 
   <script is:inline>
     (function () {
-      var all = function () { return Array.prototype.slice.call(document.querySelectorAll('.rp-details')); };
-      var btn = document.getElementById('rp-toggle');
-      function label() {
-        var open = all().every(function (d) { return d.open; });
-        btn.textContent = open ? btn.dataset.collapse : btn.dataset.expand;
-        btn.setAttribute('aria-expanded', String(open));
-      }
-      if (btn) {
+      var slice = function (list) { return Array.prototype.slice.call(list); };
+      /* One button per day: show or hide the descriptions of that day's sessions. */
+      slice(document.querySelectorAll('[data-rp-all]')).forEach(function (btn) {
+        var day = btn.closest('.rp-day');
+        var text = btn.querySelector('.rp-all-label');
+        var items = function () { return slice(day.querySelectorAll('.rp-details')); };
+        function label() {
+          var open = items().every(function (d) { return d.open; });
+          text.textContent = open ? btn.dataset.hide : btn.dataset.show;
+          btn.setAttribute('aria-expanded', String(open));
+        }
         btn.hidden = false;
         btn.addEventListener('click', function () {
-          var open = !all().every(function (d) { return d.open; });
-          all().forEach(function (d) { d.open = open; });
+          var open = !items().every(function (d) { return d.open; });
+          items().forEach(function (d) { d.open = open; });
           label();
         });
-        all().forEach(function (d) { d.addEventListener('toggle', label); });
+        items().forEach(function (d) { d.addEventListener('toggle', label); });
         label();
-      }
+      });
+      /* Printing: every description is open on paper, then back to what the visitor had. */
+      var closedBeforePrint = [];
+      window.addEventListener('beforeprint', function () {
+        closedBeforePrint = slice(document.querySelectorAll('.rp-details:not([open])'));
+        closedBeforePrint.forEach(function (d) { d.open = true; });
+      });
+      window.addEventListener('afterprint', function () {
+        closedBeforePrint.forEach(function (d) { d.open = false; });
+        closedBeforePrint = [];
+      });
       function openHash() {
         var id = decodeURIComponent(location.hash.slice(1));
         var el = id && document.getElementById(id);
@@ -339,24 +374,6 @@ const hasBody = (s: ProgrammeSession) =>
   .rp-head-grid { display: grid; gap: 1.5rem; }
   .rp-intro { margin: 0; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); line-height: 1.4; max-width: 40ch; }
   .rp-meta p { margin: 0 0 0.4rem; font-size: var(--fs-300); color: var(--ink-soft); max-width: 46ch; }
-  .rp-toggle {
-    margin-top: 0.75rem;
-    min-height: 44px;
-    padding: 0.5rem 1.2rem;
-    background: transparent;
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: var(--fs-400);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-  }
-  .rp-toggle { transition: background-color 180ms var(--ease), color 180ms var(--ease); }
-  .rp-toggle:hover { background: var(--ink); color: var(--paper); }
-  .rp-toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .rp-toggle[hidden] { display: none; }
   @media (min-width: 900px) {
     .rp-head-grid { grid-template-columns: 1fr 1fr; align-items: end; column-gap: 3rem; }
     .rp-meta { justify-self: end; }
@@ -446,8 +463,16 @@ const hasBody = (s: ProgrammeSession) =>
     letter-spacing: 0.16em;
   }
   .rp-day-title h2 { font-size: clamp(1.6rem, 1rem + 2vw, 2.8rem); text-transform: uppercase; line-height: 0.95; }
-  .rp-format {
+  /* right side of the day header: the format, then the button that opens this day's descriptions */
+  .rp-day-side {
     grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+  }
+  .rp-format {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 600;
@@ -455,9 +480,35 @@ const hasBody = (s: ProgrammeSession) =>
     text-transform: uppercase;
     letter-spacing: 0.14em;
   }
+  .rp-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.4rem 0;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-300);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+  }
+  .rp-all[hidden] { display: none; }
+  .rp-all-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .rp-all:hover .rp-all-label { text-decoration-thickness: 3px; }
+  .rp-all:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  /* the same plus / minus mark as the session rows */
+  .rp-all-mark { position: relative; flex: none; width: 1.1rem; height: 1.1rem; }
+  .rp-all-mark::before, .rp-all-mark::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; height: 2px; background: var(--ink); }
+  .rp-all-mark::after { transform: rotate(90deg); transition: transform 180ms var(--ease); }
+  .rp-all[aria-expanded='true'] .rp-all-mark::after { transform: rotate(0); }
   @media (min-width: 900px) {
     .rp-day-head { grid-template-columns: auto 1fr auto; }
-    .rp-format { grid-column: auto; text-align: right; padding-bottom: 0.3rem; }
+    .rp-day-side { grid-column: auto; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; justify-content: flex-end; gap: 0; }
+    .rp-format { text-align: right; }
   }
   .rp-notice { margin: 0.6rem 0 0; font-size: var(--fs-500); }
 
@@ -559,7 +610,7 @@ const hasBody = (s: ProgrammeSession) =>
   }
   @media (prefers-reduced-motion: reduce) {
     .rp-chips, .rp-chips.is-on { transition: none; }
-    .rp-row::before, .rp-week a::before { transition: none; }
+    .rp-row::before, .rp-week a::before, .rp-all-mark::after { transition: none; }
   }
   /* ---------- Partners: the homepage grid, under the programme page's own title ---------- */
   .rp-partners { margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 3px solid var(--ink); }
