@@ -1,7 +1,10 @@
 ---
-/** Hero: generic logo, the page's single h1, and the circle composition (CSS only). */
+/** Hero: generic logo, the page's single h1, the co-organiser lockup, and the circle composition (CSS only). */
 import { Image } from 'astro:assets';
 import { fdaPage } from '~/data/festivalApprendre';
+import PoweredBy from '~/components/PoweredBy.astro';
+import { useTranslations } from '~/i18n/utils';
+const t = useTranslations('fr');
 ---
 
 <section class="x-band f-hero" id="f-top" aria-labelledby="f-title">
@@ -17,6 +20,9 @@ import { fdaPage } from '~/data/festivalApprendre';
         fetchpriority="high"
       />
       <h1 id="f-title">{fdaPage.headline}</h1>
+    </div>
+    <div class="f-hero-pb">
+      <PoweredBy label={t('common.poweredBy')} variant="light" size="sm" />
     </div>
     <div class="f-art" aria-hidden="true">
       <span class="f-art-tint"></span>
@@ -51,6 +57,14 @@ import { fdaPage } from '~/data/festivalApprendre';
     max-width: 19ch;
   }
 
+  /* co-organiser lockup, set like the one in the homepage hero: under the headline on one column,
+     top right above the art from 900px */
+  .f-hero-pb :global(.powered-by) { align-items: flex-start; text-align: left; gap: 0.35rem; }
+  .f-hero-pb :global(.pb-logos) { gap: 0.9rem; }
+  .f-hero-pb :global(.pb-lpi img) { height: 46px; }
+  .f-hero-pb :global(.pb-label),
+  .f-hero-pb :global(.pb-and) { color: var(--ink-soft); }
+
   /* circle composition: 1 unit = 1% of the square */
   .f-art { position: relative; width: min(100%, 440px); aspect-ratio: 1; justify-self: center; }
   .f-art > span { position: absolute; border-radius: 50%; }
@@ -67,8 +81,10 @@ import { fdaPage } from '~/data/festivalApprendre';
   .f-d-ink { left: 35%; top: 12.3%; width: 4%; height: 4%; background: var(--ink); }
 
   @media (min-width: 900px) {
-    .f-hero-in { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; column-gap: clamp(2rem, 5vw, 5rem); }
-    .f-art { width: 100%; justify-self: end; max-width: 500px; }
+    .f-hero-in { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: center; column-gap: clamp(2rem, 5vw, 5rem); row-gap: clamp(1rem, 2vw, 1.75rem); }
+    .f-hero-text { grid-column: 1; grid-row: 1 / span 2; }
+    .f-hero-pb { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; }
+    .f-art { grid-column: 2; grid-row: 2; width: 100%; justify-self: end; max-width: 500px; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -80,8 +96,9 @@ import { fdaPage } from '~/data/festivalApprendre';
     .f-art-tint { animation: f-pop 900ms var(--ease) both; }
     .f-art-ring { animation: f-ring 900ms 120ms var(--ease) both; }
     .f-art-core { animation: f-pop 900ms 220ms var(--ease) both; }
-    .f-hero-logo, #f-title { animation: f-rise 700ms var(--ease) both; }
+    .f-hero-logo, #f-title, .f-hero-pb { animation: f-rise 700ms var(--ease) both; }
     #f-title { animation-delay: 120ms; }
+    .f-hero-pb { animation-delay: 220ms; }
     .f-d { animation: f-pop 800ms var(--ease) both; }
     .f-d-blue { animation-delay: 380ms; }
     .f-d-coral { animation-delay: 460ms; }
