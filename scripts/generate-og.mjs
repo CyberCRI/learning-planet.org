@@ -37,6 +37,7 @@ const PATHS = {
   lpiColour: path.join(BRAND, 'lpi-colour.png'),
   lpiWhite: path.join(BRAND, 'lpi-white.png'),
   unesco: path.join(BRAND, 'unesco.svg'),
+  unescoBlue: path.join(BRAND, 'unesco-blue.svg'),
   hero: path.join(ASSETS, 'LPF27_Hero1.png'),
   fontSemibold: path.join(FONTS, 'archivo-narrow-600.woff2'),
   fontBold: path.join(FONTS, 'archivo-narrow-700.woff2'),
@@ -45,6 +46,7 @@ const PATHS = {
 const PALETTE = {
   paper: '#fbfaf7',
   ink: '#0b2b33',
+  inkSoft: '#3f5a60',
   coral: '#ff9473',
   gradientStops: [
     { offset: '0%', color: '#00dba7' },
@@ -111,6 +113,12 @@ async function unescoAt(height, color) {
     .png()
     .toBuffer();
   return buf;
+}
+
+/** Rasterise the blue UNESCO logo (own white backing, no tint) at pixel `height`. */
+async function unescoBlueAt(height) {
+  const raw = await fs.readFile(PATHS.unescoBlue);
+  return sharp(raw, { density: 300 }).resize({ height }).png().toBuffer();
 }
 
 /** Build a rounded-end horizontal gradient bar SVG and rasterise it. */
@@ -187,6 +195,25 @@ function kickerNode(text, { fontSize, color }) {
         fontWeight: 600,
         fontSize,
         letterSpacing: '0.34em',
+        color,
+        whiteSpace: 'nowrap',
+      },
+      children: text,
+    },
+  };
+}
+
+/** Lockup label ("POWERED BY"), set like the one on the posters. */
+function labelNode(text, { fontSize, color }) {
+  return {
+    type: 'div',
+    props: {
+      style: {
+        display: 'flex',
+        fontFamily: 'Archivo Narrow',
+        fontWeight: 600,
+        fontSize,
+        letterSpacing: '0.18em',
         color,
         whiteSpace: 'nowrap',
       },
@@ -482,14 +509,14 @@ async function buildCardC(fonts) {
   composites.push({ input: date.buffer, left: colX, top: dateY });
 
   // Logo row (left-aligned at x=72): LPI colour height 76, gap 40,
-  // UNESCO ink height 36; bottom of tallest at y=574.
+  // UNESCO blue height 36; bottom of tallest at y=574. "POWERED BY" label above.
   const lpiTrimmed = await loadTrimmedPng(PATHS.lpiColour);
   const lpiH = 76 * SCALE;
   const lpi = await resizeToHeight(lpiTrimmed, lpiH);
   const lpiSize = await getSize(lpi);
 
   const unescoH = 36 * SCALE;
-  const unesco = await unescoAt(unescoH, PALETTE.ink);
+  const unesco = await unescoBlueAt(unescoH);
   const unescoSize = await getSize(unesco);
 
   const gap = 40 * SCALE;
@@ -507,6 +534,13 @@ async function buildCardC(fonts) {
     left: colX + lpiSize.width + gap,
     top: unescoY,
   });
+
+  // Lockup label above the logos, as on the posters
+  const label = await renderTextTrimmed(
+    labelNode('POWERED BY', { fontSize: 18 * SCALE, color: PALETTE.inkSoft }),
+    fonts
+  );
+  composites.push({ input: label.buffer, left: colX, top: rowTopY - 18 * SCALE - label.height });
 
   canvas = canvas.composite(composites).flatten({ background: PALETTE.paper });
   return canvas;
