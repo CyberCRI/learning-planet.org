@@ -3,6 +3,8 @@ import { render } from 'astro:content';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHero from '~/components/PageHero.astro';
 import { safeCollection } from '~/lib/collections';
+import { show } from '~/config';
+import { localizedPath } from '~/i18n/utils';
 
 export async function getStaticPaths() {
   const events = await safeCollection('events', (e) => e.data.status === 'confirmed');
@@ -10,6 +12,8 @@ export async function getStaticPaths() {
 }
 
 const { event } = Astro.props;
+// French site off (show.frenchSite in src/config.ts): this address sends visitors to the English page (301 = no 2-second wait on the redirect page).
+if (!show.frenchSite) return Astro.redirect(localizedPath(`event/${event.id}`, 'en'), 301);
 const { Content } = await render(event);
 const locale = 'fr';
 ---

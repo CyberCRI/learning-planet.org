@@ -2,7 +2,7 @@
 
 The website of the LearningPlanet Festival 2027, taking place in January 2027. The festival is organised by the [Learning Planet Institute](https://learningplanetinstitute.org) in partnership with UNESCO.
 
-The site is a static site built with [Astro 5](https://astro.build). Content is available in English at `/` and in French at `/fr/`. It is deployed to GitHub Pages.
+The site is a static site built with [Astro 5](https://astro.build). Content is in English. The French version is switched off (`show.frenchSite` in `src/config.ts`): only the Festival de l'Apprendre page and the three legal pages exist in French, and every other `/fr/` address redirects to its English page. It is deployed to GitHub Pages.
 
 ## Quickstart
 
@@ -29,7 +29,7 @@ npm run preview:pages   # → http://localhost:4321/learning-planet.org/
 - `src/config.ts` — feature flags. `themes` is on; `programme`, `speakers`, and `partners` are built but held (flags off, pages noindexed and excluded from navigation and the sitemap) until the festival programme is announced.
 - `src/content/` — content collections (events, speakers, partners), currently empty.
 - `src/data/` — data for content that is currently displayed on the site.
-- `src/i18n/` — English/French dictionaries and helpers. French pages mirror the English ones under `src/pages/fr/`.
+- `src/i18n/` — English/French dictionaries and helpers. French pages mirror the English ones under `src/pages/fr/`; while `show.frenchSite` is off most of them only redirect.
 - `src/lib/paths.ts` — deploy-base helpers. All internal links go through `localizedPath()` so the site works correctly at any base path.
 - `src/assets/fonts/` — self-hosted fonts (Archivo Narrow, Roboto).
 

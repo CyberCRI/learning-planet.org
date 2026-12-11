@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import WhoWeAreContent from '~/components/WhoWeAreContent.astro';
+import { show } from '~/config';
+import { localizedPath } from '~/i18n/utils';
 
 const locale = 'fr';
+// French site off (show.frenchSite in src/config.ts): this address sends visitors to the English page (301 = no 2-second wait on the redirect page).
+if (!show.frenchSite) return Astro.redirect(localizedPath('who-we-are', 'en'), 301);
 ---
 
 <BaseLayout

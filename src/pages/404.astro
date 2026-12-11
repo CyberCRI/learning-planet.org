@@ -4,6 +4,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import hero from '~/assets/LPF27_Hero1.png';
 import { useTranslations, localizedPath } from '~/i18n/utils';
 import { BASE } from '~/lib/paths';
+import { show } from '~/config';
 
 const locale = 'en';
 const t = useTranslations(locale);
@@ -44,7 +45,7 @@ const programmeLabel = { en: 'See the programme', fr: 'Voir le programme' }[loca
     </div>
   </section>
 
-  <script is:inline define:vars={{ base: BASE }}>
+  <script is:inline define:vars={{ base: BASE, frenchSite: show.frenchSite }}>
     // Legacy-URL catcher: GitHub Pages has no server-side redirects, so the
     // ~15k old WordPress speaker/event/organisation/taxonomy URLs land here.
     // Known legacy patterns are forwarded client-side (moved pages have real
@@ -53,15 +54,17 @@ const programmeLabel = { en: 'See the programme', fr: 'Voir le programme' }[loca
     (function () {
       var path = location.pathname;
       if (base && path.indexOf(base) === 0) path = path.slice(base.length) || '/';
-      var fr = /^\/fr\//.test(path) ? '/fr' : '';
-      var rest = fr ? path.slice(3) : path;
+      var inFr = /^\/fr\//.test(path);
+      // French site off: old French addresses go to the English pages
+      var fr = inFr && frenchSite ? '/fr' : '';
+      var rest = inFr ? path.slice(3) : path;
       var target = null;
       if (/^\/(speaker|event|event-city|event-format|event-label|topic|category)\//.test(rest)) {
         target = fr + '/';
       } else if (/^\/organisation\//.test(rest)) {
         target = fr + '/partners/';
       } else if (/^\/festival-de-lapprendre/.test(rest)) {
-        target = '/fr/';
+        target = '/fr/festival-de-lapprendre/';
       }
       if (target) location.replace(base + target);
     })();

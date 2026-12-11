@@ -11,6 +11,17 @@ export const show = {
   speakers: false, // speakers collection — held
   partners: true, // partner directory — 507 orgs imported from learning-planet.org
   languageSwitch: false, // header "Français" link — held until FR translations are complete (FR pages still keep their "English" link back)
+  frenchSite: false, // French version of the site — off since 11 December 2026: only FRENCH_PAGES exist in French, every other /fr/ address redirects to its English page
 } as const;
+
+/**
+ * Pages that exist in French while `show.frenchSite` is false (bare paths, no locale prefix).
+ * Every other /fr/ address is a redirect to the English page, links from French pages go to the
+ * English pages, and these four pages are noindexed and out of the sitemap.
+ */
+export const FRENCH_PAGES: readonly string[] = ['festival-de-lapprendre', 'privacy-policy', 'cookies-policy', 'legal-notice'];
+
+/** French pages with no English twin: their "English" link goes to the English homepage. */
+export const FRENCH_ONLY_PAGES: readonly string[] = ['festival-de-lapprendre'];
 
 export type FeatureFlag = keyof typeof show;

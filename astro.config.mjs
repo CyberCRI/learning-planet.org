@@ -50,12 +50,11 @@ export default defineConfig({
       filter: (page) => {
         const pathname = new URL(page).pathname;
         if (legacyRe.test(pathname)) return false;
+        // French site off: the French pages that remain are noindexed, the rest are redirects.
+        if (!show.frenchSite && /^\/fr(?:\/|$)/.test(pathname)) return false;
         return heldRe ? !heldRe.test(pathname) : true;
       },
-      i18n: {
-        defaultLocale: 'en',
-        locales: { en: 'en', fr: 'fr' },
-      },
+      ...(show.frenchSite ? { i18n: { defaultLocale: 'en', locales: { en: 'en', fr: 'fr' } } } : {}),
     }),
   ],
   image: {

@@ -1,5 +1,6 @@
 import type { Locale } from '~/i18n/utils';
 import { localizedPath, locales } from '~/i18n/utils';
+import { show } from '~/config';
 
 export type SeoProps = {
   title: string;
@@ -20,17 +21,18 @@ export function buildSeo(props: SeoProps, site: URL | undefined) {
   const bare = (props.path ?? '').replace(/^\/+/, '');
   const canonical = origin + localizedPath(bare, props.locale);
 
-  const alternates: { hreflang: string; href: string }[] = locales.map((l) => ({
-    hreflang: l as string,
-    href: origin + localizedPath(bare, l),
-  }));
-  // x-default points at the default-locale URL
-  alternates.push({ hreflang: 'x-default', href: origin + localizedPath(bare, 'en') });
+  // hreflang alternates only while the site exists in both languages (show.frenchSite)
+  const alternates: { hreflang: string; href: string }[] = [];
+  if (show.frenchSite) {
+    for (const l of locales) alternates.push({ hreflang: l as string, href: origin + localizedPath(bare, l) });
+    // x-default points at the default-locale URL
+    alternates.push({ hreflang: 'x-default', href: origin + localizedPath(bare, 'en') });
+  }
 
   return {
     canonical,
     alternates,
     ogLocale: og[props.locale],
-    ogLocaleAlternate: og[props.locale === 'en' ? 'fr' : 'en'],
+    ogLocaleAlternate: show.frenchSite ? og[props.locale === 'en' ? 'fr' : 'en'] : undefined,
   };
 }

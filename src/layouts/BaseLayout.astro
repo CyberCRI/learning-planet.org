@@ -9,6 +9,7 @@ import { buildSeo, type SeoProps } from '~/lib/seo';
 import { useTranslations, type Locale } from '~/i18n/utils';
 import { SITE } from '~/site';
 import { withBase } from '~/lib/paths';
+import { show } from '~/config';
 
 type Props = Omit<SeoProps, 'locale'> & {
   locale?: Locale;
@@ -18,6 +19,8 @@ type Props = Omit<SeoProps, 'locale'> & {
 
 const locale: Locale = (Astro.props.locale ?? (Astro.currentLocale as Locale) ?? 'en');
 const { title, description, path, image, noindex, headerOverlay = false } = Astro.props;
+// While the French site is off (show.frenchSite), the French pages that remain are not indexed.
+const robotsNoindex = noindex || (locale === 'fr' && !show.frenchSite);
 const t = useTranslations(locale);
 
 const seo = buildSeo({ title, description, path, image, noindex, locale }, Astro.site);
@@ -37,7 +40,7 @@ const ogImageAlt = `${SITE.name} — 25–29 January 2027, by Learning Planet In
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={seo.canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {robotsNoindex && <meta name="robots" content="noindex, nofollow" />}
 
     {seo.alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
@@ -57,7 +60,7 @@ const ogImageAlt = `${SITE.name} — 25–29 January 2027, by Learning Planet In
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content={seo.ogLocale} />
-    <meta property="og:locale:alternate" content={seo.ogLocaleAlternate} />
+    {seo.ogLocaleAlternate && <meta property="og:locale:alternate" content={seo.ogLocaleAlternate} />}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />

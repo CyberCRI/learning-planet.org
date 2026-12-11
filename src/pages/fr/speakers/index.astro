@@ -8,6 +8,8 @@ import { show } from '~/config';
 import { useTranslations, localizedPath } from '~/i18n/utils';
 
 const locale = 'fr';
+// French site off (show.frenchSite in src/config.ts): this address sends visitors to the English page (301 = no 2-second wait on the redirect page).
+if (!show.frenchSite) return Astro.redirect(localizedPath('speakers', 'en'), 301);
 const t = useTranslations(locale);
 
 const speakers = await safeCollection('speakers');
