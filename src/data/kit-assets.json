@@ -4,70 +4,70 @@
       "file": "kit/posters/lpf27-poster-4x5-fr.png",
       "width": 1080,
       "height": 1350,
-      "bytes": 2135064,
+      "bytes": 2130329,
       "preview": "kit/previews/lpf27-poster-4x5-fr.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-4x5.png",
       "width": 1080,
       "height": 1350,
-      "bytes": 2137120,
+      "bytes": 2132005,
       "preview": "kit/previews/lpf27-poster-4x5.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-landscape-fr.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 4293502,
+      "bytes": 4283602,
       "preview": "kit/previews/lpf27-poster-landscape-fr.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-landscape.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 4300935,
+      "bytes": 4291151,
       "preview": "kit/previews/lpf27-poster-landscape.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-square-fr.png",
       "width": 1080,
       "height": 1080,
-      "bytes": 2450217,
+      "bytes": 2443002,
       "preview": "kit/previews/lpf27-poster-square-fr.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-square.png",
       "width": 1080,
       "height": 1080,
-      "bytes": 2458328,
+      "bytes": 2451130,
       "preview": "kit/previews/lpf27-poster-square.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-vertical-1-fr.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 4547442,
+      "bytes": 4532267,
       "preview": "kit/previews/lpf27-poster-vertical-1-fr.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-vertical-1.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 4552691,
+      "bytes": 4537528,
       "preview": "kit/previews/lpf27-poster-vertical-1.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-vertical-2-fr.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 4271455,
+      "bytes": 4263232,
       "preview": "kit/previews/lpf27-poster-vertical-2-fr.webp"
     },
     {
       "file": "kit/posters/lpf27-poster-vertical-2.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 4278025,
+      "bytes": 4269732,
       "preview": "kit/previews/lpf27-poster-vertical-2.webp"
     }
   ],
@@ -106,13 +106,13 @@
       "file": "kit/film/learning-planet-festival-2027-teaser.mp4",
       "width": 1920,
       "height": 1080,
-      "bytes": 7382922
+      "bytes": 7372653
     },
     {
       "file": "kit/film/teaser-poster.jpg",
       "width": 1920,
       "height": 1080,
-      "bytes": 417676
+      "bytes": 418092
     }
   ]
 }

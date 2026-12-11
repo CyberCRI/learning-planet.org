@@ -9,7 +9,7 @@
  *
  * The two ffmpeg commands (run from the repo root) that made the film files:
  *
- *   ffmpeg -i teaser/out/lpf27-teaser-h-count-in-ai-credit.mp4 -c:v libx264 -crf 28 -preset slow \
+ *   ffmpeg -i teaser/out/lpf27-teaser-h-count-in-ai-credit-blue-unesco.mp4 -c:v libx264 -crf 28 -preset slow \
  *     -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart \
  *     public/kit/film/learning-planet-festival-2027-teaser.mp4
  *   ffmpeg -ss 22.5 -i public/kit/film/learning-planet-festival-2027-teaser.mp4 \

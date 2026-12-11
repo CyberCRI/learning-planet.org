@@ -32,7 +32,7 @@ const OUT_DIR = path.join(REPO_ROOT, 'posters');
 const PATHS = {
   lpfColour: path.join(BRAND, 'lpf-colour.png'),
   lpiColour: path.join(BRAND, 'lpi-colour.png'),
-  unesco: path.join(BRAND, 'unesco.svg'),
+  unesco: path.join(BRAND, 'unesco-blue.svg'),
   fontSemibold: path.join(FONTS, 'archivo-narrow-600.woff2'),
   fontBold: path.join(FONTS, 'archivo-narrow-700.woff2'),
 };
@@ -327,10 +327,10 @@ async function resizeToHeight(buf, height) {
   return sharp(buf).resize({ height: Math.round(height) }).png().toBuffer();
 }
 
-async function unescoAt(height, color) {
-  const raw = await fs.readFile(PATHS.unesco, 'utf8');
-  const tinted = raw.replaceAll('fill="#FFF"', `fill="${color}"`);
-  return sharp(Buffer.from(tinted), { density: 300 })
+/** UNESCO logo in its blue version (the SVG has its own white backing), at pixel `height`. */
+async function unescoAt(height) {
+  const raw = await fs.readFile(PATHS.unesco);
+  return sharp(raw, { density: 300 })
     .resize({ height: Math.round(height) })
     .png()
     .toBuffer();
@@ -492,7 +492,7 @@ async function buildPoster(fmt, fonts, copy) {
   );
   const lpi = await resizeToHeight(await loadTrimmedPng(PATHS.lpiColour), px(c.lpiH));
   const lpiSize = await getSize(lpi);
-  const unesco = await unescoAt(px(c.unescoH), PALETTE.ink);
+  const unesco = await unescoAt(px(c.unescoH));
   const unescoSize = await getSize(unesco);
   const rowBottomY = px(c.logosBottom);
 
