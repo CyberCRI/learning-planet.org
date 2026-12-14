@@ -30,7 +30,7 @@
  */
 
 /** Shown on the page as "Last updated". Bump it whenever a session changes. */
-export const PROGRAMME_LAST_UPDATED = '2026-12-07';
+export const PROGRAMME_LAST_UPDATED = '2026-12-14';
 
 /**
  * What the pages print for each session (team decision of 2 December 2026).
@@ -183,8 +183,10 @@ export const sessions: ProgrammeSession[] = [
     kind: 'session',
     slot: 'Parallel workshops',
     label: 'Workshop 3',
-    title: 'Student-led session, led by the LPI Master’s students',
-    description: 'tba',
+    title: 'What do young people really want to talk about? A student-led unconference',
+    description: [
+      'In this two-hour, student-led unconference, the agenda is set in the room: young people and those who work with them decide together what to discuss. We start with a live word cloud, then form small groups around the topics that matter most to us, in learning, society and beyond: Where are education’s blind spots? Which strengths and ways of learning do our systems overlook? What do we learn outside formal education, and what helps us feel we belong? Each group turns its discussion into something to share, in the medium of its choice: a text, an artwork, a song or a short performance. We end by sharing what we made, what we would change and who could help.',
+    ],
     registration: 'none',
   },
   {
