@@ -83,6 +83,7 @@ const flip = index % 2 === 1;
         ) : (
           <p class="f-link-missing">{ui.linkMissing}</p>
         )}
+        {f.email && <a class="f-mail" href={`mailto:${f.email}`}>{f.email}</a>}
       </div>
     </div>
   </div>
@@ -213,7 +214,11 @@ const flip = index % 2 === 1;
   .f-note-dots i + i { margin-left: -0.5rem; background: color-mix(in srgb, var(--city) 45%, var(--paper)); }
   .f-note-dots i + i + i { background: var(--paper); }
 
-  .f-actions { min-height: 52px; display: flex; align-items: center; }
+  .f-actions { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; }
+  /* organiser's contact address (FdaFestival.email): a plain text link next to the button; a long address may break */
+  .f-mail { min-width: 0; padding-block: 0.6rem; color: var(--ink); font-size: var(--fs-400); text-underline-offset: 0.25em; overflow-wrap: anywhere; }
+  .f-mail:hover { text-decoration-thickness: 2px; }
+  .f-mail:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .f-link-missing {
     margin: 0;
     padding-top: 0.9rem;

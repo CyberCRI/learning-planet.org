@@ -88,6 +88,7 @@ const { ui } = fdaPage;
       padding-block: 1.25rem;
     }
     .f-index-num { width: 3.5rem; font-size: var(--fs-500); }
-    .f-index-dates { margin-top: 0; text-align: right; font-size: var(--fs-500); }
+    /* a long date wraps to two lines here; without the limit it takes the room of the city name, which then breaks mid-word */
+    .f-index-dates { margin-top: 0; text-align: right; font-size: var(--fs-500); max-width: 15rem; text-wrap: balance; }
   }
 </style>

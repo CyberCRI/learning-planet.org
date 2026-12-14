@@ -6,6 +6,7 @@
  * - Description: replace `description: null` with a list of blocks:
  *                { type: 'p', text } | { type: 'ul', items: [...] }. `null` prints "Programme à venir".
  * - Link:        set `link` to the full https URL. `null` prints "Lien à venir" and no button.
+ * - Email:       optional. Set `email` to the organiser's public contact address; it prints as a mailto link next to the button.
  * - Organiser logo: import a PNG/SVG from src/assets/festival-apprendre/ and set
  *                `organiser.logo` to it (plus `organiser.logoAlt` if the alt must differ from the name).
  *                The slot already exists in FdaFestival.astro; with no logo only the name shows.
@@ -40,6 +41,8 @@ export interface FdaFestival {
   description: DescriptionBlock[] | null;
   /** null = not supplied yet */
   link: string | null;
+  /** Optional public contact address of the organiser, printed as a mailto link next to the button. */
+  email?: string;
 }
 
 export const fdaPage = {
@@ -127,11 +130,16 @@ export const festivals: FdaFestival[] = [
     logo: naBlack,
     logoAlt: 'Festival de l’Apprendre Nouvelle-Aquitaine',
     organiser: { name: 'ISFEC François d’Assise' },
-    dates: null,
+    dates: 'du 19 au 29 janvier 2027',
     description: [
+      { type: 'p', text: 'Un format mini mais une envie maxi de célébrer l’apprentissage tout au long de la vie' },
       {
         type: 'p',
-        text: 'La 4ᵉ édition du Festival de l’Apprendre à Bordeaux et en Nouvelle-Aquitaine s’annonce comme un temps fort de coopération, de curiosité et d’inspiration. Partout en Nouvelle-Aquitaine, nous proposerons des événements de qualité GRATUIT (Atelier, conférence, Masterclass…) pour faire rayonner les initiatives locales au sein d’un mouvement mondial.',
+        text: 'La 4ᵉ édition du Festival de l’Apprendre à Bordeaux et en Nouvelle-Aquitaine s’annonce comme un temps fort de coopération, de curiosité et d’inspiration.',
+      },
+      {
+        type: 'p',
+        text: 'Nous proposerons des événements de qualité GRATUIT (Atelier, conférence,\u00A0…) pour faire rayonner les initiatives locales au sein d’un mouvement mondial.',
       },
       { type: 'p', text: 'Célébrons ensemble l’éducation !' },
       {
@@ -139,7 +147,8 @@ export const festivals: FdaFestival[] = [
         text: 'Parce qu’apprendre, c’est vivre : partout, tout le temps, et à tout âge. Chacun de nous contribue à la construction d’un écosystème favorable à l’éducation dans notre région pour développer une société apprenante !',
       },
     ],
-    link: null,
+    link: 'https://vocabulaire-musical.my.canva.site/site-festival-na-2027',
+    email: 'bordeaux.festivaldelapprendre@gmail.com',
   },
   {
     slug: 'saint-etienne',
@@ -148,8 +157,21 @@ export const festivals: FdaFestival[] = [
     logo: stetBlack,
     logoAlt: 'Festival de l’Apprendre Saint-Étienne',
     organiser: { name: 'Le Centre CREAL' },
-    dates: 'Janvier 2027',
-    description: null,
-    link: null,
+    dates: 'vendredi 29 et samedi 30 janvier 2027',
+    description: [
+      {
+        type: 'p',
+        text: 'La 4ème édition du Festival de l’Apprendre Saint-Étienne, c’est une quinzaine d’événements sur deux après-midis pour explorer de nouvelles façons d’apprendre ensemble\u00A0!',
+      },
+      {
+        type: 'ul',
+        items: [
+          'Vendredi 29 janvier, 14h\u00A0-\u00A019h, au Réseau Canopé 42\u00A0: Faire communauté pour apprendre\u00A0— Retour d’expérience Festival de Lyon, Forum ouvert participatif, escape-game et ateliers collaboratifs pour insuffler forme et suite à la communauté de l’Apprendre stéphanoise.',
+          'Samedi 30 janvier, 14h\u00A0-\u00A019h, À Terrain des Saveurs & l’Espace Boris Vian\u00A0: Prendre soin de soi, des autres et de la planète\u00A0— Des ateliers pour se rencontrer en faisant\u00A0: cuisine, balade urbaine dessinée, jeux plurilingues, contes, Qi gong, exposition et ciné-débat.',
+        ],
+      },
+      { type: 'p', text: 'Entrée libre et convivialité garantie de l’accueil au pot de clôture\u00A0!' },
+    ],
+    link: 'https://festivaldelapprendre-saint-etienne.fr/',
   },
 ];
