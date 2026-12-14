@@ -1,7 +1,7 @@
 ---
 /**
- * Partner communication kit. Shared by direct link, noindexed and held out of the sitemap
- * (see heldRoutes in astro.config.mjs). English only. Copy and data: src/data/kit.ts.
+ * Partner communication kit. In the primary nav (src/lib/nav.ts), indexed and in the sitemap
+ * since December 2026. English only. Copy and data: src/data/kit.ts.
  */
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHead from '~/components/ui/PageHead.astro';
@@ -19,7 +19,7 @@ const origin = (Astro.site ?? new URL('https://learning-planet.org')).origin;
 const baseLink = `${origin}${localizedPath('programme', locale)}?mtm_campaign=${CAMPAIGN}`;
 ---
 
-<BaseLayout title={KIT.title} description={KIT.metaDescription} path="kit" locale={locale} noindex={true}>
+<BaseLayout title={KIT.title} description={KIT.metaDescription} path="kit" locale={locale}>
   <PageHead eyebrow={KIT.head.eyebrow} title={KIT.head.title} intro={KIT.head.intro} size="lg">
     <p class="k-fact-first">{EDITION.when}</p>
     <p>{FORMAT_IN_PERSON}</p>

@@ -3,6 +3,8 @@
  * Site header (design option E, December 2026): slim, logo left, the primary
  * links right. `overlay` floats it, transparent, over the homepage hero.
  *
+ * A nav item with a `shortKey` shows that shorter label below 960px.
+ *
  * Same rules as the header it replaces: links come from visibleNav() (held
  * pages hidden by their feature flag), aria-current marks the current page,
  * and the language link follows show.languageSwitch (EN pages hide it unless
@@ -47,7 +49,14 @@ function isCurrent(item: { path: string; anchor?: string; englishOnly?: boolean 
           nav.map((item) => (
             <li>
               <a href={hrefFor(item)} aria-current={isCurrent(item) ? 'page' : undefined}>
-                {t(item.key)}
+                {item.shortKey ? (
+                  <>
+                    <span class="nav-full">{t(item.key)}</span>
+                    <span class="nav-short">{t(item.shortKey)}</span>
+                  </>
+                ) : (
+                  t(item.key)
+                )}
               </a>
             </li>
           ))
@@ -100,9 +109,20 @@ function isCurrent(item: { path: string; anchor?: string; englishOnly?: boolean 
   nav a:hover, nav a:focus-visible, nav a[aria-current],
   .site-lang:hover, .site-lang:focus-visible { background-size: 100% 2px; }
   nav a:focus-visible, .site-lang:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  /* A link with a short label (NavItem.shortKey) shows it below 960px, where the full label does not fit on one row. */
+  .nav-short { display: none; }
+  @media (max-width: 959px) {
+    .nav-full { display: none; }
+    .nav-short { display: inline; }
+  }
   @media (max-width: 639px) {
     nav a, .site-lang { font-size: 0.8125rem; letter-spacing: 0.04em; }
     .site-lang { order: 1; }
+    /* Links that do not fit on one row go to a second row; the page never scrolls sideways. */
+    ul { flex-wrap: wrap; }
+  }
+  @media (max-width: 339px) {
+    nav a, .site-lang { font-size: 0.75rem; letter-spacing: 0.02em; }
   }
   @media (min-width: 640px) {
     nav { width: auto; margin-left: auto; }
