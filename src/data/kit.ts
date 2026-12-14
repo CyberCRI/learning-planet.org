@@ -179,7 +179,7 @@ export type BadgeLang = 'en' | 'fr';
 /** The sentence on each badge image (and the first sentence of the post, in English). */
 export const BADGE_STATEMENTS: Record<BadgeRole, Record<BadgeLang, string>> = {
   speaker: { en: 'I am speaking at the Learning Planet Festival 2027', fr: 'J’interviens au Learning Planet Festival 2027' },
-  host: { en: 'We host a session at the Learning Planet Festival 2027', fr: 'Nous accueillons une session au Learning Planet Festival 2027' },
+  host: { en: 'We host a session at the Learning Planet Festival 2027', fr: 'Nous organisons un événement au Learning Planet Festival 2027' },
 };
 
 const stripTags = (html: string) =>
@@ -417,7 +417,7 @@ export const CARD_TEXT = {
     dates: `${EDITION.when}`,
   },
   fr: {
-    statement: { speaker: 'J’interviens au', host: 'Nous accueillons une session au' },
+    statement: { speaker: 'J’interviens au', host: 'Nous organisons un événement au' },
     independentNote: 'Événement indépendant organisé dans le cadre du Festival',
     dates: `${days[0] ? parts(days[0].date).d : 25}–${parts(days[days.length - 1].date).d} ${MONTHS_FR[parts(days[0].date).m]} ${parts(days[0].date).y}`,
   },
