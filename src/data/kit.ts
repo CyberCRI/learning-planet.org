@@ -324,7 +324,11 @@ export const KIT = {
       langLabel: 'Language',
       sessionLabel: 'Your session',
       noSession: 'Choose your session',
-      sessionHelper: 'Your session’s title, day and time go on the image.',
+      sessionHelper: 'Your session’s title, day and time go on the image. Organising your own event outside the programme? Choose “Independent event” at the end of the list.',
+      independentOption: 'Independent event (not on the programme)',
+      eventTitleLabel: 'Event title',
+      eventWhenLabel: 'Date and time',
+      eventWhenHelper: 'Write it as it should appear on the image, with the time zone. Example: Tuesday 26 January · 14:00–15:30 (Paris time)',
       nameLabel: 'Your name',
       orgLabel: 'Your organisation',
       roleOrgLabel: 'Role and organisation',
@@ -401,14 +405,20 @@ export const cardSessions = Object.fromEntries(
     }),
 );
 
+/** Value of the last option of the session list: an event that is not on the programme. The partner types its title, date and time. */
+export const INDEPENDENT_ID = 'independent';
+
 /** The fixed texts drawn on the post image. */
 export const CARD_TEXT = {
   en: {
     statement: { speaker: 'I am speaking at', host: 'We host a session at' },
+    // `independentNote`: the small grey line under the title and the date of an event that is not on the programme
+    independentNote: 'Independent event hosted as part of the Festival',
     dates: `${EDITION.when}`,
   },
   fr: {
     statement: { speaker: 'J’interviens au', host: 'Nous accueillons une session au' },
+    independentNote: 'Événement indépendant organisé dans le cadre du Festival',
     dates: `${days[0] ? parts(days[0].date).d : 25}–${parts(days[days.length - 1].date).d} ${MONTHS_FR[parts(days[0].date).m]} ${parts(days[0].date).y}`,
   },
   site: 'learning-planet.org',

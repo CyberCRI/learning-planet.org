@@ -3,9 +3,10 @@
  * Part 2 of the "Speakers and hosts" section: the personalised post image. The role, language and
  * session controls here are the ones KitScript already drives (data-k-role, data-k-blang,
  * #k-b-session); the canvas drawing is in src/scripts/kit-generator.ts.
+ * The last option of the session list is an independent event: two text fields (title; date and time) replace the programme session.
  * Without JavaScript the generator is hidden.
  */
-import { KIT, sessionGroups } from '~/data/kit';
+import { KIT, sessionGroups, INDEPENDENT_ID } from '~/data/kit';
 
 const c = KIT.badges.card;
 const roles = [
@@ -52,8 +53,18 @@ const formats = [
               {g.options.map((o) => <option value={o.id}>{o.text}</option>)}
             </optgroup>
           ))}
+          <option value={INDEPENDENT_ID}>{c.independentOption}</option>
         </select>
         <p class="k-b-helper">{c.sessionHelper}</p>
+      </div>
+      <div class="k-c-ctl k-c-wide" data-card-event hidden>
+        <label class="k-b-label" for="k-c-event-title">{c.eventTitleLabel}</label>
+        <input id="k-c-event-title" class="k-input" type="text" maxlength="120" autocomplete="off" data-card-event-title />
+      </div>
+      <div class="k-c-ctl k-c-wide" data-card-event hidden>
+        <label class="k-b-label" for="k-c-event-when">{c.eventWhenLabel}</label>
+        <input id="k-c-event-when" class="k-input" type="text" maxlength="70" autocomplete="off" aria-describedby="k-c-event-when-h" data-card-event-when />
+        <p class="k-b-helper" id="k-c-event-when-h">{c.eventWhenHelper}</p>
       </div>
       <div class="k-c-ctl k-c-wide">
         <label class="k-b-label" for="k-c-name" data-card-name-label data-speaker={c.nameLabel} data-host={c.orgLabel}>{c.nameLabel}</label>

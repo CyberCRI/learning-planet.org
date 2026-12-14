@@ -17,11 +17,14 @@
  * Top row: tint disc (concentric with the photo, partly off-canvas), ringed photo on the right,
  * statement and wordmark at the left, their bottom edge on the photo's bottom edge.
  * Below: name, role, hairline, session, footer. Free vertical space is shared between the gaps.
+ * Independent event (last option of the session list): the title and the date-and-time line are typed
+ * by the partner, and a small grey line under them says that the event is independent.
  */
 
 const PAPER = '#fbfaf7';
 const INK = '#0b2b33';
 const INK_SOFT = '#3f5a60';
+const INK_FAINT = '#5b7077'; // --ink-faint in global.css: AA on paper for small text
 const SEG = ['#00dba7', '#6cd5ff', '#d6a2ff', '#ff9473', '#ffcc00'];
 const DISPLAY = '"Archivo Narrow", "Arial Narrow", sans-serif';
 const BODY = 'Roboto, Arial, sans-serif';
@@ -34,7 +37,12 @@ type Role = 'speaker' | 'host';
 type Lang = 'en' | 'fr';
 type CardData = {
   sessions: Record<string, { title: string; en: string; fr: string }>;
-  text: { en: { statement: Record<Role, string>; dates: string }; fr: { statement: Record<Role, string>; dates: string }; site: string };
+  text: {
+    en: { statement: Record<Role, string>; independentNote: string; dates: string };
+    fr: { statement: Record<Role, string>; independentNote: string; dates: string };
+    site: string;
+  };
+  independent: string;
 };
 
 const root = document.querySelector<HTMLElement>('[data-k-gen]');
@@ -67,6 +75,9 @@ function init(root: HTMLElement) {
   const nameInput = $<HTMLInputElement>('[data-card-name]')!;
   const nameLabel = $<HTMLElement>('[data-card-name-label]')!;
   const orgInput = $<HTMLInputElement>('[data-card-org]')!;
+  const eventTitleInput = $<HTMLInputElement>('[data-card-event-title]')!;
+  const eventWhenInput = $<HTMLInputElement>('[data-card-event-when]')!;
+  const eventFields = Array.from(root.querySelectorAll<HTMLElement>('[data-card-event]'));
   const sessionSelect = document.getElementById('k-b-session') as HTMLSelectElement | null;
   const formatBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fmt]'));
   const labels = { speaker: nameLabel.dataset.speaker ?? '', host: nameLabel.dataset.host ?? '' };
@@ -362,7 +373,17 @@ function init(root: HTMLElement) {
   const readState = () => {
     const role = (document.querySelector<HTMLElement>('[data-k-role] [aria-pressed="true"]')?.dataset.role ?? 'speaker') as Role;
     const lang = (document.querySelector<HTMLElement>('[data-k-blang] [aria-pressed="true"]')?.dataset.lang ?? 'en') as Lang;
-    return { role, lang, session: sessionSelect?.value ?? '', name: nameInput.value.trim(), org: orgInput.value.trim() };
+    const session = sessionSelect?.value ?? '';
+    return {
+      role,
+      lang,
+      session,
+      independent: session === cardData.independent,
+      eventTitle: eventTitleInput.value.trim(),
+      eventWhen: eventWhenInput.value.trim(),
+      name: nameInput.value.trim(),
+      org: orgInput.value.trim(),
+    };
   };
 
   const drawCard = () => {
@@ -373,9 +394,17 @@ function init(root: HTMLElement) {
       cardCanvas.height = H;
     }
     const ctx = cardCanvas.getContext('2d')!;
-    const { role, lang, session, name, org } = readState();
+    const { role, lang, session, independent, eventTitle, eventWhen, name, org } = readState();
     const T = cardData.text[lang];
-    const sess = session ? cardData.sessions[session] : undefined;
+    // what the session block prints: a programme session, or the partner's own event (either line may be empty)
+    const listed = !independent && session ? cardData.sessions[session] : undefined;
+    const sess: { title: string; when: string; note: string } | undefined = independent
+      ? eventTitle || eventWhen
+        ? { title: eventTitle, when: eventWhen, note: T.independentNote }
+        : undefined
+      : listed
+        ? { title: listed.title, when: listed[lang], note: '' }
+        : undefined;
     const u = W / 1200;
     const m = 0.07 * W;
     const cw = W - 2 * m;
@@ -500,24 +529,43 @@ function init(root: HTMLElement) {
     if (sess) {
       const tPx = 0.04 * W;
       setFont(ctx, 600, tPx, DISPLAY);
-      const tLines = clampLines(ctx, sess.title, cw, 3);
+      const tLines = sess.title ? clampLines(ctx, sess.title, cw, 3) : [];
       const tLH = tPx * 1.1;
       let timePx = 0.0235 * W;
+      let when = sess.when;
       setFont(ctx, 400, timePx, BODY);
-      while (timePx > 14 * u && ctx.measureText(sess[lang]).width > cw) setFont(ctx, 400, (timePx -= 1), BODY);
+      while (timePx > 14 * u && ctx.measureText(when).width > cw) setFont(ctx, 400, (timePx -= 1), BODY);
+      if (when && ctx.measureText(when).width > cw) when = ellipsize(ctx, when, cw);
+      const whenPx = timePx;
       const pad = 0.028 * W;
       const rule = Math.max(1, Math.round(2 * u));
+      const titleH = tLines.length ? tPx * 0.72 + (tLines.length - 1) * tLH : 0;
+      const whenGap = tLines.length && when ? 0.022 * W : 0;
+      const whenH = when ? whenPx * 0.72 : 0;
+      // independent event: one small grey line under the title and the date
+      const note = sess.note;
+      const notePx = 0.02 * W;
+      const noteGap = note ? 0.02 * W : 0;
+      const noteH = note ? notePx * 0.72 : 0;
       sessionBlock = {
-        h: rule + pad + tPx * 0.72 + (tLines.length - 1) * tLH + 0.022 * W + timePx * 0.72,
+        h: rule + pad + titleH + whenGap + whenH + noteGap + noteH,
         draw: (y) => {
           ctx.fillStyle = INK;
           ctx.fillRect(m, y, cw, rule);
           setFont(ctx, 600, tPx, DISPLAY);
-          const t0 = y + rule + pad + tPx * 0.72;
-          tLines.forEach((l, i) => ctx.fillText(l, m, t0 + i * tLH));
-          setFont(ctx, 400, timePx, BODY);
-          ctx.fillStyle = INK_SOFT;
-          ctx.fillText(sess[lang], m, t0 + (tLines.length - 1) * tLH + 0.022 * W + timePx * 0.72);
+          const t0 = y + rule + pad;
+          tLines.forEach((l, i) => ctx.fillText(l, m, t0 + tPx * 0.72 + i * tLH));
+          const whenBase = t0 + titleH + whenGap + whenH;
+          if (when) {
+            setFont(ctx, 400, whenPx, BODY);
+            ctx.fillStyle = INK_SOFT;
+            ctx.fillText(when, m, whenBase);
+          }
+          if (note) {
+            setFont(ctx, 400, notePx, BODY);
+            ctx.fillStyle = INK_FAINT;
+            ctx.fillText(note, m, whenBase + noteGap + noteH);
+          }
         },
       };
     }
@@ -580,7 +628,17 @@ function init(root: HTMLElement) {
   };
   nameInput.addEventListener('input', redraw);
   orgInput.addEventListener('input', redraw);
-  sessionSelect?.addEventListener('change', redraw);
+  /** The event fields show only while the independent-event option is selected. */
+  const syncEvent = () => {
+    const on = sessionSelect?.value === cardData.independent;
+    eventFields.forEach((el) => (el.hidden = !on));
+  };
+  sessionSelect?.addEventListener('change', () => {
+    syncEvent();
+    redraw();
+  });
+  eventTitleInput.addEventListener('input', redraw);
+  eventWhenInput.addEventListener('input', redraw);
   // The role and language toggles belong to KitScript, which updates aria-pressed on click.
   // Wait one tick so that the new state is in the DOM.
   document.addEventListener('click', (e) => {
@@ -616,5 +674,6 @@ function init(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>('[data-gen-js]').forEach((el) => (el.hidden = false));
   root.querySelectorAll('[data-gen-nojs]').forEach((el) => el.remove());
   setControls();
+  syncEvent();
   syncLabels();
 }
