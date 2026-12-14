@@ -10,6 +10,7 @@
  * - Organiser logo: import a PNG/SVG from src/assets/festival-apprendre/ and set
  *                `organiser.logo` to it (plus `organiser.logoAlt` if the alt must differ from the name).
  *                The slot already exists in FdaFestival.astro; with no logo only the name shows.
+ * - Organisers' kit (/fr/festival-de-lapprendre/kit/): copy in `fdaKit` at the end of this file.
  * Typography: strings use U+00A0 (non-breaking space) before « » and before ! ? : ;
  * Write it as   so it stays visible in review. Do not "improve" the wording here.
  */
@@ -180,3 +181,80 @@ export const festivals: FdaFestival[] = [
     link: 'https://festivaldelapprendre-saint-etienne.fr/',
   },
 ];
+
+/**
+ * Organisers' communication kit: /fr/festival-de-lapprendre/kit/ (page src/pages/fr/festival-de-lapprendre/kit/index.astro,
+ * components FdaKit.astro and FdaKitBand.astro, canvas script src/scripts/fda-kit-generator.ts).
+ * French only. The only link to the page is the band on the Festival de l'Apprendre page.
+ */
+export const fdaKit = {
+  /** Bare path of the page (also listed in FRENCH_PAGES and FRENCH_ONLY_PAGES, src/config.ts). */
+  path: 'festival-de-lapprendre/kit',
+  title: 'Kit de communication du Festival de l’Apprendre 2027',
+  description:
+    'Créez le visuel de votre événement du Festival de l’Apprendre 2027\u00A0: choisissez votre festival, saisissez les informations et téléchargez l’image.',
+  head: {
+    eyebrow: 'Festival de l’Apprendre 2027',
+    title: 'Kit de communication',
+    intro:
+      'Vous organisez un événement dans le cadre du Festival de l’Apprendre\u00A0? Ajoutez l’anneau du festival à votre photo de profil, puis créez le visuel de votre événement.',
+    back: 'Retour au Festival de l’Apprendre',
+  },
+  /** Band on the Festival de l'Apprendre page. */
+  band: {
+    eyebrow: 'Kit de communication',
+    title: 'Vous organisez un événement\u00A0?',
+    text: 'Créez un visuel aux couleurs de votre festival\u00A0: choisissez votre festival, saisissez les informations de votre événement et téléchargez l’image.',
+    cta: 'Créer mon visuel',
+  },
+  generator: {
+    eyebrow: 'Votre événement',
+    title: 'Créez vos visuels',
+    festivalDates: 'Dates du festival\u00A0:',
+    titleLabel: 'Titre de l’événement',
+    whenLabel: 'Date et heure',
+    whenHelper: 'Exemple\u00A0: samedi 23 janvier, 14\u00A0h\u00A0–\u00A016\u00A0h',
+    placeLabel: 'Lieu',
+    placeHelper: 'Exemple\u00A0: nom du lieu, ville',
+    orgLabel: 'Organisé par',
+    optional: 'facultatif',
+    formatLabel: 'Format',
+    square: 'Carré',
+    portrait: 'Portrait',
+    download: 'Télécharger le visuel',
+    missing: 'Saisissez le titre de l’événement pour télécharger le visuel.',
+    privacy: 'Votre photo reste sur votre appareil. Rien n’est envoyé ni enregistré.',
+    noJs: 'Ce générateur a besoin de JavaScript.',
+    previewAlt: 'Aperçu du visuel',
+    cardTitle: 'Le visuel de votre événement',
+    logoLabel: 'Logo du festival',
+    /** First logo choice: the Festival de l'Apprendre logo with no city. */
+    general: 'Général',
+    photoNote: 'La photo et son cadrage viennent de «\u00A0Votre photo de profil\u00A0» ci-dessus. Sans photo, le visuel garde son décor.',
+    ring: {
+      title: 'Votre photo de profil',
+      choose: 'Choisir une photo',
+      change: 'Choisir une autre photo',
+      dropHint: 'ou déposez une photo sur l’aperçu',
+      previewLabel: 'Aperçu de la photo. Faites glisser la photo, ou utilisez les flèches du clavier, pour la déplacer.',
+      zoom: 'Zoom',
+      reset: 'Réinitialiser',
+      download: 'Télécharger la photo',
+      profile: 'Profil',
+      feed: 'Fil',
+      steps: ['Choisissez une photo et ajustez-la.', 'Téléchargez l’image.', 'Sur votre profil, changez votre photo et importez la nouvelle image.'],
+      loaded: 'Photo chargée.',
+      notImage: 'Ce fichier n’est pas une image. Choisissez une photo JPG, PNG ou WebP.',
+    },
+  },
+  /** Text drawn on the visual. */
+  card: {
+    organisedBy: 'Organisé par',
+    /** Footer, left: "8" + raised "e" + the rest. */
+    edition: { num: '8', sup: 'e', rest: 'édition · janvier 2027' },
+    /** Footer, right. */
+    theme: fdaPage.closing.mission,
+    /** Shown in the preview only while every text field is empty. */
+    placeholder: { title: 'Titre de votre événement', when: 'Date et heure', place: 'Lieu' },
+  },
+};

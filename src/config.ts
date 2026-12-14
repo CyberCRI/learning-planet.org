@@ -17,11 +17,11 @@ export const show = {
 /**
  * Pages that exist in French while `show.frenchSite` is false (bare paths, no locale prefix).
  * Every other /fr/ address is a redirect to the English page, links from French pages go to the
- * English pages, and these four pages are noindexed and out of the sitemap.
+ * English pages, and these pages are noindexed and out of the sitemap.
  */
-export const FRENCH_PAGES: readonly string[] = ['festival-de-lapprendre', 'privacy-policy', 'cookies-policy', 'legal-notice'];
+export const FRENCH_PAGES: readonly string[] = ['festival-de-lapprendre', 'festival-de-lapprendre/kit', 'privacy-policy', 'cookies-policy', 'legal-notice'];
 
 /** French pages with no English twin: their "English" link goes to the English homepage. */
-export const FRENCH_ONLY_PAGES: readonly string[] = ['festival-de-lapprendre'];
+export const FRENCH_ONLY_PAGES: readonly string[] = ['festival-de-lapprendre', 'festival-de-lapprendre/kit'];
 
 export type FeatureFlag = keyof typeof show;

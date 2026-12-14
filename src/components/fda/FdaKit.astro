@@ -1,0 +1,151 @@
+---
+/**
+ * Generator of the organisers' communication kit (French only): festival choice, event details, canvas preview, PNG download.
+ * The drawing is in src/scripts/fda-kit-generator.ts. Copy: fdaKit in src/data/festivalApprendre.ts.
+ * Without JavaScript the generator is hidden.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionHead from '~/components/ui/SectionHead.astro';
+import FdaKitRing from '~/components/fda/FdaKitRing.astro';
+import { withBase } from '~/lib/paths';
+import { fdaPage, fdaKit, festivals } from '~/data/festivalApprendre';
+import type { CityColour } from '~/data/festivalApprendre';
+
+// same values as --c-* in src/styles/global.css (lilac: the general logo)
+const HEX: Record<CityColour, string> = { blue: '#6cd5ff', coral: '#ff9473', yellow: '#ffcc00', green: '#00dba7' };
+
+/** A 1000-pixel-wide WebP of a logo for the canvas (about half the weight of the PNG), with its height-to-width ratio. */
+const logoFor = async (img: ImageMetadata) => {
+  const out = await getImage({ src: img, width: 1000, format: 'webp', quality: 90 });
+  // The size comes from the output: reading a property of the imported image would keep its original file in the build.
+  return { src: out.src, ratio: Number(out.attributes.height) / Number(out.attributes.width) };
+};
+
+const festivalData: Record<string, { city: string; colour: string; logo: string; ratio: number }> = {};
+for (const f of festivals) {
+  const l = await logoFor(f.logo);
+  festivalData[f.slug] = { city: f.city, colour: HEX[f.colour], logo: l.src, ratio: l.ratio };
+}
+const generic = await logoFor(fdaPage.logo.black);
+const data = JSON.stringify({
+  festivals: festivalData,
+  generic: { city: fdaPage.logo.alt, colour: '#d6a2ff', logo: generic.src, ratio: generic.ratio },
+  icon: withBase('icon-512.png'),
+  text: fdaKit.card,
+}).replace(/</g, '\\u003c');
+const g = fdaKit.generator;
+---
+
+<section class="fk" aria-labelledby="fk-title" data-fk data-loaded={g.ring.loaded} data-not-image={g.ring.notImage}>
+  <div class="x-wrap">
+    <SectionHead eyebrow={g.eyebrow} title={g.title} id="fk-title" />
+    <p class="fk-nojs" data-fk-nojs>{g.noJs}</p>
+    <p class="visually-hidden" role="status" aria-live="polite" data-gen-status></p>
+    <div data-fk-js hidden>
+      <FdaKitRing />
+      <div class="fk-card">
+        <h3 class="fk-h3">{g.cardTitle}</h3>
+        <div class="fk-grid">
+          <div class="fk-controls">
+            <div class="fk-ctl fk-wide">
+              <p class="fk-label" id="fk-fest-l">{g.logoLabel}</p>
+              <div class="fk-cities" role="group" aria-labelledby="fk-fest-l" data-fk-festival>
+                <button type="button" class="fk-city" style="--city: var(--c-lilac)" data-slug="" data-dates="" aria-pressed="true">{g.general}</button>
+                {festivals.map((f) => (
+                  <button type="button" class="fk-city" style={`--city: var(--c-${f.colour})`} data-slug={f.slug} data-dates={f.dates ?? ''} aria-pressed="false">{f.city}</button>
+                ))}
+              </div>
+              <p class="fk-helper" data-fk-dates hidden>{g.festivalDates} <span data-fk-dates-value></span></p>
+            </div>
+            <div class="fk-ctl fk-wide">
+              <label class="fk-label" for="fk-title-in">{g.titleLabel}</label>
+              <input id="fk-title-in" class="fk-input" type="text" maxlength="120" autocomplete="off" data-fk-title />
+            </div>
+            <div class="fk-ctl fk-wide">
+              <label class="fk-label" for="fk-when">{g.whenLabel}</label>
+              <input id="fk-when" class="fk-input" type="text" maxlength="70" autocomplete="off" aria-describedby="fk-when-h" data-fk-when />
+              <p class="fk-helper" id="fk-when-h">{g.whenHelper}</p>
+            </div>
+            <div class="fk-ctl fk-wide">
+              <label class="fk-label" for="fk-place">{g.placeLabel}</label>
+              <input id="fk-place" class="fk-input" type="text" maxlength="90" autocomplete="off" aria-describedby="fk-place-h" data-fk-place />
+              <p class="fk-helper" id="fk-place-h">{g.placeHelper}</p>
+            </div>
+            <div class="fk-ctl fk-wide">
+              <label class="fk-label" for="fk-org">{g.orgLabel} <span class="fk-opt">({g.optional})</span></label>
+              <input id="fk-org" class="fk-input" type="text" maxlength="90" autocomplete="off" data-fk-org />
+            </div>
+            <div class="fk-ctl">
+              <p class="fk-label" id="fk-fmt-l">{g.formatLabel}</p>
+              <div class="fk-toggle" role="group" aria-labelledby="fk-fmt-l">
+                <button type="button" class="fk-toggle-btn" data-fmt="square" aria-pressed="true">{g.square}</button>
+                <button type="button" class="fk-toggle-btn" data-fmt="portrait" aria-pressed="false">{g.portrait}</button>
+              </div>
+            </div>
+            <p class="fk-helper fk-wide fk-note">{g.photoNote}</p>
+          </div>
+          <div class="fk-stage">
+            <canvas class="fk-canvas" width="1200" height="1200" data-fk-canvas role="img" aria-label={g.previewAlt}></canvas>
+            <button type="button" class="x-btn fk-dl" data-fk-download disabled aria-describedby="fk-hint">{g.download}</button>
+            <p class="fk-helper fk-hint" id="fk-hint" data-fk-hint>{g.missing}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="fk-data" set:html={data} />
+<script>
+  import '~/scripts/fda-kit-generator';
+</script>
+
+<style>
+  .fk { padding-block: clamp(3rem, 7vw, 6rem); }
+  .fk-card { margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .fk-h3 { font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); text-transform: uppercase; letter-spacing: -0.005em; padding-top: 1rem; border-top: 1px solid var(--ink); margin: 0 0 1.75rem; }
+  .fk-nojs { font-size: var(--fs-500); }
+  .fk-grid { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .fk-controls { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; }
+  .fk-ctl { min-width: 0; }
+  .fk-wide { flex: 1 1 100%; }
+  .fk-label { display: block; margin: 0 0 0.6rem; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-300); text-transform: uppercase; letter-spacing: 0.16em; }
+  .fk-opt { letter-spacing: 0.04em; text-transform: none; font-family: var(--font-body); font-weight: 400; color: var(--ink-soft); }
+  .fk-helper { margin: 0.5rem 0 0; font-size: var(--fs-300); color: var(--ink-soft); }
+  .fk-input {
+    display: block; width: 100%; min-height: 48px; padding: 0.5rem 0.9rem; background: var(--paper); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 0; font-family: var(--font-body, inherit); font-size: 1rem;
+  }
+  .fk-input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .fk-toggle { display: inline-flex; border: 2px solid var(--ink); max-width: 100%; }
+  .fk-toggle-btn { min-height: 44px; min-width: 0; padding: 0.4rem 1.1rem; white-space: nowrap; background: transparent; color: var(--ink); border: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-400); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+  .fk-toggle-btn + .fk-toggle-btn { border-left: 2px solid var(--ink); }
+  .fk-toggle-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .fk-toggle-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; z-index: 1; position: relative; }
+  [hidden] { display: none !important; }
+
+  .fk-cities { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .fk-city { min-height: 44px; padding: 0.4rem 1.1rem; background: transparent; color: var(--ink); border: 2px solid var(--ink); font-family: var(--font-display); font-weight: 600; font-size: var(--fs-400); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; transition: background-color 180ms var(--ease); }
+  .fk-city:hover { background: color-mix(in srgb, var(--city) 35%, transparent); }
+  .fk-city[aria-pressed='true'] { background: var(--city); box-shadow: inset 0 0 0 2px var(--ink); }
+  .fk-city:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .fk-stage { display: grid; gap: 1.25rem; justify-items: start; min-width: 0; }
+  .fk-canvas { display: block; width: 100%; height: auto; max-width: 680px; background: var(--paper); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+  .fk-note { margin: 0; }
+  .fk-dl { min-width: 12rem; justify-content: center; }
+  .fk-dl:disabled { opacity: 0.4; cursor: not-allowed; }
+  .fk-dl:disabled:hover { background: var(--ink); color: var(--paper); }
+  .fk-hint { margin: 0; max-width: 40ch; }
+
+  @media (min-width: 900px) {
+    .fk-stage { position: sticky; top: 6rem; }
+  }
+  @media (max-width: 899px) {
+    .fk-grid { grid-template-columns: minmax(0, 1fr); }
+    .fk-ctl { max-width: 100%; }
+    .fk-toggle-btn { min-width: 0; padding-inline: 0.8rem; letter-spacing: 0.04em; font-size: var(--fs-300); }
+    .fk-dl { width: 100%; }
+  }
+</style>

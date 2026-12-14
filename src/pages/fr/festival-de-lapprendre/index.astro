@@ -7,6 +7,7 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import FdaHero from '~/components/fda/FdaHero.astro';
 import FdaIntro from '~/components/fda/FdaIntro.astro';
 import FdaFestival from '~/components/fda/FdaFestival.astro';
+import FdaKitBand from '~/components/fda/FdaKitBand.astro';
 import FdaClosing from '~/components/fda/FdaClosing.astro';
 import { fdaPage, festivals } from '~/data/festivalApprendre';
 ---
@@ -21,5 +22,6 @@ import { fdaPage, festivals } from '~/data/festivalApprendre';
   <FdaHero />
   <FdaIntro />
   {festivals.map((festival, index) => <FdaFestival festival={festival} index={index} />)}
+  <FdaKitBand />
   <FdaClosing />
 </BaseLayout>

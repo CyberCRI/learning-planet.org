@@ -1,0 +1,30 @@
+---
+/** Band for organisers: the only link to the communication kit (/fr/festival-de-lapprendre/kit/). Copy: fdaKit.band. */
+import { fdaKit } from '~/data/festivalApprendre';
+import { localizedPath } from '~/i18n/utils';
+const { band } = fdaKit;
+const href = localizedPath(fdaKit.path, 'fr');
+---
+
+<section class="f-kitband" aria-labelledby="f-kitband-title">
+  <div class="x-wrap f-kitband-in">
+    <div class="f-kitband-text">
+      <p class="x-eyebrow">{band.eyebrow}</p>
+      <h2 id="f-kitband-title">{band.title}</h2>
+      <p class="f-kitband-p">{band.text}</p>
+    </div>
+    <a class="x-btn" href={href}>{band.cta} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .f-kitband { background: var(--paper); border-top: 1px solid var(--ink); }
+  .f-kitband-in { display: grid; gap: 2rem; padding-block: clamp(3rem, 6vw, 5rem); align-items: center; }
+  .f-kitband-in .x-btn { justify-self: start; }
+  .f-kitband h2 { text-transform: uppercase; font-size: clamp(1.9rem, 1rem + 2.4vw, 3rem); line-height: 1; letter-spacing: -0.015em; text-wrap: balance; }
+  .f-kitband-p { margin: 1rem 0 0; max-width: 56ch; font-size: var(--fs-500); line-height: 1.6; text-wrap: pretty; }
+  .f-kitband .x-eyebrow { color: var(--ink-soft); margin-bottom: 0.75rem; }
+  @media (min-width: 900px) {
+    .f-kitband-in { grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(2rem, 6vw, 6rem); }
+  }
+</style>
