@@ -47,7 +47,12 @@ export interface FdaFestival {
 
 export const fdaPage = {
   title: 'Festival de l’Apprendre 2027',
-  headline: 'Découvrez la programmation des Festivals de l’Apprendre en France en janvier 2027 !',
+  /** Hero: small line above the headline. `sup` prints as a superscript. */
+  kicker: { num: '8', sup: 'e', text: 'édition' },
+  /** Hero headline: the facts. The logo above it carries the name. */
+  headline: 'Quatre festivals en France, du 19\u00A0au\u00A030 janvier\u00A02027',
+  /** Hero: sentence under the headline; it introduces the list of festivals next to it. */
+  standfirst: 'Chaque festival a ses dates, son programme et son organisateur. Choisissez le vôtre.',
   logo: { black: festivalBlack, white: festivalWhite, alt: 'Festival de l’Apprendre' },
   intro: [
     'Initié en janvier 2020 par la Maison de l’Apprendre de Lyon, le Festival de l’Apprendre s’est développé au fil des ans comme la version française du Learning Planet Festival initié la même année par le Learning Planet Institute et l’UNESCO afin de célébrer la Journée internationale de l’éducation (24 janvier). Chaque année, les festivals s’articulent autour du thème « Apprendre à prendre soin de soi, des autres et de la planète ».',
