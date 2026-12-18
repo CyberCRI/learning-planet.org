@@ -12,6 +12,7 @@
  * outputs land in posters/.
  *
  * Usage: node scripts/generate-posters.mjs [--only landscape|square|vertical-1|vertical-2]
+ *        node scripts/generate-posters.mjs --brand fda   (Festival de l'Apprendre set, see FDA below)
  */
 
 import { fileURLToPath } from 'node:url';
@@ -32,6 +33,7 @@ const OUT_DIR = path.join(REPO_ROOT, 'posters');
 const PATHS = {
   lpfColour: path.join(BRAND, 'lpf-colour.png'),
   lpiColour: path.join(BRAND, 'lpi-colour.png'),
+  fdaColour: path.join(REPO_ROOT, 'src/assets/festival-apprendre/festival-apprendre-black.png'),
   unesco: path.join(BRAND, 'unesco-blue.svg'),
   fontSemibold: path.join(FONTS, 'archivo-narrow-600.woff2'),
   fontBold: path.join(FONTS, 'archivo-narrow-700.woff2'),
@@ -74,6 +76,74 @@ const COPY = {
     poweredBy: 'INITIÉ PAR', // user-confirmed poster wording (site lockup says "Avec le soutien de")
     suffix: '-fr',
   },
+};
+
+/**
+ * The published landscape and square posters (public/kit/posters) keep an older layout than FORMATS:
+ * web address right under the date, larger credits, and for the square a larger and lower wordmark.
+ * These `col` overrides reproduce it. Checked on 2026-12-18 against the published French files:
+ * wordmark, rule, date, address and logos match pixel for pixel; the label (added later to the
+ * finished files) differs by 2 px in width. The two vertical formats need no override: FORMATS
+ * renders them byte-identical to the published files.
+ */
+const PUBLISHED_COL = {
+  landscape: {
+    wordmarkY: 140,
+    urlInline: true,
+    gapDateUrl: 30,
+    poweredBy: 23,
+    gapLabelLogos: 26,
+    lpiH: 108,
+    unescoH: 50,
+    logosBottom: 952,
+  },
+  square: {
+    wordmarkW: 560,
+    wordmarkY: 400,
+    date: 62,
+    urlInline: true,
+    gapDateUrl: 24,
+    poweredBy: 21,
+    gapLabelLogos: 22,
+    lpiH: 88,
+    unescoH: 42,
+    logosBottom: 1004,
+  },
+};
+
+/**
+ * Festival de l'Apprendre set (user request 2026-12-18): the French posters with the Festival de
+ * l'Apprendre logo (general logo, no city) in place of the Learning Planet Festival logo, and the
+ * site's lockup label "Avec le soutien de". French only, no alternatives.
+ * Outputs land in posters/fda/ (a subfolder, so build-kit-assets.mjs does not pick them up);
+ * scripts/build-fda-kit-assets.mjs publishes them to the organisers' kit.
+ * Both logos trim to the same width (their "festival" word, 2152 px), so the same wordmarkW
+ * gives the same size; the Festival de l'Apprendre logo is about 6% taller.
+ * Landscape and square use PUBLISHED_COL, so that the set matches the published international posters.
+ * The address line is the Festival de l'Apprendre page, not URL_TEXT.
+ * Usage: node scripts/generate-posters.mjs --brand fda [--only landscape|square|vertical-1|vertical-2]
+ */
+const FDA = {
+  wordmark: PATHS.fdaColour,
+  copy: {
+    kicker: null,
+    dateMain: '19–30 JANVIER ', // the four French festivals run from 19 to 30 January (user, 2026-12-18)
+    year: '2027',
+    poweredBy: 'AVEC LE SOUTIEN DE',
+    url: 'learning-planet.org/fr/festival-de-lapprendre', // the Festival de l'Apprendre page (user request 2026-12-18)
+    suffix: '',
+  },
+  // Landscape and square: the published layout (see PUBLISHED_COL). Vertical posters: the address
+  // goes under the date as well, because the Festival de l'Apprendre address is twice as long as
+  // www.learning-planet.org and would run over the drawing at the foot of the poster.
+  col: {
+    ...PUBLISHED_COL,
+    'vertical-1': { urlInline: true, gapDateUrl: 26 },
+    'vertical-2': { urlInline: true, gapDateUrl: 26 },
+  },
+  outDir: path.join(OUT_DIR, 'fda'),
+  names: { landscape: 'paysage', square: 'carre', 'vertical-1': 'vertical-1', 'vertical-2': 'vertical-2' },
+  fileName: (id) => `festival-de-lapprendre-2027-affiche-${FDA.names[id]}.png`,
 };
 
 /**
@@ -416,7 +486,7 @@ function dateNode({ fontSize, mainColor, coral, copy }) {
 // Poster builder
 // ---------------------------------------------------------------------------
 
-async function buildPoster(fmt, fonts, copy) {
+async function buildPoster(fmt, fonts, copy, wordmarkPath = PATHS.lpfColour) {
   const S = fmt.scale;
   const W = Math.round(fmt.w * S);
   const H = Math.round(fmt.h * S);
@@ -446,7 +516,7 @@ async function buildPoster(fmt, fonts, copy) {
     fmt.align === 'center' ? Math.round(fmt.centerX * W - elWidth / 2) : colX;
 
   // Wordmark
-  const wordmark = await resizeToWidth(await loadTrimmedPng(PATHS.lpfColour), px(c.wordmarkW));
+  const wordmark = await resizeToWidth(await loadTrimmedPng(wordmarkPath), px(c.wordmarkW));
   const wmSize = await getSize(wordmark);
   const wmY = px(c.wordmarkY);
   composites.push({ input: wordmark, left: xFor(wmSize.width), top: wmY });
@@ -478,7 +548,7 @@ async function buildPoster(fmt, fonts, copy) {
   // Credits: URL + powered-by label + LPI & UNESCO (LPI first — locked order),
   // bottom-anchored on clean ground. 'stack' = three lines; 'row' = one bar.
   const url = await renderTextTrimmed(
-    textNode(URL_TEXT, { fontSize: px(c.url), color: PALETTE.inkSoft, weight: 600, letterSpacing: '0.06em' }),
+    textNode(copy.url ?? URL_TEXT, { fontSize: px(c.url), color: PALETTE.inkSoft, weight: 600, letterSpacing: '0.06em' }),
     fonts
   );
   const label = await renderTextTrimmed(
@@ -538,8 +608,11 @@ async function buildPoster(fmt, fonts, copy) {
     });
     const labelY = rowBottomY - tallest - px(c.gapLabelLogos) - label.height;
     composites.push({ input: label.buffer, left: xFor(label.width), top: labelY });
-    const urlY = labelY - px(c.gapUrlLabel) - url.height;
-    composites.push({ input: url.buffer, left: xFor(url.width), top: urlY });
+    // With an inline address (under the date) the stack holds only the label and the logos.
+    if (!c.urlInline) {
+      const urlY = labelY - px(c.gapUrlLabel) - url.height;
+      composites.push({ input: url.buffer, left: xFor(url.width), top: urlY });
+    }
   }
 
   const full = await sharp(art)
@@ -595,10 +668,22 @@ function argValue(flag, fallback = null) {
 
 async function main() {
   const only = argValue('--only');
+  const brand = argValue('--brand', 'lpf');
+  if (!['lpf', 'fda'].includes(brand)) throw new Error(`--brand must be lpf|fda, got "${brand}"`);
+  const fda = brand === 'fda';
+  if (fda && ['--lang', '--alt', '--sheets'].some((f) => process.argv.includes(f))) {
+    throw new Error('--brand fda is French only and has no alternatives: do not pass --lang, --alt or --sheets');
+  }
   const lang = argValue('--lang', 'en');
   const alt = argValue('--alt');
-  const outdir = argValue('--outdir') ? path.resolve(argValue('--outdir')) : alt ? path.join(OUT_DIR, 'alternatives') : OUT_DIR;
-  const copy = COPY[lang];
+  const outdir = argValue('--outdir')
+    ? path.resolve(argValue('--outdir'))
+    : fda
+      ? FDA.outDir
+      : alt
+        ? path.join(OUT_DIR, 'alternatives')
+        : OUT_DIR;
+  const copy = fda ? FDA.copy : COPY[lang];
   if (!copy) throw new Error(`--lang must be one of ${Object.keys(COPY).join('|')}, got "${lang}"`);
   if (alt && !ALTS[alt]) throw new Error(`--alt must be one of ${Object.keys(ALTS).join('|')}, got "${alt}"`);
 
@@ -619,12 +704,14 @@ async function main() {
       align: o.align,
       centerX: o.centerX,
       feather: o.feather ?? fmt.feather,
-      col: { ...fmt.col, ...(o.col ?? {}) },
+      col: { ...fmt.col, ...(o.col ?? {}), ...(fda ? (FDA.col[id] ?? {}) : {}) },
     };
-    const buf = await buildPoster(merged, fonts, copy);
-    const name = alt
-      ? fmt.out.replace(/\.png$/, `-${alt}${copy.suffix}.png`)
-      : fmt.out.replace(/\.png$/, `${copy.suffix}.png`);
+    const buf = await buildPoster(merged, fonts, copy, fda ? FDA.wordmark : PATHS.lpfColour);
+    const name = fda
+      ? FDA.fileName(id)
+      : alt
+        ? fmt.out.replace(/\.png$/, `-${alt}${copy.suffix}.png`)
+        : fmt.out.replace(/\.png$/, `${copy.suffix}.png`);
     const outPath = path.join(outdir, name);
     await fs.writeFile(outPath, buf);
     const meta = await sharp(buf).metadata();

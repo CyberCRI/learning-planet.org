@@ -21,6 +21,7 @@ import brestBlack from '~/assets/festival-apprendre/brest-black.png';
 import lyonBlack from '~/assets/festival-apprendre/lyon-black.png';
 import naBlack from '~/assets/festival-apprendre/nouvelle-aquitaine-black.png';
 import stetBlack from '~/assets/festival-apprendre/saint-etienne-black.png';
+import fdaAssets from '~/data/fda-kit-assets.json';
 
 export type DescriptionBlock =
   | { type: 'p'; text: string }
@@ -197,7 +198,7 @@ export const fdaKit = {
     eyebrow: 'Festival de l’Apprendre 2027',
     title: 'Kit de communication',
     intro:
-      'Vous organisez un événement dans le cadre du Festival de l’Apprendre\u00A0? Ajoutez l’anneau du festival à votre photo de profil, puis créez le visuel de votre événement.',
+      'Vous organisez un événement dans le cadre du Festival de l’Apprendre\u00A0? Ajoutez l’anneau du festival à votre photo de profil, puis créez le visuel de votre événement. Les affiches du festival sont à télécharger plus bas.',
     back: 'Retour au Festival de l’Apprendre',
   },
   /** Band on the Festival de l'Apprendre page. */
@@ -206,6 +207,15 @@ export const fdaKit = {
     title: 'Vous organisez un événement\u00A0?',
     text: 'Créez un visuel aux couleurs de votre festival\u00A0: choisissez votre festival, saisissez les informations de votre événement et téléchargez l’image.',
     cta: 'Créer mon visuel',
+  },
+  /** Posters block (FdaKitPosters.astro). Files and sizes: `fdaPosters` below. */
+  posters: {
+    eyebrow: 'À télécharger',
+    title: 'Affiches',
+    aiNote: 'Les affiches ont été créées par le Learning Planet Institute avec l’aide de l’IA.',
+    aiNoteLink: 'Voir les mentions légales',
+    /** Short on purpose: the line above the link gives the format, and a longer label wraps under the two vertical posters on phones. */
+    download: 'Télécharger',
   },
   generator: {
     eyebrow: 'Votre événement',
@@ -258,3 +268,52 @@ export const fdaKit = {
     placeholder: { title: 'Titre de votre événement', when: 'Date et heure', place: 'Lieu' },
   },
 };
+
+/**
+ * Posters of the organisers' kit: the French posters of the Learning Planet Festival with the Festival de
+ * l'Apprendre logo, the lockup label "Avec le soutien de" and the address of the Festival de l'Apprendre page
+ * (user requests 2026-12-18). The date on them is the range of the four French festivals, 19–30 January.
+ * `key` is the end of the file name (festival-de-lapprendre-2027-affiche-<key>.png).
+ * Files: public/kit/fda/. Sizes: src/data/fda-kit-assets.json, written by scripts/build-fda-kit-assets.mjs.
+ */
+const FDA_POSTER_FORMATS = [
+  {
+    key: 'paysage',
+    label: 'Paysage',
+    row: 1,
+    alt: 'Affiche paysage. Un arbre peuplé de lecteurs à droite. À gauche, le logo du Festival de l’Apprendre, les dates 19–30 janvier 2027, l’adresse learning-planet.org/fr/festival-de-lapprendre, et les logos du Learning Planet Institute et de l’UNESCO sous la mention «\u00A0Avec le soutien de\u00A0».',
+  },
+  {
+    key: 'carre',
+    label: 'Carré',
+    row: 1,
+    alt: 'Affiche carrée. Un arbre peuplé de lecteurs à droite. À gauche, le logo du Festival de l’Apprendre, les dates 19–30 janvier 2027, l’adresse learning-planet.org/fr/festival-de-lapprendre, et les logos du Learning Planet Institute et de l’UNESCO sous la mention «\u00A0Avec le soutien de\u00A0».',
+  },
+  {
+    key: 'portrait-4x5',
+    label: 'Portrait 4:5',
+    row: 2,
+    alt: 'Affiche portrait sur fond crème, avec des feuilles dans le coin supérieur. Le logo du Festival de l’Apprendre, 19–30 janvier 2027, «\u00A0Autour de la Journée internationale de l’éducation\u00A0», l’adresse learning-planet.org/fr/festival-de-lapprendre, avec le soutien du Learning Planet Institute et de l’UNESCO.',
+  },
+  {
+    key: 'vertical-1',
+    label: 'Vertical 9:16 (1)',
+    row: 2,
+    alt: 'Affiche verticale. Le logo du Festival de l’Apprendre, les dates 19–30 janvier 2027 et l’adresse learning-planet.org/fr/festival-de-lapprendre en haut, un arbre peuplé de lecteurs en dessous, les logos du Learning Planet Institute et de l’UNESCO en bas.',
+  },
+  {
+    key: 'vertical-2',
+    label: 'Vertical 9:16 (2)',
+    row: 2,
+    alt: 'Affiche verticale, seconde mise en page. Le logo du Festival de l’Apprendre, les dates 19–30 janvier 2027 et l’adresse learning-planet.org/fr/festival-de-lapprendre en haut, l’arbre de lecteurs occupant plus de place, les logos du Learning Planet Institute et de l’UNESCO en bas.',
+  },
+] as const;
+
+const fdaPosterFiles = Object.fromEntries(fdaAssets.posters.map((a) => [a.file.split('/').pop()!, a]));
+/** File size the French way: "4,3 Mo", "850 ko". */
+const frBytes = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace('.', ',')}\u00A0Mo` : `${Math.round(n / 1e3)}\u00A0ko`);
+
+export const fdaPosters = FDA_POSTER_FORMATS.map((f) => {
+  const a = fdaPosterFiles[`festival-de-lapprendre-2027-affiche-${f.key}.png`];
+  return { ...f, ...a, ratio: a.width / a.height, dims: `${a.width} × ${a.height} px`, size: frBytes(a.bytes) };
+});

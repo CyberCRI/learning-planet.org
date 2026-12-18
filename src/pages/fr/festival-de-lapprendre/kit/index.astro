@@ -2,11 +2,12 @@
 /**
  * Organisers' communication kit of the Festival de l'Apprendre. French only, noindexed, out of the sitemap
  * (every /fr/ address is; see astro.config.mjs). The only link to it is the band on /fr/festival-de-lapprendre/.
- * Copy: fdaKit in src/data/festivalApprendre.ts.
+ * Copy: fdaKit in src/data/festivalApprendre.ts. Posters: FdaKitPosters.astro (files in public/kit/fda/).
  */
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHead from '~/components/ui/PageHead.astro';
 import FdaKit from '~/components/fda/FdaKit.astro';
+import FdaKitPosters from '~/components/fda/FdaKitPosters.astro';
 import { fdaKit } from '~/data/festivalApprendre';
 import { localizedPath } from '~/i18n/utils';
 const back = localizedPath('festival-de-lapprendre', 'fr');
@@ -17,4 +18,5 @@ const back = localizedPath('festival-de-lapprendre', 'fr');
     <a class="x-link" href={back}><span aria-hidden="true">←</span> {fdaKit.head.back}</a>
   </PageHead>
   <FdaKit />
+  <FdaKitPosters />
 </BaseLayout>

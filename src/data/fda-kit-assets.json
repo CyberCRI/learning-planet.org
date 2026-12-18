@@ -1,0 +1,39 @@
+{
+  "posters": [
+    {
+      "file": "kit/fda/posters/festival-de-lapprendre-2027-affiche-carre.png",
+      "width": 1080,
+      "height": 1080,
+      "bytes": 2460617,
+      "preview": "kit/fda/previews/festival-de-lapprendre-2027-affiche-carre.webp"
+    },
+    {
+      "file": "kit/fda/posters/festival-de-lapprendre-2027-affiche-paysage.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 4298232,
+      "preview": "kit/fda/previews/festival-de-lapprendre-2027-affiche-paysage.webp"
+    },
+    {
+      "file": "kit/fda/posters/festival-de-lapprendre-2027-affiche-portrait-4x5.png",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 2131818,
+      "preview": "kit/fda/previews/festival-de-lapprendre-2027-affiche-portrait-4x5.webp"
+    },
+    {
+      "file": "kit/fda/posters/festival-de-lapprendre-2027-affiche-vertical-1.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4539775,
+      "preview": "kit/fda/previews/festival-de-lapprendre-2027-affiche-vertical-1.webp"
+    },
+    {
+      "file": "kit/fda/posters/festival-de-lapprendre-2027-affiche-vertical-2.png",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 4272377,
+      "preview": "kit/fda/previews/festival-de-lapprendre-2027-affiche-vertical-2.webp"
+    }
+  ]
+}
